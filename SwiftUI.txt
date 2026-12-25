@@ -1,0 +1,244 @@
+1448:nonisolated public struct GlassButtonStyle : SwiftUI.PrimitiveButtonStyle, ~Swift.Sendable {
+1449-  nonisolated public init()
+1450-  @available(iOS 26.1, macOS 26.1, tvOS 26.1, watchOS 26.1, *)
+1451-  nonisolated public init(_ glass: SwiftUICore.Glass)
+1452-  nonisolated public func makeBody(configuration: SwiftUI.GlassButtonStyle.Configuration) -> some SwiftUICore.View
+1453-  
+1454-  @available(macOS 26.0, iOS 26.0, tvOS 26.0, watchOS 26.0, *)
+1455-  @available(visionOS, unavailable)
+1456-  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI16GlassButtonStyleV8makeBody13configurationQrAA09PrimitivedE13ConfigurationV_tF", 0) __
+1457-}
+1458-#else
+1459-@available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, *)
+1460-@available(visionOS, unavailable)
+1461:nonisolated public struct GlassButtonStyle : SwiftUI.PrimitiveButtonStyle {
+1462-  nonisolated public init()
+1463-  @available(iOS 26.1, macOS 26.1, tvOS 26.1, watchOS 26.1, *)
+1464-  nonisolated public init(_ glass: SwiftUICore.Glass)
+1465-  nonisolated public func makeBody(configuration: SwiftUI.GlassButtonStyle.Configuration) -> some SwiftUICore.View
+1466-  
+1467-  @available(macOS 26.0, iOS 26.0, tvOS 26.0, watchOS 26.0, *)
+1468-  @available(visionOS, unavailable)
+1469-  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI16GlassButtonStyleV8makeBody13configurationQrAA09PrimitivedE13ConfigurationV_tF", 0) __
+1470-}
+1471-#endif
+1472-#if compiler(>=5.3) && $TildeSendable
+1473-@available(iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0, *)
+1474-nonisolated public struct DefaultDateProgressLabel : SwiftUICore.View, ~Swift.Sendable {
+1475-  nonisolated public var body: some SwiftUICore.View {
+--
+4342:nonisolated public struct GlassProminentButtonStyle : SwiftUI.PrimitiveButtonStyle, ~Swift.Sendable {
+4343-  nonisolated public init()
+4344-  nonisolated public func makeBody(configuration: SwiftUI.GlassProminentButtonStyle.Configuration) -> some SwiftUICore.View
+4345-  
+4346-  @available(macOS 26.0, iOS 26.0, tvOS 26.0, watchOS 26.0, *)
+4347-  @available(visionOS, unavailable)
+4348-  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI25GlassProminentButtonStyleV8makeBody13configurationQrAA09PrimitiveeF13ConfigurationV_tF", 0) __
+4349-}
+4350-#else
+4351-@available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, *)
+4352-@available(visionOS, unavailable)
+4353:nonisolated public struct GlassProminentButtonStyle : SwiftUI.PrimitiveButtonStyle {
+4354-  nonisolated public init()
+4355-  nonisolated public func makeBody(configuration: SwiftUI.GlassProminentButtonStyle.Configuration) -> some SwiftUICore.View
+4356-  
+4357-  @available(macOS 26.0, iOS 26.0, tvOS 26.0, watchOS 26.0, *)
+4358-  @available(visionOS, unavailable)
+4359-  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI25GlassProminentButtonStyleV8makeBody13configurationQrAA09PrimitiveeF13ConfigurationV_tF", 0) __
+4360-}
+4361-#endif
+4362-extension SwiftUICore.View {
+4363-  @available(iOS, introduced: 13.0, deprecated: 100000.0, message: "Use .toolbarVisibility(_, for: .statusBar) instead")
+4364-  @available(macOS, unavailable)
+4365-  @available(tvOS, unavailable)
+4366-  @available(watchOS, unavailable)
+4367-  @available(visionOS, introduced: 1.0, deprecated: 100000.0, message: "Has no effect on visionOS")
+--
+6824:  public var tabViewBottomAccessoryPlacement: SwiftUI.TabViewBottomAccessoryPlacement? {
+6825-    get
+6826-  }
+6827-}
+6828-@available(anyAppleOS 27.0, *)
+6829-extension SwiftUICore.EnvironmentValues {
+6830-  public var isTabViewSidebarAvailable: Swift.Bool {
+6831-    get
+6832-  }
+6833-}
+6834-#if compiler(>=5.3) && $TildeSendable
+6835-@available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+6836-public struct TabBarPlacement : Swift.Hashable, ~Swift.Sendable {
+6837-  public static let topBar: SwiftUI.TabBarPlacement
+6838-  public static let sidebar: SwiftUI.TabBarPlacement
+--
+6864:public enum TabViewBottomAccessoryPlacement : Swift.Hashable, Swift.Sendable {
+6865-  case inline
+6866-  case expanded
+6867:  public static func == (a: SwiftUI.TabViewBottomAccessoryPlacement, b: SwiftUI.TabViewBottomAccessoryPlacement) -> Swift.Bool
+6868-  public func hash(into hasher: inout Swift.Hasher)
+6869-  public var hashValue: Swift.Int {
+6870-    get
+6871-  }
+6872-}
+6873-@available(iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 6.0, *)
+6874-extension SwiftUI._ViewTest {
+6875-  public typealias Touch = (location: CoreFoundation.CGPoint, globalLocation: CoreFoundation.CGPoint?, timestamp: Foundation.Date)
+6876-  public func sendTouchSequence(_ touches: [Self.Touch])
+6877-  public func measureTouchSequence(host: any SwiftUICore._BenchmarkHost, _ touches: [Self.Touch]) -> [Swift.Double]
+6878-}
+6879-@available(iOS 14.0, macOS 11.0, tvOS 14.0, watchOS 7.0, *)
+6880-public enum ScenePhase : Swift.Comparable {
+6881-  case background
+--
+11053:  nonisolated public func navigationTransition(_ style: some NavigationTransition) -> some SwiftUICore.View
+11054-  
+11055-}
+11056-#if compiler(>=5.3) && $TildeSendable
+11057-@available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+11058-public struct AutomaticNavigationTransition : SwiftUI.NavigationTransition, ~Swift.Sendable {
+11059-  public func _outputs(for inputs: SwiftUI._NavigationTransitionInputs) -> SwiftUI._NavigationTransitionOutputs
+11060-}
+11061-#else
+11062-@available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+11063-public struct AutomaticNavigationTransition : SwiftUI.NavigationTransition {
+11064-  public func _outputs(for inputs: SwiftUI._NavigationTransitionInputs) -> SwiftUI._NavigationTransitionOutputs
+11065-}
+11066-#endif
+11067-@available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+--
+11118:  nonisolated public func tabBarMinimizeBehavior(_ behavior: SwiftUI.TabBarMinimizeBehavior) -> some SwiftUICore.View
+11119-  
+11120-}
+11121-@available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, visionOS 26.0, *)
+11122-public struct TabBarMinimizeBehavior : Swift.Hashable, Swift.Sendable {
+11123-  public static let automatic: SwiftUI.TabBarMinimizeBehavior
+11124-  @available(iOS 26.0, *)
+11125-  @available(macOS, unavailable)
+11126-  @available(tvOS, unavailable)
+11127-  @available(watchOS, unavailable)
+11128-  @available(visionOS, unavailable)
+11129-  public static let onScrollDown: SwiftUI.TabBarMinimizeBehavior
+11130-  @available(iOS 26.0, *)
+11131-  @available(macOS, unavailable)
+11132-  @available(tvOS, unavailable)
+--
+15403:  @_Concurrency.MainActor @preconcurrency public func backgroundExtensionEffect() -> some SwiftUICore.View
+15404-  
+15405-  @available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, visionOS 26.0, *)
+15406:  @_Concurrency.MainActor @preconcurrency public func backgroundExtensionEffect(isEnabled: Swift.Bool) -> some SwiftUICore.View
+15407-  
+15408-}
+15409-@available(iOS 14.0, macOS 11.0, tvOS 14.0, watchOS 7.0, *)
+15410-extension SwiftUICore._ValueActionModifier : SwiftUI._SceneModifier {
+15411-  public static func _makeScene(modifier: SwiftUICore._GraphValue<SwiftUICore._ValueActionModifier<Value>>, inputs: SwiftUI._SceneInputs, body: @escaping (SwiftUICore._Graph, SwiftUI._SceneInputs) -> SwiftUI._SceneOutputs) -> SwiftUI._SceneOutputs
+15412-}
+15413-@available(anyAppleOS 27.0, *)
+15414-extension SwiftUICore._AsyncValueActionModifier : SwiftUI._SceneModifier {
+15415-}
+15416-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+15417-extension SwiftUI.Scene {
+15418-  nonisolated public func onChange<V>(of value: V, initial: Swift.Bool = false, _ action: @escaping (_ oldValue: V, _ newValue: V) -> Swift.Void) -> some SwiftUI.Scene where V : Swift.Equatable
+15419-  
+15420-  nonisolated public func onChange<V>(of value: V, initial: Swift.Bool = false, _ action: @escaping () -> Swift.Void) -> some SwiftUI.Scene where V : Swift.Equatable
+--
+15497:  nonisolated public func scrollEdgeEffectStyle(_ style: SwiftUI.ScrollEdgeEffectStyle?, for edges: SwiftUICore.Edge.Set) -> some SwiftUICore.View
+15498-  
+15499-  @available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, *)
+15500-  @available(visionOS, unavailable)
+15501-  nonisolated public func scrollEdgeEffectHidden(_ hidden: Swift.Bool = true, for edges: SwiftUICore.Edge.Set = .all) -> some SwiftUICore.View
+15502-  
+15503-}
+15504-@available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+15505-public struct ScrollInputBehavior : Swift.Sendable, Swift.Equatable {
+15506-  public static let automatic: SwiftUI.ScrollInputBehavior
+15507-  public static let enabled: SwiftUI.ScrollInputBehavior
+15508-  public static let disabled: SwiftUI.ScrollInputBehavior
+15509-  public static func == (a: SwiftUI.ScrollInputBehavior, b: SwiftUI.ScrollInputBehavior) -> Swift.Bool
+15510-}
+15511-@available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+--
+17601:  nonisolated public func tabViewBottomAccessory<Content>(@SwiftUICore.ContentBuilder content: () -> Content) -> some SwiftUICore.View where Content : SwiftUICore.View
+17602-  
+17603-  @available(iOS 26.1, *)
+17604-  @available(macOS, unavailable)
+17605-  @available(tvOS, unavailable)
+17606-  @available(watchOS, unavailable)
+17607-  @available(visionOS, unavailable)
+17608:  nonisolated public func tabViewBottomAccessory<Content>(isEnabled: Swift.Bool, @SwiftUICore.ContentBuilder content: () -> Content) -> some SwiftUICore.View where Content : SwiftUICore.View
+17609-  
+17610-}
+17611-@available(iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0, *)
+17612-public struct ToolbarCustomizationOptions : Swift.OptionSet, Swift.Sendable {
+17613-  public typealias RawValue = Swift.Int
+17614-  public static var alwaysAvailable: SwiftUI.ToolbarCustomizationOptions {
+17615-    get
+17616-  }
+17617-  public var rawValue: Swift.Int
+17618-  public init(rawValue: Swift.Int)
+17619-  @available(macOS 13.0, iOS 16.0, tvOS 16.0, watchOS 9.0, *)
+17620-  public typealias ArrayLiteralElement = SwiftUI.ToolbarCustomizationOptions
+17621-  @available(macOS 13.0, iOS 16.0, tvOS 16.0, watchOS 9.0, *)
+17622-  public typealias Element = SwiftUI.ToolbarCustomizationOptions
+--
+31138:nonisolated public struct ToolbarOverflowMenu<Content> : SwiftUI.ToolbarContent, SwiftUI.CustomizableToolbarContent, ~Swift.Sendable where Content : SwiftUICore.View {
+31139-  nonisolated public init(@SwiftUICore.ContentBuilder content: () -> Content)
+31140:  public static func _makeToolbar(content: SwiftUICore._GraphValue<SwiftUI.ToolbarOverflowMenu<Content>>, inputs: SwiftUI._ToolbarInputs) -> SwiftUI._ToolbarOutputs
+31141-  @available(iOS 27.0, visionOS 27.0, *)
+31142-  @available(macOS, unavailable)
+31143-  @available(tvOS, unavailable)
+31144-  @available(watchOS, unavailable)
+31145-  public typealias Body = Swift.Never
+31146-}
+31147-#else
+31148-@available(iOS 27.0, visionOS 27.0, *)
+31149-@available(macOS, unavailable)
+31150-@available(tvOS, unavailable)
+31151-@available(watchOS, unavailable)
+31152:nonisolated public struct ToolbarOverflowMenu<Content> : SwiftUI.ToolbarContent, SwiftUI.CustomizableToolbarContent where Content : SwiftUICore.View {
+31153-  nonisolated public init(@SwiftUICore.ContentBuilder content: () -> Content)
+31154:  public static func _makeToolbar(content: SwiftUICore._GraphValue<SwiftUI.ToolbarOverflowMenu<Content>>, inputs: SwiftUI._ToolbarInputs) -> SwiftUI._ToolbarOutputs
+31155-  @available(iOS 27.0, visionOS 27.0, *)
+31156-  @available(macOS, unavailable)
+31157-  @available(tvOS, unavailable)
+31158-  @available(watchOS, unavailable)
+31159-  public typealias Body = Swift.Never
+31160-}
+31161-#endif
+31162-@available(iOS 13.0, macOS 10.15, tvOS 18.0, watchOS 6.0, *)
+31163-extension SwiftUI.ToggleStyle where Self == SwiftUI.SwitchToggleStyle {
+31164-  @export(implementation) nonisolated public static var `switch`: SwiftUI.SwitchToggleStyle {
+31165-    get { .init() }
+31166-  }
+31167-}
+31168-#if compiler(>=5.3) && $TildeSendable
+--
+31302:  nonisolated public func defaultTabBarPlacement(_ defaultPlacement: SwiftUI.AdaptableTabBarPlacement) -> some SwiftUICore.View
+31303-  
+31304-}
+31305-#if compiler(>=5.3) && $TildeSendable
+31306-@available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+31307-public struct AdaptableTabBarPlacement : Swift.Hashable, ~Swift.Sendable {
+31308-  public static let automatic: SwiftUI.AdaptableTabBarPlacement
+31309-  public static let tabBar: SwiftUI.AdaptableTabBarPlacement
+31310-  @available(macOS, unavailable)
+31311-  @available(tvOS, unavailable)
+31312-  @available(watchOS, unavailable)
+31313-  public static let sidebar: SwiftUI.AdaptableTabBarPlacement
+31314-  public static func == (a: SwiftUI.AdaptableTabBarPlacement, b: SwiftUI.AdaptableTabBarPlacement) -> Swift.Bool
+31315-  public func hash(into hasher: inout Swift.Hasher)
+31316-  public var hashValue: Swift.Int {
+--
+32206:  nonisolated public func toolbarVerticalBehavior(_ behavior: SwiftUI.ToolbarVerticalBehavior) -> some SwiftUICore.View
+32207-  
+32208-}
+32209-@available(anyAppleOS 27.1, *)
+32210-public struct ToolbarVerticalBehavior : Swift.Hashable, Swift.Sendable {
+32211-  public static let automatic: SwiftUI.ToolbarVerticalBehavior
+32212-  public static let disabled: SwiftUI.ToolbarVerticalBehavior
+32213-  public static func == (a: SwiftUI.ToolbarVerticalBehavior, b: SwiftUI.ToolbarVerticalBehavior) -> Swift.Bool
+32214-  public func hash(into hasher: inout Swift.Hasher)
+32215-  public var hashValue: Swift.Int {
+32216-    get
+32217-  }
+32218-}
+32219-#if compiler(>=5.3) && $TildeSendable
+32220-@available(iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 6.0, *)

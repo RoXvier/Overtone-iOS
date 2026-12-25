@@ -1,0 +1,501 @@
+2550:  public var toolbarVerticalEdge: SwiftUICore::HorizontalEdge? {
+2551-    get
+2552-  }
+2553-}
+2554-@available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+2555-@_originallyDefinedIn(module: "SwiftUI", iOS 18.0)
+2556-@_originallyDefinedIn(module: "SwiftUI", macOS 15.0)
+2557-@_originallyDefinedIn(module: "SwiftUI", tvOS 18.0)
+2558-@_originallyDefinedIn(module: "SwiftUI", watchOS 11.0)
+2559-public protocol TimelineSchedule {
+2560-  typealias Mode = SwiftUICore::TimelineScheduleMode
+2561-  associatedtype Entries : Swift::Sequence where Self.Entries.Element == Foundation::Date
+2562-  func entries(from startDate: Foundation::Date, mode: Self.Mode) -> Self.Entries
+2563-}
+2564-@available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+--
+3084:  nonisolated public func glassEffect(_ glass: SwiftUICore::Glass = .regular, in shape: some Shape = DefaultGlassEffectShape()) -> some SwiftUICore::View
+3085-  
+3086-}
+3087-@available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, *)
+3088-@available(visionOS, unavailable)
+3089-public struct DefaultGlassEffectShape : SwiftUICore::Shape {
+3090-  public init()
+3091-  nonisolated public func path(in rect: CoreFoundation::CGRect) -> SwiftUICore::Path
+3092-  nonisolated public static var role: SwiftUICore::ShapeRole {
+3093-    get
+3094-  }
+3095-  nonisolated public var layoutDirectionBehavior: SwiftUICore::LayoutDirectionBehavior {
+3096-    get
+3097-  }
+3098-  nonisolated public func sizeThatFits(_ proposal: SwiftUICore::ProposedViewSize) -> CoreFoundation::CGSize
+--
+3518:public struct GlassEffectTransition : Swift::Sendable {
+3519-  public static var matchedGeometry: SwiftUICore::GlassEffectTransition {
+3520-    get
+3521-  }
+3522-  public static var materialize: SwiftUICore::GlassEffectTransition {
+3523-    get
+3524-  }
+3525-  public static var identity: SwiftUICore::GlassEffectTransition {
+3526-    get
+3527-  }
+3528-}
+3529-extension SwiftUICore::View {
+3530-  @available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, *)
+3531-  @available(visionOS, unavailable)
+3532:  @_Concurrency::MainActor @preconcurrency public func glassEffectTransition(_ transition: SwiftUICore::GlassEffectTransition) -> some SwiftUICore::View
+3533-  
+3534-}
+3535-@available(iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 6.0, *)
+3536-@_originallyDefinedIn(module: "SwiftUI", iOS 18.0)
+3537-@_originallyDefinedIn(module: "SwiftUI", macOS 15.0)
+3538-@_originallyDefinedIn(module: "SwiftUI", tvOS 18.0)
+3539-@_originallyDefinedIn(module: "SwiftUI", watchOS 11.0)
+3540-extension SwiftUICore::Image {
+3541-  @frozen public enum Orientation : Swift::UInt8, Swift::CaseIterable, Swift::Hashable {
+3542-    case up
+3543-    case upMirrored
+3544-    case down
+3545-    case downMirrored
+3546-    case left
+--
+4596:extension SwiftUICore::ArrangementViewStyle where Self == SwiftUICore::SplitArrangementViewStyle {
+4597:  @export(implementation) nonisolated public static var split: SwiftUICore::SplitArrangementViewStyle {
+4598-    get { .init() }
+4599-  }
+4600-}
+4601-#if compiler(>=5.3) && $TildeSendable
+4602-@available(anyAppleOS 27.1, *)
+4603:nonisolated public struct SplitArrangementViewStyle : SwiftUICore::ArrangementViewStyle, ~Swift::Sendable {
+4604-  nonisolated public init()
+4605:  nonisolated public func axes(_ axes: SwiftUICore::Axis.SwiftUICore::Set) -> SwiftUICore::SplitArrangementViewStyle
+4606:  nonisolated public func makeBody(configuration: SwiftUICore::SplitArrangementViewStyle.SwiftUICore::Configuration) -> some SwiftUICore::View
+4607-  
+4608-  @available(anyAppleOS 27.1, *)
+4609:  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI25SplitArrangementViewStyleV8makeBody13configurationQrAA0deF13ConfigurationV_tF", 0) __
+4610-}
+4611-#else
+4612-@available(anyAppleOS 27.1, *)
+4613:nonisolated public struct SplitArrangementViewStyle : SwiftUICore::ArrangementViewStyle {
+4614-  nonisolated public init()
+4615:  nonisolated public func axes(_ axes: SwiftUICore::Axis.SwiftUICore::Set) -> SwiftUICore::SplitArrangementViewStyle
+4616:  nonisolated public func makeBody(configuration: SwiftUICore::SplitArrangementViewStyle.SwiftUICore::Configuration) -> some SwiftUICore::View
+4617-  
+4618-  @available(anyAppleOS 27.1, *)
+4619:  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI25SplitArrangementViewStyleV8makeBody13configurationQrAA0deF13ConfigurationV_tF", 0) __
+4620-}
+4621-#endif
+4622-extension SwiftUICore::View {
+4623-  @available(anyAppleOS 27.1, *)
+4624:  nonisolated public func splitArrangementLayoutRatio(_ ratio: CoreFoundation::CGFloat?) -> some SwiftUICore::View
+4625-  
+4626-  @available(anyAppleOS 27.1, *)
+4627:  nonisolated public func splitArrangementLayoutRatio(minHorizontal: CoreFoundation::CGFloat? = nil, idealHorizontal: CoreFoundation::CGFloat? = nil, maxHorizontal: CoreFoundation::CGFloat? = nil, minVertical: CoreFoundation::CGFloat? = nil, idealVertical: CoreFoundation::CGFloat? = nil, maxVertical: CoreFoundation::CGFloat? = nil) -> some SwiftUICore::View
+4628-  
+4629-  @available(anyAppleOS 27.1, *)
+4630:  nonisolated public func splitArrangementLayoutSize(minWidth: CoreFoundation::CGFloat? = nil, idealWidth: CoreFoundation::CGFloat? = nil, maxWidth: CoreFoundation::CGFloat? = nil, minHeight: CoreFoundation::CGFloat? = nil, idealHeight: CoreFoundation::CGFloat? = nil, maxHeight: CoreFoundation::CGFloat? = nil) -> some SwiftUICore::View
+4631-  
+4632-  @available(anyAppleOS 27.1, *)
+4633:  nonisolated public func splitArrangementFixedLayoutSize(horizontal: Swift::Bool = true, vertical: Swift::Bool = true) -> some SwiftUICore::View
+4634-  
+4635-}
+4636-extension SwiftUICore::EnvironmentValues {
+4637-  @available(anyAppleOS 27.1, *)
+4638:  public var splitArrangementAxis: SwiftUICore::Axis? {
+4639-    get
+4640-    set
+4641-  }
+4642-}
+4643-@available(iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 6.0, *)
+4644-@_originallyDefinedIn(module: "SwiftUI", iOS 18.0)
+4645-@_originallyDefinedIn(module: "SwiftUI", macOS 15.0)
+4646-@_originallyDefinedIn(module: "SwiftUI", tvOS 18.0)
+4647-@_originallyDefinedIn(module: "SwiftUI", watchOS 11.0)
+4648-nonisolated public protocol GeometryEffect : SwiftUICore::Animatable, SwiftUICore::ViewModifier where Self.Body == Swift::Never {
+4649-  nonisolated func effectValue(size: CoreFoundation::CGSize) -> SwiftUICore::ProjectionTransform
+4650-  static var _affectsLayout: Swift::Bool { get }
+4651-}
+4652-@available(iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 6.0, *)
+--
+4843:public struct ReservedRegion : Swift::Equatable, Swift::Hashable, Swift::Identifiable, Swift::Sendable {
+4844:  public var id: SwiftUICore::ReservedRegion.SwiftUICore::ID {
+4845-    get
+4846-  }
+4847:  public var kind: SwiftUICore::ReservedRegion.SwiftUICore::Kind {
+4848-    get
+4849-  }
+4850-  public var frame: CoreFoundation::CGRect {
+4851-    get
+4852-  }
+4853-  public var margins: SwiftUICore::EdgeInsets {
+4854-    get
+4855-  }
+4856-  public var isActive: Swift::Bool {
+4857-    get
+4858-  }
+4859:  public static func == (a: SwiftUICore::ReservedRegion, b: SwiftUICore::ReservedRegion) -> Swift::Bool
+4860-  public func hash(into hasher: inout Swift::Hasher)
+4861-  public var hashValue: Swift::Int {
+4862-    get
+4863-  }
+4864-}
+4865-@available(anyAppleOS 27.1, *)
+4866:extension SwiftUICore::ReservedRegion {
+4867-  public struct ID : Swift::Hashable, Swift::Sendable {
+4868:    public static func == (a: SwiftUICore::ReservedRegion.SwiftUICore::ID, b: SwiftUICore::ReservedRegion.SwiftUICore::ID) -> Swift::Bool
+4869-    public func hash(into hasher: inout Swift::Hasher)
+4870-    public var hashValue: Swift::Int {
+4871-      get
+4872-    }
+4873-  }
+4874-  public struct Kind : Swift::Hashable, Swift::Sendable {
+4875:    public static var occlusion: SwiftUICore::ReservedRegion.SwiftUICore::Kind {
+4876-      get
+4877-    }
+4878:    public static var division: SwiftUICore::ReservedRegion.SwiftUICore::Kind {
+4879-      get
+4880-    }
+4881:    public static func == (a: SwiftUICore::ReservedRegion.SwiftUICore::Kind, b: SwiftUICore::ReservedRegion.SwiftUICore::Kind) -> Swift::Bool
+4882-    public func hash(into hasher: inout Swift::Hasher)
+4883-    public var hashValue: Swift::Int {
+4884-      get
+4885-    }
+4886-  }
+4887-  @frozen public struct QueryOptions : Swift::OptionSet, Swift::Equatable, Swift::Hashable {
+4888-    public let rawValue: Swift::Int
+4889-    public init(rawValue: Swift::Int)
+4890:    public static var includeInactive: SwiftUICore::ReservedRegion.SwiftUICore::QueryOptions {
+4891-      get
+4892-    }
+4893-    @available(anyAppleOS 27.1, *)
+4894:    public typealias ArrayLiteralElement = SwiftUICore::ReservedRegion.SwiftUICore::QueryOptions
+4895-    @available(anyAppleOS 27.1, *)
+4896:    public typealias Element = SwiftUICore::ReservedRegion.SwiftUICore::QueryOptions
+4897-    @available(anyAppleOS 27.1, *)
+4898-    public typealias RawValue = Swift::Int
+4899-  }
+4900-}
+4901-@available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+4902-@_originallyDefinedIn(module: "SwiftUI", iOS 18.0)
+4903-@_originallyDefinedIn(module: "SwiftUI", macOS 15.0)
+4904-@_originallyDefinedIn(module: "SwiftUI", tvOS 18.0)
+4905-@_originallyDefinedIn(module: "SwiftUI", watchOS 11.0)
+4906-public struct ContentShapeKinds : Swift::OptionSet, Swift::Sendable {
+4907-  public var rawValue: Swift::Int
+4908-  public init(rawValue: Swift::Int)
+4909-  public static let interaction: SwiftUICore::ContentShapeKinds
+4910-  @available(watchOS, unavailable)
+--
+7372:public struct Glass : Swift::Equatable, Swift::Sendable {
+7373-  public static var regular: SwiftUICore::Glass {
+7374-    get
+7375-  }
+7376-  public static var clear: SwiftUICore::Glass {
+7377-    get
+7378-  }
+7379-  public static var identity: SwiftUICore::Glass {
+7380-    get
+7381-  }
+7382-  public func tint(_ color: SwiftUICore::Color?) -> SwiftUICore::Glass
+7383-  public func interactive(_ isEnabled: Swift::Bool = true) -> SwiftUICore::Glass
+7384-  public static func == (a: SwiftUICore::Glass, b: SwiftUICore::Glass) -> Swift::Bool
+7385-}
+7386-@available(iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 6.0, *)
+--
+10290:  public func reservedRegions(kind: SwiftUICore::ReservedRegion.SwiftUICore::Kind, options: SwiftUICore::ReservedRegion.SwiftUICore::QueryOptions = [], layoutDirectionBehavior: SwiftUICore::LayoutDirectionBehavior = .mirrors) -> [SwiftUICore::ReservedRegion]
+10291-}
+10292-#else
+10293-@available(iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 6.0, *)
+10294-@_originallyDefinedIn(module: "SwiftUI", iOS 18.0)
+10295-@_originallyDefinedIn(module: "SwiftUI", macOS 15.0)
+10296-@_originallyDefinedIn(module: "SwiftUI", tvOS 18.0)
+10297-@_originallyDefinedIn(module: "SwiftUI", watchOS 11.0)
+10298-public struct GeometryProxy {
+10299-  public var size: CoreFoundation::CGSize {
+10300-    get
+10301-  }
+10302-  public subscript<T>(anchor: SwiftUICore::Anchor<T>) -> T {
+10303-    get
+10304-  }
+--
+10315:  public func reservedRegions(kind: SwiftUICore::ReservedRegion.SwiftUICore::Kind, options: SwiftUICore::ReservedRegion.SwiftUICore::QueryOptions = [], layoutDirectionBehavior: SwiftUICore::LayoutDirectionBehavior = .mirrors) -> [SwiftUICore::ReservedRegion]
+10316-}
+10317-#endif
+10318-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+10319-@_originallyDefinedIn(module: "SwiftUI", iOS 18.0)
+10320-@_originallyDefinedIn(module: "SwiftUI", macOS 15.0)
+10321-@_originallyDefinedIn(module: "SwiftUI", tvOS 18.0)
+10322-@_originallyDefinedIn(module: "SwiftUI", watchOS 11.0)
+10323-extension SwiftUICore::GeometryProxy {
+10324-  public func bounds(of coordinateSpace: SwiftUICore::NamedCoordinateSpace) -> CoreFoundation::CGRect?
+10325-  public func frame(in coordinateSpace: some CoordinateSpaceProtocol) -> CoreFoundation::CGRect
+10326-}
+10327-@available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, visionOS 26.0, *)
+10328-extension SwiftUICore::GeometryProxy {
+10329-  public var containerCornerInsets: SwiftUICore::RectangleCornerInsets {
+--
+11658:@_Concurrency::MainActor @preconcurrency public struct GlassEffectContainer<Content> : SwiftUICore::View where Content : SwiftUICore::View {
+11659-  @_Concurrency::MainActor @preconcurrency public init(spacing: CoreFoundation::CGFloat? = nil, @SwiftUICore::ContentBuilder content: () -> Content)
+11660-  @_Concurrency::MainActor @preconcurrency public var body: some SwiftUICore::View {
+11661-    get
+11662-  }
+11663-  @available(macOS 26.0, iOS 26.0, tvOS 26.0, watchOS 26.0, *)
+11664-  @available(visionOS, unavailable)
+11665-  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI20GlassEffectContainerV4bodyQrvp", 0) __<Content>
+11666-}
+11667-@available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, visionOS 26.0, *)
+11668-extension SwiftUICore::Font {
+11669-  public struct Resolved : Swift::Hashable, Swift::Sendable {
+11670-    public var ctFont: CoreText::CTFont {
+11671-      get
+11672-    }
+--
+12779:  @_Concurrency::MainActor @preconcurrency public func glassEffectUnion(id: (some (Hashable & Sendable))?, namespace: SwiftUICore::Namespace.SwiftUICore::ID) -> some SwiftUICore::View
+12780-  
+12781-}
+12782-@available(anyAppleOS 27.1, *)
+12783:extension SwiftUICore::ArrangementViewStyle where Self == SwiftUICore::OverlayArrangementViewStyle {
+12784:  @export(implementation) nonisolated public static var overlay: SwiftUICore::OverlayArrangementViewStyle {
+12785-    get { .init() }
+12786-  }
+12787-}
+12788-#if compiler(>=5.3) && $TildeSendable
+12789-@available(anyAppleOS 27.1, *)
+12790:nonisolated public struct OverlayArrangementViewStyle : SwiftUICore::ArrangementViewStyle, ~Swift::Sendable {
+12791-  nonisolated public init()
+12792:  nonisolated public func axes(_ axes: SwiftUICore::Axis.SwiftUICore::Set) -> SwiftUICore::OverlayArrangementViewStyle
+12793:  nonisolated public func makeBody(configuration: SwiftUICore::OverlayArrangementViewStyle.SwiftUICore::Configuration) -> some SwiftUICore::View
+12794-  
+12795-  @available(anyAppleOS 27.1, *)
+12796:  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI27OverlayArrangementViewStyleV8makeBody13configurationQrAA0deF13ConfigurationV_tF", 0) __
+12797-}
+12798-#else
+12799-@available(anyAppleOS 27.1, *)
+12800:nonisolated public struct OverlayArrangementViewStyle : SwiftUICore::ArrangementViewStyle {
+12801-  nonisolated public init()
+12802:  nonisolated public func axes(_ axes: SwiftUICore::Axis.SwiftUICore::Set) -> SwiftUICore::OverlayArrangementViewStyle
+12803:  nonisolated public func makeBody(configuration: SwiftUICore::OverlayArrangementViewStyle.SwiftUICore::Configuration) -> some SwiftUICore::View
+12804-  
+12805-  @available(anyAppleOS 27.1, *)
+12806:  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI27OverlayArrangementViewStyleV8makeBody13configurationQrAA0deF13ConfigurationV_tF", 0) __
+12807-}
+12808-#endif
+12809-extension SwiftUICore::View {
+12810-  @available(anyAppleOS 27.1, *)
+12811-  nonisolated public func overlayArrangementEdge(_ edge: SwiftUICore::VerticalEdge?) -> some SwiftUICore::View
+12812-  
+12813-  @available(anyAppleOS 27.1, *)
+12814-  nonisolated public func overlayArrangementEdge(_ edge: SwiftUICore::HorizontalEdge?) -> some SwiftUICore::View
+12815-  
+12816-}
+12817-extension SwiftUICore::EnvironmentValues {
+12818-  @available(anyAppleOS 27.1, *)
+12819-  public var overlayArrangementZIndex: Swift::Int {
+12820-    get
+--
+16653:nonisolated public struct ArrangementView<Primary, Secondary> : SwiftUICore::View, ~Swift::Sendable where Primary : SwiftUICore::View, Secondary : SwiftUICore::View {
+16654-  nonisolated public init(@SwiftUICore::ContentBuilder primary: () -> Primary, @SwiftUICore::ContentBuilder secondary: () -> Secondary)
+16655-  nonisolated public var body: some SwiftUICore::View {
+16656-    get
+16657-  }
+16658-  @available(anyAppleOS 27.1, *)
+16659:  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI15ArrangementViewV4bodyQrvp", 0) __<Primary, Secondary>
+16660-}
+16661-#else
+16662-@available(anyAppleOS 27.1, *)
+16663:nonisolated public struct ArrangementView<Primary, Secondary> : SwiftUICore::View where Primary : SwiftUICore::View, Secondary : SwiftUICore::View {
+16664-  nonisolated public init(@SwiftUICore::ContentBuilder primary: () -> Primary, @SwiftUICore::ContentBuilder secondary: () -> Secondary)
+16665-  nonisolated public var body: some SwiftUICore::View {
+16666-    get
+16667-  }
+16668-  @available(anyAppleOS 27.1, *)
+16669:  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI15ArrangementViewV4bodyQrvp", 0) __<Primary, Secondary>
+16670-}
+16671-#endif
+16672-@available(anyAppleOS 27.1, *)
+16673:extension SwiftUICore::ArrangementView where Primary == SwiftUICore::ArrangementViewStyleConfiguration.SwiftUICore::Primary, Secondary == SwiftUICore::ArrangementViewStyleConfiguration.SwiftUICore::Secondary {
+16674:  nonisolated public init(_ configuration: SwiftUICore::ArrangementViewStyleConfiguration)
+16675-}
+16676-extension SwiftUICore::View {
+16677-  @available(anyAppleOS 27.1, *)
+16678:  nonisolated public func arrangementViewStyle(_ style: some ArrangementViewStyle) -> some SwiftUICore::View
+16679-  
+16680-}
+16681-@available(anyAppleOS 27.1, *)
+16682:@preconcurrency @_Concurrency::MainActor public protocol ArrangementViewStyle {
+16683-  associatedtype Body : SwiftUICore::View
+16684:  typealias Configuration = SwiftUICore::ArrangementViewStyleConfiguration
+16685-  @SwiftUICore::ContentBuilder @_Concurrency::MainActor @preconcurrency func makeBody(configuration: Self.Configuration) -> Self.Body
+16686-}
+16687-#if compiler(>=5.3) && $TildeSendable
+16688-@available(anyAppleOS 27.1, *)
+16689:public struct ArrangementViewStyleConfiguration : ~Swift::Sendable {
+16690-  @_Concurrency::MainActor @preconcurrency public struct Primary : SwiftUICore::View {
+16691-    @available(anyAppleOS 27.1, *)
+16692-    public typealias Body = Swift::Never
+16693-  }
+16694-  @_Concurrency::MainActor @preconcurrency public struct Secondary : SwiftUICore::View {
+16695-    @available(anyAppleOS 27.1, *)
+16696-    public typealias Body = Swift::Never
+16697-  }
+16698:  public var primary: SwiftUICore::ArrangementViewStyleConfiguration.SwiftUICore::Primary {
+16699-    get
+16700-  }
+16701:  public var secondary: SwiftUICore::ArrangementViewStyleConfiguration.SwiftUICore::Secondary {
+16702-    get
+16703-  }
+16704-}
+16705-#else
+16706-@available(anyAppleOS 27.1, *)
+16707:public struct ArrangementViewStyleConfiguration {
+16708-  @_Concurrency::MainActor @preconcurrency public struct Primary : SwiftUICore::View {
+16709-    @available(anyAppleOS 27.1, *)
+16710-    public typealias Body = Swift::Never
+16711-  }
+16712-  @_Concurrency::MainActor @preconcurrency public struct Secondary : SwiftUICore::View {
+16713-    @available(anyAppleOS 27.1, *)
+16714-    public typealias Body = Swift::Never
+16715-  }
+16716:  public var primary: SwiftUICore::ArrangementViewStyleConfiguration.SwiftUICore::Primary {
+16717-    get
+16718-  }
+16719:  public var secondary: SwiftUICore::ArrangementViewStyleConfiguration.SwiftUICore::Secondary {
+16720-    get
+16721-  }
+16722-}
+16723-#endif
+16724-@available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+16725-@_originallyDefinedIn(module: "SwiftUI", iOS 27.0)
+16726-@_originallyDefinedIn(module: "SwiftUI", macOS 27.0)
+16727-@_originallyDefinedIn(module: "SwiftUI", tvOS 27.0)
+16728-@_originallyDefinedIn(module: "SwiftUI", watchOS 27.0)
+16729-public struct AccessibilityActionCategory : Swift::Equatable, Swift::Sendable {
+16730-  public static let `default`: SwiftUICore::AccessibilityActionCategory
+16731-  public static let edit: SwiftUICore::AccessibilityActionCategory
+16732-  public init(_ name: SwiftUICore::Text)
+16733-  public init(_ nameKey: SwiftUICore::LocalizedStringKey)
+--
+16770:public struct DeviceHingeContext : Swift::Equatable, Swift::Sendable {
+16771-  public var hinge: SwiftUICore::DeviceHinge?
+16772:  public static func == (a: SwiftUICore::DeviceHingeContext, b: SwiftUICore::DeviceHingeContext) -> Swift::Bool
+16773-}
+16774-@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, visionOS 1.0, *)
+16775-@_originallyDefinedIn(module: "SwiftUI", iOS 27.0)
+16776-@_originallyDefinedIn(module: "SwiftUI", macOS 27.0)
+16777-@_originallyDefinedIn(module: "SwiftUI", tvOS 27.0)
+16778-@_originallyDefinedIn(module: "SwiftUI", watchOS 27.0)
+16779-@_originallyDefinedIn(module: "SwiftUI", visionOS 27.0)
+16780-extension SwiftUICore::View {
+16781-  @export(implementation) nonisolated public func symbolEffect<T>(_ effect: T, options: Symbols::SymbolEffectOptions = .default, isActive: Swift::Bool = true) -> some SwiftUICore::View where T : Symbols::IndefiniteSymbolEffect, T : Symbols::SymbolEffect {
+16782-        return modifier(_IndefiniteSymbolEffectModifier(
+16783-            effect: effect, options: options, isActive: isActive))
+16784-    }
+16785-  
+16786-  @export(implementation) nonisolated public func symbolEffect<T, U>(_ effect: T, options: Symbols::SymbolEffectOptions = .default, value: U) -> some SwiftUICore::View where T : Symbols::DiscreteSymbolEffect, T : Symbols::SymbolEffect, U : Swift::Equatable {
+--
+19013:extension SwiftUICore::ArrangementViewStyle where Self == SwiftUICore::AutomaticArrangementViewStyle {
+19014-  @available(anyAppleOS 27.1, *)
+19015:  @export(implementation) nonisolated public static var automatic: SwiftUICore::AutomaticArrangementViewStyle {
+19016-    get { .init() }
+19017-  }
+19018-}
+19019-#if compiler(>=5.3) && $TildeSendable
+19020-@available(anyAppleOS 27.1, *)
+19021:nonisolated public struct AutomaticArrangementViewStyle : SwiftUICore::ArrangementViewStyle, ~Swift::Sendable {
+19022-  nonisolated public init()
+19023:  nonisolated public func makeBody(configuration: SwiftUICore::AutomaticArrangementViewStyle.SwiftUICore::Configuration) -> some SwiftUICore::View
+19024-  
+19025-  @available(anyAppleOS 27.1, *)
+19026:  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI29AutomaticArrangementViewStyleV8makeBody13configurationQrAA0deF13ConfigurationV_tF", 0) __
+19027-}
+19028-#else
+19029-@available(anyAppleOS 27.1, *)
+19030:nonisolated public struct AutomaticArrangementViewStyle : SwiftUICore::ArrangementViewStyle {
+19031-  nonisolated public init()
+19032:  nonisolated public func makeBody(configuration: SwiftUICore::AutomaticArrangementViewStyle.SwiftUICore::Configuration) -> some SwiftUICore::View
+19033-  
+19034-  @available(anyAppleOS 27.1, *)
+19035:  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI29AutomaticArrangementViewStyleV8makeBody13configurationQrAA0deF13ConfigurationV_tF", 0) __
+19036-}
+19037-#endif
+19038-#if compiler(>=5.3) && $TildeSendable
+19039-@available(iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 6.0, *)
+19040-@_originallyDefinedIn(module: "SwiftUI", iOS 18.0)
+19041-@_originallyDefinedIn(module: "SwiftUI", macOS 15.0)
+19042-@_originallyDefinedIn(module: "SwiftUI", tvOS 18.0)
+19043-@_originallyDefinedIn(module: "SwiftUI", watchOS 11.0)
+19044-public enum _ViewDebug : ~Swift::Sendable {
+19045-  public enum Property : Swift::UInt32, Swift::Hashable, ~Swift::Sendable {
+19046-    case type
+19047-    case value
+19048-    case transform
+19049-    case position
+--
+22665:  nonisolated public func glassEffectID(_ id: (some (Hashable & Sendable))?, in namespace: SwiftUICore::Namespace.SwiftUICore::ID) -> some SwiftUICore::View
+22666-  
+22667-}
+22668-@available(iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 6.0, *)
+22669-@_originallyDefinedIn(module: "SwiftUI", iOS 18.0)
+22670-@_originallyDefinedIn(module: "SwiftUI", macOS 15.0)
+22671-@_originallyDefinedIn(module: "SwiftUI", tvOS 18.0)
+22672-@_originallyDefinedIn(module: "SwiftUI", watchOS 11.0)
+22673-extension SwiftUICore::View {
+22674-  @inlinable nonisolated public func transaction(_ transform: @escaping (inout SwiftUICore::Transaction) -> Swift::Void) -> some SwiftUICore::View {
+22675-        modifier(_TransactionModifier(transform: transform))
+22676-    }
+22677-  
+22678-  @available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+22679-  @export(implementation) nonisolated public func transaction(value: some Equatable, _ transform: @escaping (inout SwiftUICore::Transaction) -> Swift::Void) -> some SwiftUICore::View {
+--
+24267:  nonisolated public func onHingeChange(isEnabled: Swift::Bool = true, _ action: @escaping (_ oldContext: SwiftUICore::DeviceHingeContext, _ newContext: SwiftUICore::DeviceHingeContext) -> Swift::Void) -> some SwiftUICore::View
+24268-  
+24269-}
+24270-extension CoreFoundation::CGRect {
+24271-  @available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+24272-  @inlinable package var x: CoreFoundation::CGFloat {
+24273-    get { return origin.x }
+24274-    set { origin.x = newValue }
+24275-  }
+24276-  @available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+24277-  @inlinable package var y: CoreFoundation::CGFloat {
+24278-    get { return origin.y }
+24279-    set { origin.y = newValue }
+24280-  }
+24281-  @available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+--
+26334:extension SwiftUICore::ReservedRegion.SwiftUICore::QueryOptions : Swift::Sendable {}
+26335-@available(anyAppleOS 27.1, *)
+26336:extension SwiftUICore::ReservedRegion.SwiftUICore::QueryOptions : Swift::BitwiseCopyable {}
+26337-@available(iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 6.0, *)
+26338-@_originallyDefinedIn(module: "SwiftUI", iOS 18.0)
+26339-@_originallyDefinedIn(module: "SwiftUI", macOS 15.0)
+26340-@_originallyDefinedIn(module: "SwiftUI", tvOS 18.0)
+26341-@_originallyDefinedIn(module: "SwiftUI", watchOS 11.0)
+26342-extension SwiftUICore::_GrayscaleEffect : SwiftUICore::Animatable {}
+26343-@available(iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 6.0, *)
+26344-@_originallyDefinedIn(module: "SwiftUI", iOS 18.0)
+26345-@_originallyDefinedIn(module: "SwiftUI", macOS 15.0)
+26346-@_originallyDefinedIn(module: "SwiftUI", tvOS 18.0)
+26347-@_originallyDefinedIn(module: "SwiftUI", watchOS 11.0)
+26348-extension SwiftUICore::_GrayscaleEffect : SwiftUICore::ViewModifier {}
+26349-@available(iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 6.0, *)
+26350-@_originallyDefinedIn(module: "SwiftUI", iOS 18.0)
+--
+27391:extension SwiftUICore::ArrangementViewStyleConfiguration.SwiftUICore::Primary : Swift::Sendable {}
+27392-@available(anyAppleOS 27.1, *)
+27393:extension SwiftUICore::ArrangementViewStyleConfiguration.SwiftUICore::Secondary : Swift::Sendable {}
+27394-@available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, visionOS 26.0, *)
+27395-extension SwiftUICore::_ContainerRoundedRectangularShapeModifier : SwiftUICore::ViewModifier {}
+27396-@_originallyDefinedIn(module: "SwiftUI", watchOS 11.0)
+27397-@available(iOS, unavailable)
+27398-@available(macOS, unavailable)
+27399-@available(tvOS, unavailable)
+27400-@available(watchOS, deprecated, introduced: 6.0, renamed: "WatchDisplayVariant")
+27401-@available(visionOS, unavailable)
+27402-extension SwiftUICore::_DeviceVariant : Swift::Hashable {}
+27403-@available(iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 6.0, *)
+27404-@_originallyDefinedIn(module: "SwiftUI", iOS 18.0)
+27405-@_originallyDefinedIn(module: "SwiftUI", macOS 15.0)
+27406-@_originallyDefinedIn(module: "SwiftUI", tvOS 18.0)
+27407-@_originallyDefinedIn(module: "SwiftUI", watchOS 11.0)
