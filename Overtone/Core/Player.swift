@@ -196,7 +196,7 @@ enum RepeatMode: Int, Codable { case off, all, one }
             do { try output.activate() } catch { message = L("err_audio_session"); }
             Settings.shared.switchDevice(output.route.uid)
             var p = plan(o.info, wantDoP: dopWanted)
-            let out = output; var actual = await onEngine { out.negotiate(p.rate) }
+            let out = output, asked = p.rate; var actual = await onEngine { out.negotiate(asked) }
             if p.dop && abs(actual - p.rate) > 1 { // the DAC refused: decode to PCM instead
                 discard(r, n); serial += 1; let m = serial; r = await open(t, raw: false, serial: m)
                 guard my == token else { discard(r, m); return }

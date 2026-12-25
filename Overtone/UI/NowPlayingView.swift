@@ -213,7 +213,7 @@ struct LyricsView: View {
                         ForEach(lyrics.lines) { l in
                             Button { seek(l.t) } label: {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Group { if l.id == now, !l.words.isEmpty { l.words.reduce(Text("")) { $0 + Text($1.text).foregroundStyle(.primary.opacity($1.t <= time ? 1 : 0.45)) } } else { Text(l.text.isEmpty ? "♪" : l.text) } }.font(.title2.weight(.semibold))
+                                    Group { if l.id == now, !l.words.isEmpty { l.words.reduce(Text("")) { Text("\($0)\(Text($1.text).foregroundStyle(.primary.opacity($1.t <= time ? 1 : 0.45)))") } } else { Text(l.text.isEmpty ? "♪" : l.text) } }.font(.title2.weight(.semibold))
                                     if let x = l.translation { Text(x).font(.body.weight(.medium)).opacity(0.85) }
                                 }.multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).opacity(l.id == now ? 1 : 0.62).contentShape(Rectangle())
                             }.buttonStyle(.plain).id(l.id)
