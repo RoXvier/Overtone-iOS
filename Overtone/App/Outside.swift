@@ -5,7 +5,7 @@ import WidgetKit
 /// Keeps the Home Screen, Lock Screen and Dynamic Island in step with the player.
 @MainActor final class Outside {
     static let shared = Outside()
-    private var last = Glance(), art = "", thumb: Data? = nil, line = -1, activity: Activity<NowActivity>? = nil, quiet: Task<Void, Never>? = nil, begun = false
+    private var last = Glance(), art = "", thumb: Data? = nil, line = -1, activity: Activity<NowActivity>? = nil, quiet: Task<Void, Never>? = nil, begun = false, waiting: ActivityContent<NowActivity.ContentState>? = nil, sending = false
 
     /// Once at start: activities left over from a run that was ended from outside go away.
     func begin() {
@@ -20,7 +20,7 @@ import WidgetKit
     func update(_ p: Player) {
         var g = Glance(); let v = max(0.1, Settings.shared.speed)
         if let t = p.current {
-            g.id = t.id; g.title = String(t.displayTitle.prefix(90)); g.artist = String(t.displayArtist.prefix(90)); g.album = String(t.album.prefix(90)); g.spec = t.spec; g.path = p.path.process; g.playing = p.isPlaying; g.live = p.live; g.at = p.position; g.length = p.duration
+            g.id = t.id; g.title = String(t.displayTitle.prefix(70)); g.artist = String(t.displayArtist.prefix(60)); g.spec = t.spec; g.path = p.path.process; g.playing = p.isPlaying; g.live = p.live; g.at = p.position; g.length = p.duration
             g.begin = Date().addingTimeInterval(-p.position / v); g.end = g.begin.addingTimeInterval(max(p.duration, 1) / v); g.r = last.r; g.g = last.g; g.b = last.b; g.light = last.light
         }
         if let t = p.current, art != t.art(480).key { // a new cover: fetch it first, then tell everyone once
@@ -31,7 +31,8 @@ import WidgetKit
     private func keep(_ c: Cover) {
         var g = last; g.r = c.tone.r; g.g = c.tone.g; g.b = c.tone.b; g.light = c.tone.light
         if let f = Glance.cover, let d = Self.shrink(c.image, 480).jpegData(compressionQuality: 0.82) { try? d.write(to: f, options: .atomic) }
-        thumb = nil; for (side, q) in [(84.0, 0.5), (64, 0.45), (48, 0.4), (36, 0.35)] { if let d = Self.shrink(c.image, side).jpegData(compressionQuality: q), d.count < 1700 { thumb = d; break } }   // everything an activity shows must fit into 4 KB
+        // An activity's text and picture must fit into 4 KB. With a shared folder the picture comes from there and can be sharp.
+        thumb = nil; if let f = Glance.small, let d = Self.shrink(c.image, 168).jpegData(compressionQuality: 0.85) { try? d.write(to: f, options: .atomic) } else { for (side, q) in [(80.0, 0.45), (64, 0.4), (48, 0.4), (36, 0.35)] { if let d = Self.shrink(c.image, side).jpegData(compressionQuality: q), d.count < 1400 { thumb = d; break } } }
         push(g, force: true)
     }
     private static func shrink(_ i: UIImage, _ side: Double) -> UIImage { let f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true; let k = side / max(1, min(i.size.width, i.size.height)), w = i.size.width * k, h = i.size.height * k; return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: f).image { _ in i.draw(in: CGRect(x: (side - w) / 2, y: (side - h) / 2, width: w, height: h)) } }
@@ -47,13 +48,14 @@ import WidgetKit
     }
     private func state(_ g: Glance) -> NowActivity.ContentState {
         var s = NowActivity.ContentState(now: g, thumb: thumb)
-        if let l = Player.shared.lyrics, l.synced, line >= 0, line < l.lines.count { s.line = String(l.lines[line].text.prefix(110)); if line + 1 < l.lines.count { s.next = String(l.lines[line + 1].text.prefix(110)) } }
+        if let l = Player.shared.lyrics, l.synced, line >= 0, line < l.lines.count { s.line = String(l.lines[line].text.prefix(80)); if line + 1 < l.lines.count { s.next = String(l.lines[line + 1].text.prefix(80)) } }
+        if let d = try? JSONEncoder().encode(s), d.count > 3800 { s.thumb = nil; s.next = "" }
         return s
     }
     private func show(_ g: Glance) {
         guard Settings.shared.activity, ActivityAuthorizationInfo().areActivitiesEnabled, !g.id.isEmpty else { close(); return }
         let c = ActivityContent(state: state(g), staleDate: g.playing && !g.live ? g.end.addingTimeInterval(30) : nil)
-        if let a = activity, a.activityState == .active || a.activityState == .stale { Task { await a.update(c) } }
+        if let a = activity, a.activityState == .active || a.activityState == .stale { waiting = c; if !sending { sending = true; Task { while let w = waiting { waiting = nil; await a.update(w) }; sending = false } } }   // the newest state wins
         else if g.playing, UIApplication.shared.applicationState == .active { activity = try? Activity.request(attributes: NowActivity(), content: c, pushType: nil) }   // iOS allows new ones only while the app is in front
         quiet?.cancel(); quiet = g.playing ? nil : Task { try? await Task.sleep(for: .seconds(600)); if !Task.isCancelled { self.close() } }
     }

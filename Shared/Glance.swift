@@ -5,7 +5,7 @@ import WidgetKit
 
 /// What is playing, small enough to hand to the widgets and the Live Activity.
 struct Glance: Codable, Hashable, Sendable {
-    var id = "", title = "", artist = "", album = "", spec = "", path = ""
+    var id = "", title = "", artist = "", spec = "", path = ""
     var playing = false, live = false
     var begin = Date(), end = Date()          // the times this song would have started and will finish, at the current speed
     var at = 0.0, length = 0.0                // position in seconds, for when it is paused
@@ -19,6 +19,7 @@ struct Glance: Codable, Hashable, Sendable {
     }()
     static var file: URL? { box?.appendingPathComponent("now.json") }
     static var cover: URL? { box?.appendingPathComponent("now.jpg") }
+    static var small: URL? { box?.appendingPathComponent("small.jpg") }
     static func read() -> Glance? { file.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(Glance.self, from: $0) } }
     func write() { if let f = Self.file, let d = try? JSONEncoder().encode(self) { try? d.write(to: f, options: .atomic) } }
     /// The same state for the eye: a second of drift in the clock does not count.

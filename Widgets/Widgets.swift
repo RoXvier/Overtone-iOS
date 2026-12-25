@@ -93,7 +93,7 @@ struct NowLive: Widget {
         }
     }
 }
-private struct Thumb: View { let d: Data?, side: CGFloat, radius: CGFloat; var body: some View { Group { if let d, let i = UIImage(data: d) { Image(uiImage: i).resizable().scaledToFill() } else { ZStack { Color.gray.opacity(0.4); Image(systemName: "music.note") } } }.frame(width: side, height: side).clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous)) } }
+private struct Thumb: View { let d: Data?, side: CGFloat, radius: CGFloat; var body: some View { Group { if let i = d.flatMap({ UIImage(data: $0) }) ?? Glance.small.flatMap({ UIImage(contentsOfFile: $0.path) }) { Image(uiImage: i).resizable().scaledToFill() } else { ZStack { Color.gray.opacity(0.4); Image(systemName: "music.note") } } }.frame(width: side, height: side).clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous)) } }
 private struct Controls: View {
     let playing: Bool, ink: Color, size: CGFloat
     var body: some View { HStack(spacing: 18) { one(PreviousIntent(), "backward.fill", L("previous")); one(PlayPauseIntent(), playing ? "pause.fill" : "play.fill", L("play_pause")); one(NextIntent(), "forward.fill", L("next")) } }
