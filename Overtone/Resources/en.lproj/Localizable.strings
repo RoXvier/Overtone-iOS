@@ -75,6 +75,7 @@
 "err_archive" = "This archive can't be unpacked. It may be damaged, password-protected or split into parts.";
 "err_archive_empty" = "Nothing usable in this archive";
 "err_audio_session" = "The audio device can't be used right now";
+"err_damaged" = "Damaged, or not a supported format";
 "err_empty_audio" = "No audio in this file";
 "err_eq" = "No equalizer settings found in this file";
 "err_folder" = "That folder can't be reached";

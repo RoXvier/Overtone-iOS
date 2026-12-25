@@ -5,53 +5,31 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: ios
+  cancel-in-progress: true
 jobs:
-  native:
+  app:
     runs-on: xcode-27
-    timeout-minutes: 60
-    concurrency:
-      group: native
-      cancel-in-progress: false
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Interfaces
-        if: hashFiles('.github/want-interfaces') != ''
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          mkdir -p report; xcodebuild -version > report/versions.txt; swift --version >> report/versions.txt 2>&1
-          xcrun simctl list devices available > report/devices.txt; xcrun simctl list devicetypes >> report/devices.txt; xcrun simctl list runtimes >> report/devices.txt
-          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-          for m in SwiftUI SwiftUICore; do
-            f=$(ls "$SDK/System/Library/Frameworks/$m.framework/Modules/$m.swiftmodule/"arm64*-apple-ios.swiftinterface | head -1)
-            grep -n -A14 -E 'ArrangementView|ReservedRegion|reservedRegions|HingeContext|onHingeChange|toolbarVerticalBehavior|toolbarVerticalEdge|splitArrangement|func glassEffect|struct Glass|tabViewBottomAccessory|TabViewBottomAccessory|ToolbarOverflowMenu|defaultTabBarPlacement|func scrollEdgeEffectStyle|func tabBarMinimizeBehavior|struct GlassEffectContainer|func navigationTransition|func backgroundExtensionEffect' "$f" > report/$m.txt || true
-          done
-          .github/publish.sh ci-report report
       - id: native
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: Native/out
           key: native-${{ hashFiles('Native/*.sh', 'Native/*.txt', 'Native/*.env', 'Native/sidgen/**') }}
-          lookup-only: true
       - name: Native libraries
         if: steps.native.outputs.cache-hit != 'true'
         run: |
           Native/build-all.sh iphoneos
           Native/build-all.sh iphonesimulator
-  app:
-    needs: native
-    runs-on: xcode-27
-    timeout-minutes: 60
-    concurrency:
-      group: app
-      cancel-in-progress: true
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/save@v4
+        if: steps.native.outputs.cache-hit != 'true'
         with:
           path: Native/out
-          key: native-${{ hashFiles('Native/*.sh', 'Native/*.txt', 'Native/*.env', 'Native/sidgen/**') }}
-          fail-on-cache-miss: true
-      - name: Build
+          key: ${{ steps.native.outputs.cache-primary-key }}
+      - name: Build and check
         run: .github/app.sh
       - name: Results
         if: always()

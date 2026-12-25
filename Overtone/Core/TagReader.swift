@@ -9,6 +9,13 @@ struct RawTags {
 
 enum TagReader {
     struct Failure: Error { let message: String }
+    /// What went wrong, in the person's language instead of the decoder's.
+    static func explain(_ e: Error) -> String {
+        guard let m = (e as? Failure)?.message else { return L("err_open") }
+        if m == L("err_empty_audio") || m.contains("empty") || m.contains("no audio") { return L("err_empty_audio") }
+        if m.contains("cannot open") || m.contains("cannot read") { return L("err_open") }
+        return L("err_damaged")
+    }
 
     static func probe(path: String?, io: ByteStream? = nil, ext: String, subsong: Int = 0) throws -> RawTags {
         final class Box { var r = RawTags() }

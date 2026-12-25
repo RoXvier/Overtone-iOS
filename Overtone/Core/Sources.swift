@@ -132,7 +132,7 @@ struct Remote: Sendable {
         return c.url
     }
 
-    func check() async throws { server.kind == .webdav ? _ = try await list("") : _ = try await call("ping", [:]) }
+    func check() async throws { if server.kind == .webdav { _ = try await list("") } else { _ = try await call("ping", [:]) } }
 
     func list(_ path: String) async throws -> [RemoteEntry] { server.kind == .webdav ? try await davList(path) : try await subList(path) }
 

@@ -113,6 +113,7 @@ struct FF final : OTDecoder {
         pkt = av_packet_alloc(); frame = av_frame_alloc();
         startPts = st->start_time == AV_NOPTS_VALUE ? 0 : st->start_time;
 
+        if (dec->sample_rate <= 0 && dec->ch_layout.nb_channels <= 0) throw OTError{"no audio data"};
         info.sample_rate = dec->sample_rate > 0 ? dec->sample_rate : 44100;
         info.channels = std::max(1, dec->ch_layout.nb_channels);
         info.bits = dec->bits_per_raw_sample ? dec->bits_per_raw_sample : cp->bits_per_raw_sample ? cp->bits_per_raw_sample : 0;

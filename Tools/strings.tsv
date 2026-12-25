@@ -75,6 +75,7 @@ err_address	That address isn't valid	这个地址无效	呢個地址無效	這�
 err_archive	This archive can't be unpacked. It may be damaged, password-protected or split into parts.	这个压缩包解不开，可能已损坏、有密码或分了卷	呢個壓縮檔解唔開，可能已經損壞、有密碼或者分咗卷	這個壓縮檔解不開，可能已損壞、有密碼或分了卷
 err_archive_empty	Nothing usable in this archive	这个压缩包里没有可用的文件	呢個壓縮檔入面冇用得嘅檔案	這個壓縮檔裡沒有可用的檔案
 err_audio_session	The audio device can't be used right now	音频设备暂时用不了	音訊裝置暫時用唔到	音訊裝置暫時無法使用
+err_damaged	Damaged, or not a supported format	文件损坏，或格式不受支持	檔案損壞，或者格式唔支援	檔案損壞，或格式不受支援
 err_empty_audio	No audio in this file	文件里没有声音数据	檔案入面冇聲音資料	檔案裡沒有聲音資料
 err_eq	No equalizer settings found in this file	文件里没有找到均衡设置	檔案入面搵唔到均衡設定	檔案裡沒有找到均衡設定
 err_folder	That folder can't be reached	打不开那个文件夹	開唔到嗰個資料夾	打不開那個資料夾

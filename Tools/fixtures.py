@@ -57,12 +57,12 @@ for p in sorted(F.iterdir()):
     e=p.name.split('.',1)
     if e[0]!='t' or p.is_dir(): continue
     x=p.suffix[1:]
-    if x in ('au','aiff','caf','w64','voc','thd','mlp','dts','wma','ac3','eac3','mp2','tta','wv','flac','m4a','mka','ogg','opus','spx','mp3','adx','aptx','sbc','gsm'):
+    if x in ('au','aiff','caf','w64','voc','thd','mlp','dts','wma','ac3','eac3','mp2','tta','wv','flac','m4a','mka','ogg','opus','spx','mp3','aptx','sbc','gsm'):
         q=d/p.name; m=[]
         try: ff('-t','4' if x!='mp3' else '6','-i',p,'-map','0:a','-c','copy','-metadata','album=格式','-metadata',f'title={e[1]}',q)
         except Exception: shutil.copy(p,q)
     else: shutil.copy(p,d/p.name)
-for q in ('nsf','vgz','mptm','mod','s3m','xm','it','mid','ape','mpc','shn'):
+for q in ('nsf','vgz','mptm','mod','s3m','xm','mid','ape','mpc','shn'):
     c=[p for p in F.glob(f'extra/*.{q}')]
     if c: shutil.copy(c[0],d/f't.{q}')
 x=O/'坏文件'; x.mkdir(); (x/'broken.flac').write_bytes(rng.bytes(30000)); (x/'broken.mp3').write_bytes(b''); (x/'broken.dsf').write_bytes((F/'t.dsf').read_bytes()[:60]); (x/'broken.m4a').write_bytes((F/'t.m4a').read_bytes()[:4000])

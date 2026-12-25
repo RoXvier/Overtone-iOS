@@ -94,8 +94,13 @@ enum Pane: Hashable { case library, sources, sound, search }
 
 @MainActor @Observable final class Router {
     static let shared = Router()
-    var pane = Pane.library, library = NavigationPath(), sources = NavigationPath(), search = NavigationPath()
-    var playing = false, sheet: SheetKind? = nil, newPlaylist: [String]? = nil
+    var pane = Pane.library
+    var library = NavigationPath()
+    var sources = NavigationPath()
+    var search = NavigationPath()
+    var playing = false
+    var sheet: SheetKind? = nil
+    var newPlaylist: [String]? = nil
     var wide = false       // a now-playing pane is already on screen
     func open(_ r: Route) { playing = false; sheet = nil; if pane == .search { search.append(r) } else { pane = .library; library.append(r) } }
     func showPlayer() { if !wide { playing = true } }

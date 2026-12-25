@@ -54,13 +54,12 @@ enum TextRepair {
     }
 
     private static func score(_ s: String, id: String, high: Int, bytes: Data) -> Double {
-        var total = 0.0, n = 0.0
+        var total = 0.0, n = 0.0; let table = tables[id] ?? [:]
         for u in s.unicodeScalars where u.value >= 0x80 {
             n += 1; let v = u.value
             switch v {
-            case 0x3040...0x30FF: total += id == "shift_jis" ? 1.6 : 0.2
-            case 0xAC00...0xD7A3: total += id == "euc-kr" ? 1.4 : 0.1
-            case 0x4E00...0x9FFF: total += TextRepair.common.contains(u) ? 1.5 : 0.35
+            case 0x3040...0x30FF: total += id == "shift_jis" ? 1.5 : 0
+            case 0x4E00...0x9FFF, 0xAC00...0xD7A3: total += table[v] ?? -0.5
             case 0x3000...0x303F, 0xFF01...0xFF5E: total += 0.8
             case 0xFF61...0xFF9F: total -= 0.8                         // half-width kana: nearly always a wrong guess
             case 0xE000...0xF8FF, 0xFFFD, 0x80...0x9F: total -= 3
@@ -71,19 +70,38 @@ enum TextRepair {
             }
         }
         guard n > 0 else { return 0 }
-        // accented Latin letters stand alone between ASCII letters; runs of high bytes are a double-byte script
         if id == "windows-1252" || id == "windows-1251" {
-            var runs = 0, inRun = false, longest = 0, cur = 0
-            for b in bytes { if b >= 0x80 { cur += 1; if !inRun { runs += 1; inRun = true } } else { inRun = false; longest = max(longest, cur); cur = 0 } }
+            // accented Latin letters sit next to plain ones; Cyrillic words don't; runs of high bytes are a double-byte script
+            let b = [UInt8](bytes); func letter(_ i: Int) -> Bool { b.indices.contains(i) && (b[i] | 0x20) >= 0x61 && (b[i] | 0x20) <= 0x7A }
+            var latin = 0.0, beside = 0.0, count = 0.0, longest = 0, cur = 0
+            for i in b.indices {
+                guard b[i] >= 0x80 else { longest = max(longest, cur); cur = 0; continue }
+                cur += 1; count += 1; let near = letter(i - 1) || letter(i + 1); if near { beside += 1 }
+                switch b[i] {
+                case 0xD7, 0xF7: latin -= 0.5
+                case 0xC0...0xFF, 0x8A, 0x8C, 0x8E, 0x9A, 0x9C, 0x9E, 0x9F: latin += near ? 1 : 0.4
+                case 0x85, 0x91...0x97: latin += 0.9
+                case 0xA0, 0xA1, 0xAB, 0xAE, 0xB0, 0xB4, 0xB7, 0xBB, 0xBF, 0xA9, 0x99: latin += near ? -0.1 : 0.6
+                default: latin -= 0.6
+                }
+            }
             longest = max(longest, cur)
-            if id == "windows-1252" { return longest <= 2 ? 1.2 : -Double(longest) * 0.2 }
-            // Cyrillic words mix case at the start only and rarely contain rare letters
+            if id == "windows-1252" { return longest <= 2 ? latin / count * 1.2 : -Double(longest) * 0.2 }
+            if beside / count > 0.25 { return -1 }
+            // Cyrillic words mix case at the start only
             let lower = s.unicodeScalars.filter { (0x0430...0x044F).contains($0.value) }.count
             return total / n + (Double(lower) / n > 0.55 ? 0.6 : -0.9)
         }
         return total / n
     }
 
-    /// Frequent characters in Chinese and Japanese titles, simplified and traditional.
-    private static let common: Set<Unicode.Scalar> = Set("的一是不了在人有我他这這中大来來上国國个個到说說们們为為子和你地出道也时時年得就那要下以生会會自着著去之过過家学學对對可她里裡后後小么麼心多天而能好都然没沒日于於起还還发發成事只作当當想看文无無开開手十用主行方又如前所本见見经經头頭面公同三已老从從动動两兩长長知民样樣现現分将將外但身些与與高意进進把法此实實回二理美点點月明其种種声聲全工己话話儿兒者向情部正名定女问問力机機给給等几幾很业業最间間新什打便位因重被走电電四第门門相次东東政海口使教西再平真听聽世气氣信北少关關并並内內加化由却卻代军軍产產入先山五太水万萬市眼体體别別处處总總才场場师師书書比住员員九笑性通目华華报報立马馬命张張活难難神数數件安表原车車白应應路期叫死常提感金何更反合放做系计計或司利受光王果亲親界及今京务務制解各任至清物台象记記边邊共风風战戰干接它许許八特觉覺望直服毛林题題建南度统統色字请請交爱愛让讓认認算论論百吃义義科怎元社术術结結六功指思非流每青管夫连連远遠资資队隊跟带帶花快条條院变變联聯言权權往展该該领領传傳近留红紅治决決周保达達办辦运運武半候七必城父强強步完革深区區即求品士转轉量空甚众眾技轻輕程告江语語英基派满滿式李息写寫呢识識极極令黄黃德收脸臉钱錢党黨倒未持取设設始版双雙历歷越史商千片容研像找友孩站广廣改议議形委早房音火际際则則首单單据據导導影失拿网網香似斯专專石若兵弟谁誰校读讀志飞飛观觀争爭究包组組造落视視济濟喜离離虽雖坐集编編宝寶谈談府拉黑且随隨格尽盡剑劍讲講布杀殺微怕母调調局根曲准準团團段终終乐樂切级級克精官示冲沖竟乎男举舉客证證苦照注费費足尔爾招群热熱推晚响響称稱兴興待约約阳陽哥惊驚吗嗎整支古汉漢突号號绝絕选選吧参參刊亚亞复復伤傷类類备備欢歡另港势勢刻星断斷陈陳掌农農夜般念价價脑腦规規底故省妈媽刚剛句显顯消衣陆陸器确確破具居批送泪淚唱歌恋戀雨雪春夏秋冬梦夢伴奏交響樂團专輯精选作品集唱片钢琴鋼琴小提琴協協奏鸣鳴弦管弦板图圖形灰度海拔雾霧重奏桜夢恋空君僕涙風歌声".unicodeScalars)
+    /// How likely each character is in the language a code page belongs to: 1.6 for the most frequent, falling with rank.
+    private static let tables: [String: [UInt32: Double]] = {
+        func table(_ s: String) -> [UInt32: Double] {
+            let u = Array(s.unicodeScalars), top = log(Double(u.count) + 20); var m = [UInt32: Double](minimumCapacity: u.count)
+            for (i, c) in u.enumerated() { m[c.value] = 0.3 + 1.3 * (1 - (log(Double(i) + 20) - log(20)) / (top - log(20))) }
+            return m
+        }
+        return ["gb18030": table(CharFrequency.simplified), "big5": table(CharFrequency.traditional), "shift_jis": table(CharFrequency.kanji), "euc-kr": table(CharFrequency.hangul)]
+    }()
 }

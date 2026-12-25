@@ -75,6 +75,7 @@
 "err_archive" = "这个压缩包解不开，可能已损坏、有密码或分了卷";
 "err_archive_empty" = "这个压缩包里没有可用的文件";
 "err_audio_session" = "音频设备暂时用不了";
+"err_damaged" = "文件损坏，或格式不受支持";
 "err_empty_audio" = "文件里没有声音数据";
 "err_eq" = "文件里没有找到均衡设置";
 "err_folder" = "打不开那个文件夹";

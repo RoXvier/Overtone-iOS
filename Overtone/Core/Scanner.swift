@@ -10,21 +10,21 @@ struct Scanner: Sendable {
     let partial: @Sendable ([Track]) async -> Void
     init(roots: [Library.Root], old: [String: [Track]], progress: @escaping @Sendable (Int, Int) async -> Void, partial: @escaping @Sendable ([Track]) async -> Void) { self.roots = roots; self.old = old; self.progress = progress; self.partial = partial }
 
-    private struct Found: Sendable { var rel: String; var url: URL; var size: Int64; var date: Date; var loc: Location }
+    private struct Found: Sendable { var rel: String; var url: URL; var size: Int64; var date: Date; var loc: Location; var cloud = false }
 
     func run() async -> Result {
         var res = Result(); var all: [(Library.Root, [Found], [Found], [Found])] = []
         for r in roots {
             var audio: [Found] = [], cues: [Found] = [], lists: [Found] = []
             let base = r.url.standardizedFileURL.resolvingSymlinksInPath().path
-            guard let e = FileManager.default.enumerator(at: r.url, includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey, .contentModificationDateKey], options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { if case .folder(let id, _) = r.make("") { res.unreadable.insert(id) }; continue }
+            guard let e = FileManager.default.enumerator(at: r.url, includingPropertiesForKeys: Self.keys, options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { if case .folder(let id, _) = r.make("") { res.unreadable.insert(id) }; continue }
             while let u = e.nextObject() as? URL {
                 let x = u.pathExtension.lowercased(); let isAudio = Library.audioExtensions.contains(x)
-                guard isAudio || x == "cue" || PlaylistFile.extensions.contains(x), let v = try? u.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey, .contentModificationDateKey]), v.isRegularFile == true else { continue }
+                guard isAudio || x == "cue" || PlaylistFile.extensions.contains(x), let v = try? u.resourceValues(forKeys: Set(Self.keys)), v.isRegularFile == true else { continue }
                 let full = u.standardizedFileURL.resolvingSymlinksInPath().path
                 guard full.hasPrefix(base) else { continue }
                 let rel = String(full.dropFirst(base.count)).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-                let f = Found(rel: rel, url: u, size: Int64(v.fileSize ?? 0), date: v.contentModificationDate ?? .distantPast, loc: r.make(rel))
+                let f = Found(rel: rel, url: u, size: Int64(v.fileSize ?? 0), date: v.contentModificationDate ?? .distantPast, loc: r.make(rel), cloud: v.ubiquitousItemDownloadingStatus == .notDownloaded)
                 if isAudio { audio.append(f) } else if x == "cue" { cues.append(f) } else { lists.append(f) }
             }
             all.append((r, audio.sorted { $0.rel < $1.rel }, cues, lists))
@@ -86,16 +86,19 @@ struct Scanner: Sendable {
         return res
     }
 
+    private static let keys: [URLResourceKey] = [.isRegularFileKey, .fileSizeKey, .contentModificationDateKey, .ubiquitousItemDownloadingStatusKey]
     private static func path(_ l: Location) -> String { switch l { case .local(let p), .folder(_, let p), .remote(_, let p): return p; case .url(let u): return u } }
 
     private static func read(_ f: Found, claim: (CueSheet, [CueSheet.Entry], String)?, old: [Track]?) -> (Found, [Track], String?) {
+        // Still in iCloud: list it by name instead of downloading a whole library. It is read properly once the file is here.
+        if f.cloud { if let o = old { return (f, o, nil) }; var t = Track(location: f.loc); t.size = f.size; t.modified = .distantPast; t.album = ((f.rel as NSString).deletingLastPathComponent as NSString).lastPathComponent; return (f, [t], nil) }
         if let o = old, let first = o.first, first.size == f.size, abs(first.modified.timeIntervalSince(f.date)) < 1.5 {
             let external = first.cue.map { !$0.hasPrefix("embedded") && !$0.hasPrefix("chapters") } ?? false
             if claim == nil ? !external : first.cue == claim!.2 { return (f, o, nil) }
         }
         let encoding = old?.first?.textEncoding
         do { return (f, try expand(f.loc, path: f.url.path, size: f.size, date: f.date, claim: claim, encoding: encoding), nil) }
-        catch { return (f, [], (error as? TagReader.Failure)?.message ?? error.localizedDescription) }
+        catch { return (f, [], TagReader.explain(error)) }
     }
 
     /// One file can hold several tracks: cue sheets, chapters, sub-songs, SACD areas.

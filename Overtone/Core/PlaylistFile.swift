@@ -45,7 +45,7 @@ final class XMLPick: NSObject, XMLParserDelegate {
     struct Node { var name: String; var attributes: [String: String]; var text: String; var depth: Int; var path: String }
     private(set) var nodes: [Node] = []
     private var stack: [Int] = []
-    init(_ d: Data) { super.init(); let p = XMLParser(data: d); p.shouldProcessNamespaces = true; p.delegate = self; p.parse() }
+    init(_ d: Data) { super.init(); let p = XMLParser(data: d); p.shouldProcessNamespaces = true; p.delegate = self; _ = p.parse() }
     func parser(_ parser: XMLParser, didStartElement name: String, namespaceURI: String?, qualifiedName: String?, attributes: [String: String]) {
         nodes.append(Node(name: name.lowercased(), attributes: Dictionary(attributes.map { ($0.key.lowercased(), $0.value) }, uniquingKeysWith: { a, _ in a }), text: "", depth: stack.count, path: (stack.last.map { nodes[$0].path } ?? "") + "/" + name.lowercased()))
         stack.append(nodes.count - 1)

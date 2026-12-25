@@ -2,6 +2,7 @@ import AVFoundation
 import MediaPlayer
 import Observation
 import UIKit
+import SwiftUI
 
 enum RepeatMode: Int, Codable { case off, all, one }
 
@@ -11,15 +12,18 @@ enum RepeatMode: Int, Codable { case off, all, one }
     struct Item: Identifiable, Hashable { let id = UUID(); var track: Track; static func == (a: Item, b: Item) -> Bool { a.id == b.id }; func hash(into h: inout Hasher) { h.combine(id) } }
     struct Path: Equatable { var source = "", process = "", output = "", device = "", direct = false }
 
-    private(set) var queue: [Item] = [], index: Int? = nil
+    private(set) var queue: [Item] = []
+    private(set) var index: Int? = nil
     private(set) var state = State.idle
-    private(set) var position = 0.0, duration = 0.0
+    private(set) var position = 0.0
+    private(set) var duration = 0.0
     private(set) var path = Path()
     private(set) var shuffle = false
     private(set) var waveform: [Float] = []
     private(set) var chapters: [(start: Double, end: Double, title: String)] = []
     private(set) var lyrics: Lyrics? = nil
-    private(set) var loop: ClosedRange<Double>? = nil, loopStart: Double? = nil
+    private(set) var loop: ClosedRange<Double>? = nil
+    private(set) var loopStart: Double? = nil
     private(set) var live = false
     var repeatMode = RepeatMode.off { didSet { if repeatMode != oldValue { dropNext(); publish(); persist() } } }
     var message: String? = nil
@@ -31,13 +35,27 @@ enum RepeatMode: Int, Codable { case off, all, one }
 
     @ObservationIgnored let output = AudioOutput()
     @ObservationIgnored private let engine = DispatchQueue(label: "overtone.engine", qos: .userInitiated)
-    @ObservationIgnored private var token = 0, serial: Int32 = 0, currentSerial: Int32 = -1
-    @ObservationIgnored private var nextSerial: Int32? = nil, nextItem: UUID? = nil, preparing = false, nextBlocked = false
+    @ObservationIgnored private var token = 0
+    @ObservationIgnored private var serial: Int32 = 0
+    @ObservationIgnored private var currentSerial: Int32 = -1
+    @ObservationIgnored private var nextSerial: Int32? = nil
+    @ObservationIgnored private var nextItem: UUID? = nil
+    @ObservationIgnored private var preparing = false
+    @ObservationIgnored private var nextBlocked = false
     @ObservationIgnored private var streams: [Int32: ByteStream] = [:]
     @ObservationIgnored private var timer: DispatchSourceTimer? = nil
-    @ObservationIgnored private var wantsPlay = false, failuresInRow = 0, retries = 0, original: [Item]? = nil, counted = false
-    @ObservationIgnored private var outRate = 0.0, outDoP = false, learned: [String: Double] = [:], ticks = 0
-    @ObservationIgnored private var sideTask: Task<Void, Never>? = nil, interrupted = false, loadedImpulse: String? = nil
+    @ObservationIgnored private var wantsPlay = false
+    @ObservationIgnored private var failuresInRow = 0
+    @ObservationIgnored private var retries = 0
+    @ObservationIgnored private var original: [Item]? = nil
+    @ObservationIgnored private var counted = false
+    @ObservationIgnored private var outRate = 0.0
+    @ObservationIgnored private var outDoP = false
+    @ObservationIgnored private var learned: [String: Double] = [:]
+    @ObservationIgnored private var ticks = 0
+    @ObservationIgnored private var sideTask: Task<Void, Never>? = nil
+    @ObservationIgnored private var interrupted = false
+    @ObservationIgnored private var loadedImpulse: String? = nil
     @ObservationIgnored private var background: UIBackgroundTaskIdentifier = .invalid
 
     private init() {
@@ -150,7 +168,7 @@ enum RepeatMode: Int, Codable { case off, all, one }
             var i = OTItem(path: path == nil ? nil : p, io: stream?.pointer, ext: x, subsong: Int32(t.subsong), start: t.start, end: t.end, gain_db: gain, serial: serial, raw_dsd: raw)
             return ot_voice_open(&i, &info, &err, 256)
         } }
-        guard let v else { return .failure(OpenError(text: String(cString: err))) }
+        guard let v else { return .failure(OpenError(text: TagReader.explain(TagReader.Failure(message: String(cString: err))))) }
         return .success(Opened(voice: v, info: info, stream: stream))
     }
     private func open(_ t: Track, raw: Bool, serial n: Int32) async -> Result<Opened, OpenError> {

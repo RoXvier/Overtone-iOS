@@ -46,7 +46,10 @@ struct LibraryIndex: Sendable {
     private(set) var index = LibraryIndex()
     var playlists: [Playlist] = [] { didSet { saveUser() } }
     private(set) var stats: [String: Stat] = [:]
-    private(set) var scanning = false, scanned = 0, total = 0, failures: [(path: String, reason: String)] = []
+    private(set) var scanning = false
+    private(set) var scanned = 0
+    private(set) var total = 0
+    private(set) var failures: [(path: String, reason: String)] = []
     private(set) var loaded = false
     @ObservationIgnored private var again = false
 
@@ -57,8 +60,8 @@ struct LibraryIndex: Sendable {
 
     // MARK: storage
     private struct UserData: Codable { var stats: [String: Stat] = [:]; var playlists: [Playlist] = [] }
-    private static var file: URL { Paths.support.appendingPathComponent("library.plist") }
-    private static var userFile: URL { Paths.support.appendingPathComponent("user.plist") }
+    nonisolated private static var file: URL { Paths.support.appendingPathComponent("library.plist") }
+    nonisolated private static var userFile: URL { Paths.support.appendingPathComponent("user.plist") }
 
     func load() async {
         guard !loaded else { return }
@@ -69,7 +72,13 @@ struct LibraryIndex: Sendable {
         }.value
         tracks = Dictionary(r.0.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }); index = r.2; stats = r.1.stats; playlists = r.1.playlists; loaded = true
     }
-    private func saveTracks() { let a = Array(tracks.values), f = Self.file; Task.detached(priority: .utility) { let e = PropertyListEncoder(); e.outputFormat = .binary; if let d = try? e.encode(a) { try? d.write(to: f, options: .atomic) } } }
+    @ObservationIgnored private var trackTask: Task<Void, Never>? = nil
+    nonisolated private static let disk = DispatchQueue(label: "library.disk", qos: .utility)
+    /// Writes happen one after another, so an older copy can never land on top of a newer one.
+    private func saveTracks() {
+        trackTask?.cancel(); trackTask = Task { try? await Task.sleep(for: .milliseconds(400)); if !Task.isCancelled { writeTracks() } }
+    }
+    private func writeTracks() { let a = Array(tracks.values), f = Self.file; Self.disk.async { let e = PropertyListEncoder(); e.outputFormat = .binary; if let d = try? e.encode(a) { try? d.write(to: f, options: .atomic) } } }
     @ObservationIgnored private var userTask: Task<Void, Never>? = nil
     private func saveUser() {
         guard loaded else { return }

@@ -1,7 +1,7 @@
 import Foundation
 
 @MainActor enum Importer {
-    static let archives: Set<String> = ["zip", "7z", "rar", "tar", "gz", "tgz", "xz", "bz2", "cbz"]
+    nonisolated static let archives: Set<String> = ["zip", "7z", "rar", "tar", "gz", "tgz", "xz", "bz2", "cbz"]
     /// Folders are linked in place; single files are copied into the app; archives are unpacked.
     static func take(_ urls: [URL]) {
         var files: [URL] = [], linked = false
