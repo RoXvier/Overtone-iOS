@@ -37,3 +37,23 @@ jobs:
         run: |
           Native/build-all.sh iphoneos
           Native/build-all.sh iphonesimulator
+  app:
+    needs: native
+    runs-on: xcode-27
+    timeout-minutes: 60
+    concurrency:
+      group: app
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: Native/out
+          key: native-${{ hashFiles('Native/*.sh', 'Native/*.txt', 'Native/*.env', 'Native/sidgen/**') }}
+          fail-on-cache-miss: true
+      - name: Build
+        run: .github/app.sh
+      - name: Results
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: .github/publish.sh ci-out out

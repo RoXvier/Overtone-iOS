@@ -1,0 +1,294 @@
+about	About	关于	關於	關於
+add_band	Add Band	添加频段	加入頻段	加入頻段
+add_library	Add to Library	加入资料库	加入資料庫	加入資料庫
+add_playlist	Add to Playlist	加入播放列表	加入播放清單	加入播放清單
+add_queue	Add to Queue	加到队列末尾	加到佇列尾	加到佇列最後
+add_server	Add Server	添加服务器	加入伺服器	加入伺服器
+added_n	Added %ld songs	已加入 %ld 首	已加入 %ld 首	已加入 %ld 首
+after_track	When This Track Ends	播完这一首	播完呢首	播完這一首
+album	Album	专辑	專輯	專輯
+album_artist	Album Artist	专辑艺人	專輯歌手	專輯藝人
+album_gone	This album is no longer in the library	这张专辑已不在资料库里	呢張專輯已經唔喺資料庫	這張專輯已不在資料庫裡
+albums	Albums	专辑	專輯	專輯
+all_songs	All Songs	全部歌曲	全部歌曲	全部歌曲
+amount	Amount	强度	強度	強度
+analysis	Analysis	分析	分析	分析
+app_files	Import Files	导入文件	匯入檔案	匯入檔案
+app_files_text	Audio, cue sheets, playlists, zip, 7z and rar	音频、CUE、播放列表、zip、7z、rar	音訊、CUE、播放清單、zip、7z、rar	音訊、CUE、播放清單、zip、7z、rar
+appearance	Appearance	外观	外觀	外觀
+apply_album	Apply shared fields to all %ld songs in the album	把共用信息套用到专辑的 %ld 首歌	將共用資料套用到專輯嘅 %ld 首歌	把共用資訊套用到專輯的 %ld 首歌
+artist	Artist	艺人	歌手	藝人
+artists	Artists	艺人	歌手	藝人
+auto_preamp	Automatic Preamp	自动前级	自動前級	自動前級
+back_15	Back 15 Seconds	后退 15 秒	後退 15 秒	倒轉 15 秒
+balance	Balance	左右平衡	左右平衡	左右平衡
+bit_depth	Bit Depth	位深	位元深度	位元深度
+bit_perfect	Bit-Perfect	位完美直通	位元完美直通	位元完美直通
+bit_perfect_short	Bypasses every effect	开启后绕过全部音效	開咗之後會繞過所有音效	開啟後繞過全部音效
+bit_perfect_text	Samples reach the device unchanged: no equalizer, loudness, crossfade or speed. The output rate follows the file when the device allows it.	采样原样送到设备：不经过均衡、响度、淡入淡出和变速。设备支持时，输出采样率跟随文件。	取樣原封不動送到裝置：唔經均衡、響度、淡入淡出同變速。裝置支援嘅話，輸出取樣率會跟住檔案。	取樣原封不動送到裝置：不經過均衡、響度、淡入淡出和變速。裝置支援時，輸出取樣率跟隨檔案。
+bit_rate	Bit Rate	码率	位元率	位元率
+cancel	Cancel	取消	取消	取消
+cancel_timer	Cancel Timer	取消定时	取消定時	取消定時
+cannot_connect	Can't Connect	连不上	連唔到	無法連線
+centre	Centre	居中	置中	置中
+change_cover	Change Cover	更换封面	更換封面	更換封面
+channels	Channels	声道	聲道	聲道
+chapters	Chapters	章节	章節	章節
+choose	Choose	选择	揀選	選擇
+choose_device	Choose Output Device	选择输出设备	揀選輸出裝置	選擇輸出裝置
+clear	Clear	清空	清空	清空
+clear_cache	Clear Cover Cache	清除封面缓存	清除封面快取	清除封面快取
+clear_cache_text	Covers and waveforms are made again when needed. Your music is not touched.	封面和波形会在需要时重新生成，不会动到你的音乐。	封面同波形會喺需要時重新產生，唔會郁到你嘅音樂。	封面和波形會在需要時重新產生，不會動到你的音樂。
+close	Close	关闭	關閉	關閉
+comment	Comment	备注	備註	備註
+composer	Composer	作曲	作曲	作曲
+composers	Composers	作曲家	作曲家	作曲家
+connect	Connect	连接	連接	連線
+connect_source	Connect a Folder or Server	连接文件夹或服务器	連接資料夾或者伺服器	連接資料夾或伺服器
+container	Container	封装	封裝	封裝
+convert	Convert	转换格式	轉換格式	轉換格式
+convert_text	Converts %ld songs into the "Converted" folder inside Overtone. Originals stay as they are.	把 %ld 首歌转换到泛音的“已转换”文件夹，原文件不变。	將 %ld 首歌轉換到泛音嘅「已轉換」資料夾，原檔案不變。	把 %ld 首歌轉換到泛音的「已轉換」資料夾，原檔案不變。
+converted	Converted	已转换	已轉換	已轉換
+converted_n	Converted %ld songs	已转换 %ld 首	已轉換 %ld 首	已轉換 %ld 首
+converting_n	Converting %ld of %ld	正在转换第 %ld 首，共 %ld 首	轉換緊第 %ld 首，共 %ld 首	正在轉換第 %ld 首，共 %ld 首
+create	Create	创建	建立	建立
+crossfade	Crossfade	交叉淡化	交叉淡化	交叉淡化
+crossfeed	Crossfeed	交叉馈送	交叉饋送	交叉饋送
+crossfeed_text	Makes headphones sound closer to speakers	让耳机听起来更接近音箱	令耳機聽落更加似喇叭	讓耳機聽起來更接近喇叭
+cue	Cue Sheet	CUE 分轨	CUE 分軌	CUE 分軌
+cue_embedded	Embedded	内嵌	內嵌	內嵌
+date	Date	日期	日期	日期
+delete	Delete	删除	刪除	刪除
+disc_n	Disc %ld	第 %ld 碟	第 %ld 碟	第 %ld 片
+disc_no	Disc No.	碟号	碟號	片號
+done	Done	完成	完成	完成
+dop	Send DSD as DoP	DSD 以 DoP 直送	DSD 以 DoP 直送	DSD 以 DoP 直送
+dop_text	DoP needs a USB DAC that understands it, with the volume at maximum. Otherwise DSD is converted to PCM at the rate above.	DoP 需要支持它的 USB DAC，并把音量开到最大。否则 DSD 会按上面的采样率转成 PCM。	DoP 需要支援佢嘅 USB DAC，並且將音量開到最大。唔係嘅話 DSD 會按上面嘅取樣率轉成 PCM。	DoP 需要支援它的 USB DAC，並把音量開到最大。否則 DSD 會按上面的取樣率轉成 PCM。
+dsd_rate	Convert DSD To	DSD 转换为	DSD 轉換為	DSD 轉換為
+duration	Length	时长	長度	長度
+dynamic_range	Dynamic Range	动态范围	動態範圍	動態範圍
+edit	Edit	编辑	編輯	編輯
+edit_album	Edit Tags	编辑标签	編輯標籤	編輯標籤
+eq_curve	Equalizer Curve	均衡曲线	均衡曲線	均衡曲線
+equalizer	Equalizer	参量均衡	參量均衡	參量均衡
+err_address	That address isn't valid	这个地址无效	呢個地址無效	這個位址無效
+err_archive_empty	Nothing usable in this archive	这个压缩包里没有可用的文件	呢個壓縮檔入面冇用得嘅檔案	這個壓縮檔裡沒有可用的檔案
+err_audio_session	The audio device can't be used right now	音频设备暂时用不了	音訊裝置暫時用唔到	音訊裝置暫時無法使用
+err_empty_audio	No audio in this file	文件里没有声音数据	檔案入面冇聲音資料	檔案裡沒有聲音資料
+err_eq	No equalizer settings found in this file	文件里没有找到均衡设置	檔案入面搵唔到均衡設定	檔案裡沒有找到均衡設定
+err_folder	That folder can't be reached	打不开那个文件夹	開唔到嗰個資料夾	打不開那個資料夾
+err_http	The server answered with error %ld	服务器返回错误 %ld	伺服器回傳錯誤 %ld	伺服器回傳錯誤 %ld
+err_impulse	That impulse response can't be read	读不了这个脉冲响应	讀唔到呢個脈衝響應	讀不了這個脈衝響應
+err_login	Wrong user name or password	用户名或密码不对	用戶名或者密碼唔啱	使用者名稱或密碼不對
+err_missing	The file is no longer there	文件已经不在了	檔案已經唔喺度	檔案已經不在了
+err_network	The connection was lost	连接断开了	連線斷咗	連線中斷了
+err_not_subsonic	That address isn't a Subsonic server	那个地址不是 Subsonic 服务器	嗰個地址唔係 Subsonic 伺服器	那個位址不是 Subsonic 伺服器
+err_open	This file can't be opened	打不开这个文件	開唔到呢個檔案	打不開這個檔案
+err_server_gone	This server was removed	这个服务器已被移除	呢個伺服器已經移除	這個伺服器已被移除
+err_timeout	The server didn't answer	服务器没有回应	伺服器冇回應	伺服器沒有回應
+err_type	This kind of file isn't supported	不支持这种文件	唔支援呢種檔案	不支援這種檔案
+export_m3u	Export as M3U8	导出为 M3U8	匯出做 M3U8	匯出為 M3U8
+favourite	Favourite	收藏	收藏	收藏
+favourites	Favourites	收藏	收藏	收藏
+file_info	File Info	文件信息	檔案資訊	檔案資訊
+file_size	Size	大小	大小	大小
+filter_0	Peak	峰值	峰值	峰值
+filter_1	Low Shelf	低架	低架	低架
+filter_2	High Shelf	高架	高架	高架
+filter_3	Low Pass	低通	低通	低通
+filter_4	High Pass	高通	高通	高通
+filter_5	Notch	陷波	陷波	陷波
+filter_type	Filter Type	滤波类型	濾波類型	濾波類型
+folder_offline	Can't be reached right now	暂时访问不到	暫時存取唔到	暫時存取不到
+folders	Folders	文件夹	資料夾	資料夾
+follow_rate	Follow the File's Sample Rate	跟随文件采样率	跟隨檔案取樣率	跟隨檔案取樣率
+format	Format	格式	格式	格式
+formats	File Types	文件类型	檔案類型	檔案類型
+forward_15	Forward 15 Seconds	前进 15 秒	前進 15 秒	快轉 15 秒
+frequency	Frequency	频率	頻率	頻率
+gain	Gain	增益	增益	增益
+gapless	Gapless	无缝衔接	無縫銜接	無縫銜接
+genre	Genre	流派	類型	類型
+genres	Genres	流派	類型	類型
+go_album	Go to Album	前往专辑	去專輯	前往專輯
+haptics	Haptics	触感反馈	觸感回饋	觸覺回饋
+import_eq	Import AutoEq File	导入 AutoEq 文件	匯入 AutoEq 檔案	匯入 AutoEq 檔案
+import_files	Import Music	导入音乐	匯入音樂	匯入音樂
+imported	Imported %ld files	已导入 %ld 个文件	已匯入 %ld 個檔案	已匯入 %ld 個檔案
+importing	Importing…	正在导入…	匯入緊…	正在匯入…
+impulse	Impulse Response	卷积脉冲响应	卷積脈衝響應	卷積脈衝響應
+impulse_text	Room or headphone correction from a WAV file	用 WAV 文件校正房间或耳机	用 WAV 檔案校正房間或者耳機	用 WAV 檔案校正房間或耳機
+integrity	Integrity	完整性	完整性	完整性
+just_added	just added	刚刚加入	啱啱加入	剛剛加入
+keep	Keep Original	保持原样	保持原樣	保持原樣
+keep_awake	Keep Screen On While Playing	播放时屏幕常亮	播放時螢幕長開	播放時螢幕恆亮
+kind	Type	类型	類型	類型
+language	Language	语言	語言	語言
+left	Left	左	左	左
+library	Library	资料库	資料庫	資料庫
+licences	Licences	开源许可	開源授權	開源授權
+licences_text	Overtone is built on these projects. Their source code is available from each project.	泛音建立在这些项目之上，源代码可从各项目取得。	泛音建基於呢啲項目，原始碼可以喺各項目取得。	泛音建立在這些專案之上，原始碼可從各專案取得。
+limiter	Limiter	限幅器	限幅器	限幅器
+limiter_text	Prevents distortion when effects raise the level	音效提升电平时防止失真	音效提升電平時防止失真	音效提升電平時防止失真
+line_format	Second Line of a Song	歌曲第二行	歌曲第二行	歌曲第二行
+line_format_text	Leave empty for artist and album. Uses foobar2000 and Mp3tag syntax: %field%, [optional], $function().	留空则显示艺人和专辑。使用 foobar2000 和 Mp3tag 语法：%field%、[可选]、$function()。	留空就顯示歌手同專輯。使用 foobar2000 同 Mp3tag 語法：%field%、[可選]、$function()。	留空則顯示藝人和專輯。使用 foobar2000 和 Mp3tag 語法：%field%、[可選]、$function()。
+link_folder	Link a Folder	连接文件夹	連接資料夾	連接資料夾
+linked_folders	Linked Folders	已连接的文件夹	已連接嘅資料夾	已連接的資料夾
+linked_text	Folders from iCloud Drive, a USB drive or an SMB share play in place, without copying. Add the share in the Files app first.	iCloud 云盘、U 盘和 SMB 共享里的文件夹可直接播放，不必复制。SMB 请先在“文件”App 里连接。	iCloud 雲碟、USB 手指同 SMB 共享入面嘅資料夾可以直接播放，唔使複製。SMB 請先喺「檔案」App 連接。	iCloud 雲碟、隨身碟和 SMB 共享裡的資料夾可直接播放，不必複製。SMB 請先在「檔案」App 裡連線。
+live	Live	直播	直播	直播
+loop_a	Set Loop Start	设定循环起点	設定循環起點	設定循環起點
+loop_b	Set Loop End	设定循环终点	設定循環終點	設定循環終點
+loop_clear	Clear Loop	取消循环	取消循環	取消循環
+loose_files	Loose Files	零散文件	零散檔案	零散檔案
+loudness	Loudness	响度匹配	響度匹配	響度匹配
+loudness_album	Album	按专辑	按專輯	按專輯
+loudness_auto	Automatic	自动	自動	自動
+loudness_off	Off	关闭	關閉	關閉
+loudness_range	Loudness Range	响度范围	響度範圍	響度範圍
+loudness_target	Loudness Target	响度目标	響度目標	響度目標
+loudness_text	Evens out volume between songs	让歌曲之间音量一致	令歌曲之間音量一致	讓歌曲之間音量一致
+loudness_track	Track	按歌曲	按歌曲	按歌曲
+lyrics	Lyrics	歌词	歌詞	歌詞
+lyrics_prompt	Plain text or LRC	纯文本或 LRC	純文字或者 LRC	純文字或 LRC
+measure	Measure Loudness and Spectrum	测量响度与频谱	量度響度同頻譜	測量響度與頻譜
+measure_text	Reads the whole file, checks it for errors and saves its loudness for volume matching.	读完整个文件，检查错误，并把响度记下来用于音量匹配。	讀晒成個檔案，檢查錯誤，並且記低響度用嚟匹配音量。	讀完整個檔案，檢查錯誤，並把響度記下來用於音量匹配。
+measuring	Measuring…	正在测量…	量度緊…	正在測量…
+more	More	更多	更多	更多
+most_played	Most Played	最常播放	最常播放	最常播放
+my_preset	My Preset	我的预设	我嘅預設	我的預設
+n_albums	%ld albums	%ld 张专辑	%ld 張專輯	%ld 張專輯
+n_errors	%ld errors	%ld 处错误	%ld 處錯誤	%ld 處錯誤
+n_formats	%ld	%ld 种	%ld 種	%ld 種
+n_minutes	%ld minutes	%ld 分钟	%ld 分鐘	%ld 分鐘
+n_songs	%ld songs	%ld 首	%ld 首	%ld 首
+n_unreadable	%ld files couldn't be read	%ld 个文件读不了	%ld 個檔案讀唔到	%ld 個檔案讀不了
+name	Name	名称	名稱	名稱
+name_optional	Name (optional)	名称（可选）	名稱（可選）	名稱（可選）
+new_playlist	New Playlist	新建播放列表	新增播放清單	新增播放清單
+next	Next	下一首	下一首	下一首
+no_device	No Output	没有输出设备	冇輸出裝置	沒有輸出裝置
+no_edit	Tags in this format can't be edited.	这种格式的标签不能编辑。	呢種格式嘅標籤唔可以編輯。	這種格式的標籤不能編輯。
+no_edit_cue	This song is cut from a longer file. Edit its cue sheet instead.	这首歌是从整轨里切出来的，请改它的 CUE 文件。	呢首歌係由整軌切出嚟，請改佢嘅 CUE 檔案。	這首歌是從整軌裡切出來的，請改它的 CUE 檔案。
+no_errors	No errors	没有错误	冇錯誤	沒有錯誤
+no_lyrics	No Lyrics	没有歌词	冇歌詞	沒有歌詞
+no_lyrics_text	Put an .lrc file with the same name next to the song, or add lyrics in File Info.	把同名 .lrc 文件放在歌曲旁边，或在文件信息里添加。	將同名 .lrc 檔案放喺歌曲旁邊，或者喺檔案資訊入面加入。	把同名 .lrc 檔案放在歌曲旁邊，或在檔案資訊裡加入。
+no_playlists	No Playlists	没有播放列表	冇播放清單	沒有播放清單
+no_playlists_text	M3U, PLS and XSPF files in your folders appear here too.	文件夹里的 M3U、PLS、XSPF 也会出现在这里。	資料夾入面嘅 M3U、PLS、XSPF 都會喺呢度出現。	資料夾裡的 M3U、PLS、XSPF 也會出現在這裡。
+none	None	无	冇	無
+nothing_here	Nothing Here	这里还没有内容	呢度仲未有內容	這裡還沒有內容
+nothing_playing	Nothing Playing	没有在播放	冇播放緊	沒有在播放
+nothing_playing_text	Pick a song and it appears here.	选一首歌，它就会出现在这里。	揀首歌，佢就會喺呢度出現。	選一首歌，它就會出現在這裡。
+now_playing	Now Playing	正在播放	播放緊	正在播放
+off	Off	关	關	關
+ok	OK	好	好	好
+on	On	开	開	開
+on_device	On This Device	在本机	喺本機	在本機
+open_address	Open Address	打开网址	打開網址	開啟網址
+open_player	Now playing: %@. Open player	正在播放：%@。打开播放页	播放緊：%@。打開播放頁	正在播放：%@。開啟播放頁
+other_fields	Other Fields	其他字段	其他欄位	其他欄位
+output	Output	输出	輸出	輸出
+password	Password	密码	密碼	密碼
+path_codec	Codec	编码	編碼	編碼
+path_direct	Direct	直通	直通	直通
+path_dop	DoP	DoP 直通	DoP 直通	DoP 直通
+path_dsp	Effects	音效处理	音效處理	音效處理
+path_process	Processing	处理	處理	處理
+path_resample	Resampled	重采样	重新取樣	重新取樣
+path_source	Source	来源	來源	來源
+pause	Pause	暂停	暫停	暫停
+per_device	Separate Sound per Device	每台设备独立音效	每部裝置獨立音效	每台裝置獨立音效
+place	Location	位置	位置	位置
+play	Play	播放	播放	播放
+play_next	Play Next	下一首播放	下一首播放	下一首播放
+play_pause	Play or Pause	播放或暂停	播放或者暫停	播放或暫停
+playback	Playback	播放	播放	播放
+playlists	Playlists	播放列表	播放清單	播放清單
+position	Position	播放位置	播放位置	播放位置
+position_of	%@ of %@	%@，共 %@	%@，共 %@	%@，共 %@
+preamp_db	Preamp %.1f dB	前级 %.1f dB	前級 %.1f dB	前級 %.1f dB
+preset_bass	Bass	低频	低頻	低頻
+preset_classical	Classical	古典	古典	古典
+preset_electronic	Electronic	电子	電子	電子
+preset_flat	Flat	平直	平直	平直
+preset_night	Night	夜间	夜間	夜間
+preset_rock	Rock	摇滚	搖滾	搖滾
+preset_treble	Treble	高频	高頻	高頻
+preset_vocal	Vocal	人声	人聲	人聲
+preview	Preview	预览	預覽	預覽
+previous	Previous	上一首	上一首	上一首
+queue	Queue	播放队列	播放佇列	播放佇列
+queue_empty	The queue is empty	队列是空的	佇列係空嘅	佇列是空的
+radio	Radio and Web Addresses	电台与网址	電台同網址	電台與網址
+ready	Ready	就绪	就緒	就緒
+recently_added	Recently Added	最近加入	最近加入	最近加入
+remove	Remove	移除	移除	移除
+rename	Rename	重命名	重新命名	重新命名
+repeat	Repeat	循环播放	循環播放	循環播放
+repeat_all	All	全部循环	全部循環	全部循環
+repeat_one	One	单曲循环	單曲循環	單曲循環
+rescan	Rescan	重新扫描	重新掃描	重新掃描
+reset	Reset	重置	重設	重置
+resume_long	Remember Position in Long Tracks	记住长音频的位置	記住長音訊嘅位置	記住長音訊的位置
+retro	Retro Formats	复古格式	復古格式	復古格式
+retro_text	MIDI uses the sound bank. Import another SF2 or SF3 to change its sound.	MIDI 使用音色库发声。导入其他 SF2 或 SF3 可更换音色。	MIDI 用音色庫發聲。匯入其他 SF2 或者 SF3 可以更換音色。	MIDI 使用音色庫發聲。匯入其他 SF2 或 SF3 可更換音色。
+retry	Try Again	重试	再試	重試
+right	Right	右	右	右
+sample_rate	Sample Rate	采样率	取樣率	取樣率
+save	Save	保存	儲存	儲存
+save_failed	Couldn't Save	没能保存	儲存唔到	無法儲存
+save_failed_text	%@ couldn't be written. The file or folder may be read-only.	%@ 写不进去，文件或文件夹可能是只读的。	%@ 寫唔入去，檔案或者資料夾可能係唯讀。	%@ 寫不進去，檔案或資料夾可能是唯讀的。
+save_preset	Save as Preset	存为预设	儲存做預設	存為預設
+scanning	Reading music: %ld of %ld	正在读取音乐：%ld / %ld	讀取緊音樂：%ld / %ld	正在讀取音樂：%ld / %ld
+search	Search	搜索	搜尋	搜尋
+search_empty	Search Your Library	搜索资料库	搜尋資料庫	搜尋資料庫
+search_hint	Pinyin, initials and either Chinese script all work.	可用拼音、首字母，简繁体都行。	用拼音、首字母都得，簡繁體都得。	可用拼音、首字母，簡繁體都行。
+search_prompt	Songs, artists, albums	歌曲、艺人、专辑	歌曲、歌手、專輯	歌曲、藝人、專輯
+servers	Servers	服务器	伺服器	伺服器
+servers_text	Works with Navidrome, Airsonic and other Subsonic servers, and with any WebDAV drive.	支持 Navidrome、Airsonic 等 Subsonic 服务器，以及任何 WebDAV 网盘。	支援 Navidrome、Airsonic 等 Subsonic 伺服器，以及任何 WebDAV 網碟。	支援 Navidrome、Airsonic 等 Subsonic 伺服器，以及任何 WebDAV 網路硬碟。
+settings	Settings	设置	設定	設定
+shuffle	Shuffle	随机播放	隨機播放	隨機播放
+shuffle_all	Shuffle All	全部随机播放	全部隨機播放	全部隨機播放
+sid_8580	Newer C64 Sound Chip (8580)	C64 使用新版音源芯片（8580）	C64 用新版音源晶片（8580）	C64 使用新版音源晶片（8580）
+signal_path	Signal Path	信号路径	訊號路徑	訊號路徑
+sleep_timer	Sleep Timer	睡眠定时	睡眠定時	睡眠定時
+sleep_until	Stops at %@	%@ 停止	%@ 停止	%@ 停止
+songs	Songs	歌曲	歌曲	歌曲
+sort	Sort	排序	排序	排序
+sort_added	Recently Added	最近加入	最近加入	最近加入
+sort_artist	Artist	艺人	歌手	藝人
+sort_title	Title	标题	標題	標題
+sort_year	Year	年份	年份	年份
+sound	Sound	音效	音效	音效
+sound_bank	MIDI Sound Bank	MIDI 音色库	MIDI 音色庫	MIDI 音色庫
+sources	Sources	来源	來源	來源
+specs	Codecs and Quality	编码与规格	編碼同規格	編碼與規格
+spectrum	Spectrum	频谱	頻譜	頻譜
+spectrum_to	Energy up to %@ kHz	能量延伸到 %@ kHz	能量延伸到 %@ kHz	能量延伸到 %@ kHz
+speed	Speed	速度	速度	速度
+start	Start	开始	開始	開始
+stereo_width	Stereo Width	声场宽度	聲場闊度	聲場寬度
+storage	Storage	存储	儲存空間	儲存空間
+subsonic_text	Navidrome, Airsonic, Gonic, Nextcloud Music and others. Files stream in their original quality.	Navidrome、Airsonic、Gonic、Nextcloud Music 等，以原始音质串流。	Navidrome、Airsonic、Gonic、Nextcloud Music 等，以原始音質串流。	Navidrome、Airsonic、Gonic、Nextcloud Music 等，以原始音質串流。
+tags	Tags	标签	標籤	標籤
+technical	Technical	技术信息	技術資訊	技術資訊
+text_encoding	Text Encoding	文字编码	文字編碼	文字編碼
+text_encoding_text	Tap until the text above reads correctly. The file changes only when you save.	点选到上面的文字正常为止。保存后才会改动文件。	撳到上面嘅文字正常為止。儲存之後先會改動檔案。	點選到上面的文字正常為止。儲存後才會改動檔案。
+theme	Theme	主题	主題	主題
+theme_dark	Dark	深色	深色	深色
+theme_light	Light	浅色	淺色	淺色
+theme_system	System	跟随系统	跟隨系統	跟隨系統
+title	Title	标题	標題	標題
+track_n	Track %ld	音轨 %ld	音軌 %ld	音軌 %ld
+track_no	Track No.	音轨号	音軌號	音軌號
+true_peak	True Peak	真峰值	真峰值	真峰值
+unfavourite	Remove Favourite	取消收藏	取消收藏	取消收藏
+unknown_album	Unknown Album	未知专辑	未知專輯	未知專輯
+unknown_artist	Unknown Artist	未知艺人	未知歌手	未知藝人
+unreadable	Unreadable Files	读不了的文件	讀唔到嘅檔案	讀不了的檔案
+up_next	Up Next · %ld	接下来 · %ld	跟住落嚟 · %ld	接下來 · %ld
+user	User Name	用户名	用戶名	使用者名稱
+various_artists	Various Artists	群星	群星	群星
+web	Web	网络	網絡	網路
+webdav_text	Nextcloud, a NAS or any other WebDAV address. Include the folder path if you know it.	Nextcloud、NAS 或任何 WebDAV 地址。知道文件夹路径的话请一并填上。	Nextcloud、NAS 或者任何 WebDAV 地址。知道資料夾路徑嘅話請一齊填上。	Nextcloud、NAS 或任何 WebDAV 位址。知道資料夾路徑的話請一併填上。
+welcome_text	Nearly every audio format plays, from FLAC and DSD to old console music.	从 FLAC、DSD 到老游戏机音乐，几乎所有音频格式都能播。	由 FLAC、DSD 到舊遊戲機音樂，幾乎所有音訊格式都播得。	從 FLAC、DSD 到老遊戲機音樂，幾乎所有音訊格式都能播。
+welcome_title	Bring Your Music	把音乐放进来	將音樂放入嚟	把音樂放進來

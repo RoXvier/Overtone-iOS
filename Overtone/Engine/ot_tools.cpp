@@ -99,3 +99,12 @@ extern "C" bool ot_convert(const OTItem *it, const char *dst, const char *format
     } catch (OTError &e) { if (err) snprintf(err, errlen, "%s", e.message.c_str()); } catch (std::exception &e) { if (err) snprintf(err, errlen, "%s", e.what()); }
     if (fc && fc->pb) avio_closep(&fc->pb); av_frame_free(&f); av_packet_free(&pk); swr_free(&swr); avcodec_free_context(&ec); avformat_free_context(fc); if (!ok) remove(dst); return ok;
 }
+
+extern "C" bool ot_waveform(const OTItem *it, float *out, int n, void *ctx, OTProgressFn progress) {
+    std::unique_ptr<OTDecoder> d; try { d.reset(ot_open_any(it->path, it->io, it->ext, it->subsong, false, false)); } catch (...) { return false; }
+    int ch = d->info.channels, fs = d->info.sample_rate; double dur = it->end > it->start ? it->end - it->start : d->info.duration - it->start; if (dur <= 0 || n < 1) return false; if (it->start > 0) d->seek(it->start);
+    int64_t total = llround(dur * fs), at = 0; std::vector<double> e(n, 0), c(n, 0); std::vector<float> b((size_t)8192 * ch); int k = 0;
+    while (at < total) { int g = d->read(b.data(), (int)std::min<int64_t>(8192, total - at)); if (g <= 0) break; for (int i = 0; i < g; i++) { int q = (int)std::min<int64_t>(n - 1, (at + i) * n / total); double s = 0; for (int j = 0; j < ch; j++) s = std::max(s, (double)fabsf(b[(size_t)i * ch + j])); e[q] += s * s; c[q]++; } at += g; if (progress && ++k % 32 == 0 && !progress(ctx, (double)at / total)) return false; }
+    double top = 0; for (int i = 0; i < n; i++) { e[i] = c[i] > 0 ? sqrt(e[i] / c[i]) : 0; top = std::max(top, e[i]); }
+    for (int i = 0; i < n; i++) out[i] = top > 1e-6 ? (float)pow(e[i] / top, 0.8) : 0; return at > 0;
+}

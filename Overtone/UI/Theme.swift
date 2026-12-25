@@ -1,0 +1,108 @@
+import SwiftUI
+import UIKit
+
+extension Font {
+    /// Wide system letters for names and figures: the app's voice.
+    static func wide(_ size: CGFloat, _ weight: Font.Weight = .semibold, relativeTo style: Font.TextStyle = .body) -> Font { .system(size: UIFontMetrics(forTextStyle: style.ui).scaledValue(for: size), weight: weight).width(.expanded) }
+}
+private extension Font.TextStyle { var ui: UIFont.TextStyle { switch self { case .largeTitle: return .largeTitle; case .title: return .title1; case .title2: return .title2; case .title3: return .title3; case .headline: return .headline; case .subheadline: return .subheadline; case .footnote: return .footnote; case .caption: return .caption1; default: return .body } } }
+
+extension Color {
+    static let ground = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.051, green: 0.059, blue: 0.071, alpha: 1) : UIColor(red: 0.945, green: 0.949, blue: 0.957, alpha: 1) })
+    static let raised = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.102, green: 0.114, blue: 0.133, alpha: 1) : .white })
+    static let quiet = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.64, green: 0.663, blue: 0.702, alpha: 1) : UIColor(red: 0.353, green: 0.376, blue: 0.416, alpha: 1) })
+    static let hair = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.12) : UIColor(white: 0, alpha: 0.11) })
+    static let signal = Color(red: 1, green: 0.357, blue: 0.22)
+}
+
+/// A cover at any size, loaded in the background.
+struct ArtView: View {
+    let track: Track?; var size: CGFloat = 60; var radius: CGFloat = 12; var onTone: ((Tone) -> Void)? = nil
+    @State private var cover: Cover? = nil
+    @Environment(\.displayScale) private var scale
+    private var pixels: Int { let p = Int(size * scale); return p <= 180 ? 180 : p <= 480 ? 480 : 1200 }
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Color.quiet.opacity(0.18))
+            if let c = cover { Image(uiImage: c.image).resizable().scaledToFill() }
+        }
+        .aspectRatio(1, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        .task(id: track?.art(pixels)) { guard let r = track?.art(pixels) else { cover = nil; return }; let c = await ArtworkStore.shared.cover(r); if !Task.isCancelled { cover = c; onTone?(c.tone) } }
+        .accessibilityHidden(true)
+    }
+}
+
+struct TrackRow: View {
+    let track: Track; var number: Int? = nil; var showArt = true; var tap: () -> Void
+    @Environment(Player.self) private var player; @Environment(Library.self) private var library; @Environment(Settings.self) private var settings
+    var body: some View {
+        let on = player.current?.id == track.id
+        Button(action: tap) {
+            HStack(spacing: 13) {
+                if showArt { ArtView(track: track, size: 46, radius: 11).frame(width: 46, height: 46) }
+                else if let n = number { Group { if on { Image(systemName: player.isPlaying ? "waveform" : "pause.fill").symbolEffect(.variableColor.iterative, isActive: player.isPlaying) } else { Text(n > 0 ? "\(n)" : "·") } }.font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(on ? Color.signal : Color.quiet).frame(minWidth: 26) }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(track.displayTitle).font(.body.weight(on ? .semibold : .medium)).foregroundStyle(on && showArt ? Color.signal : Color.primary).lineLimit(1)
+                    let sub = subtitle; if !sub.isEmpty { Text(sub).font(.footnote).foregroundStyle(Color.quiet).lineLimit(1) }
+                }
+                Spacer(minLength: 6)
+                if library.stat(track.id).fav { Image(systemName: "star.fill").font(.caption2).foregroundStyle(Color.quiet).accessibilityLabel(L("favourite")) }
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(clock(track.duration)).font(.footnote.monospacedDigit()).foregroundStyle(Color.quiet)
+                    if showArt { Text(track.spec).font(.caption2.weight(.medium)).foregroundStyle(Color.quiet).lineLimit(1) }
+                }
+            }.frame(minHeight: 50).contentShape(Rectangle())
+        }.buttonStyle(.plain).contextMenu { TrackMenu(track: track) }.accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
+    }
+    private var subtitle: String {
+        if !settings.subtitleFormat.isEmpty { return TitleFormat(source: settings.subtitleFormat).render(track) }
+        return showArt ? [track.displayArtist, track.album].filter { !$0.isEmpty }.joined(separator: " · ") : (track.artist != track.albumArtist ? track.artist : "")
+    }
+}
+
+struct TrackMenu: View {
+    let track: Track
+    @Environment(Player.self) private var player; @Environment(Library.self) private var library; @Environment(Router.self) private var router
+    var body: some View {
+        Section {
+            Button(L("play_next"), systemImage: "text.line.first.and.arrowtriangle.forward") { player.playNext([track]) }
+            Button(L("add_queue"), systemImage: "text.append") { player.append([track]) }
+            Button(library.stat(track.id).fav ? L("unfavourite") : L("favourite"), systemImage: library.stat(track.id).fav ? "star.slash" : "star") { library.toggleFav(track) }
+            if library.tracks[track.id] != nil { AddToPlaylistMenu(tracks: [track]) }
+        }
+        Section {
+            if let a = library.album(track.albumKey) { Button(L("go_album"), systemImage: "square.stack") { router.open(.album(a.id)) } }
+            Button(L("file_info"), systemImage: "info.circle") { router.sheet = .info(track) }
+            if !track.location.isRemote { Button(L("convert"), systemImage: "arrow.triangle.2.circlepath") { router.sheet = .convert([track]) } }
+        }
+    }
+}
+struct AddToPlaylistMenu: View {
+    let tracks: [Track]; @Environment(Library.self) private var library; @Environment(Router.self) private var router
+    var body: some View {
+        Menu(L("add_playlist"), systemImage: "music.note.list") {
+            Button(L("new_playlist"), systemImage: "plus") { router.newPlaylist = tracks.map(\.id) }
+            ForEach(library.playlists) { p in Button(p.name) { if let i = library.playlists.firstIndex(where: { $0.id == p.id }) { library.playlists[i].tracks += tracks.map(\.id) } } }
+        }
+    }
+}
+
+enum Route: Hashable { case albums, artists, songs, composers, genres, specs, playlists, favourites, mostPlayed, recent, album(String), group(String, String), playlist(UUID), folder(String), settings, remote(Server, String, String) }
+enum SheetKind: Identifiable { case info(Track), convert([Track]), queue, eq, server(Server?), output
+    var id: String { switch self { case .info(let t): return "i" + t.id; case .convert: return "c"; case .queue: return "q"; case .eq: return "e"; case .server(let s): return "s" + (s?.id.uuidString ?? ""); case .output: return "o" } } }
+enum Pane: Hashable { case library, sources, sound, search }
+
+@MainActor @Observable final class Router {
+    static let shared = Router()
+    var pane = Pane.library, library = NavigationPath(), sources = NavigationPath(), search = NavigationPath()
+    var playing = false, sheet: SheetKind? = nil, newPlaylist: [String]? = nil
+    var wide = false       // a now-playing pane is already on screen
+    func open(_ r: Route) { playing = false; sheet = nil; if pane == .search { search.append(r) } else { pane = .library; library.append(r) } }
+    func showPlayer() { if !wide { playing = true } }
+}
+
+struct EmptyNote: View { let icon: String, title: String; var text = ""; var body: some View { ContentUnavailableView { Label(title, systemImage: icon) } description: { if !text.isEmpty { Text(text) } } } }
+
+extension View {
+    @ViewBuilder func plainList() -> some View { listStyle(.plain).scrollContentBackground(.hidden).background(Color.ground) }
+}

@@ -1,0 +1,55 @@
+import SwiftUI
+import AppIntents
+
+@main struct OvertoneApp: App {
+    @State private var library = Library.shared; @State private var player = Player.shared; @State private var settings = Settings.shared; @State private var sources = Sources.shared; @State private var router = Router.shared
+    @Environment(\.scenePhase) private var phase
+    var body: some Scene {
+        WindowGroup {
+            RootView().environment(library).environment(player).environment(settings).environment(sources).environment(router)
+                .task { await library.load(); player.restore(); library.rescan(); Demo.run() }
+                .onOpenURL { Importer.take([$0]) }
+                .onChange(of: phase) { a, b in if b == .active, a == .background { library.rescan() } }
+        }
+        .commands {
+            CommandMenu(L("playback")) {
+                Button(L("play_pause")) { player.toggle() }.keyboardShortcut(.space, modifiers: [])
+                Button(L("next")) { player.next() }.keyboardShortcut(.rightArrow, modifiers: .command)
+                Button(L("previous")) { player.previous() }.keyboardShortcut(.leftArrow, modifiers: .command)
+                Button(L("forward_15")) { player.skip(15) }.keyboardShortcut(.rightArrow, modifiers: [.command, .shift])
+                Button(L("back_15")) { player.skip(-15) }.keyboardShortcut(.leftArrow, modifiers: [.command, .shift])
+                Button(L("favourite")) { if let t = player.current { library.toggleFav(t) } }.keyboardShortcut("l", modifiers: .command)
+            }
+        }
+    }
+}
+
+struct PlayPauseIntent: AudioPlaybackIntent { static let title: LocalizedStringResource = "play_pause"; @MainActor func perform() async throws -> some IntentResult { await Library.shared.load(); Player.shared.restore(); Player.shared.toggle(); return .result() } }
+struct NextIntent: AudioPlaybackIntent { static let title: LocalizedStringResource = "next"; @MainActor func perform() async throws -> some IntentResult { Player.shared.next(); return .result() } }
+struct PreviousIntent: AudioPlaybackIntent { static let title: LocalizedStringResource = "previous"; @MainActor func perform() async throws -> some IntentResult { Player.shared.previous(); return .result() } }
+struct ShuffleAllIntent: AudioPlaybackIntent { static let title: LocalizedStringResource = "shuffle_all"; @MainActor func perform() async throws -> some IntentResult { await Library.shared.load(); let l = Library.shared; Player.shared.play(l.resolve(l.index.songs), shuffled: true); return .result() } }
+struct OvertoneShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: PlayPauseIntent(), phrases: ["\(.applicationName) play or pause"], shortTitle: "play_pause", systemImageName: "playpause.fill")
+        AppShortcut(intent: ShuffleAllIntent(), phrases: ["Shuffle \(.applicationName)"], shortTitle: "shuffle_all", systemImageName: "shuffle")
+    }
+}
+
+/// Drives the app to a given screen for automated checks: `-demo album`, `-demo player`, …  Does nothing in normal use.
+@MainActor enum Demo {
+    static func run() {
+        let a = ProcessInfo.processInfo.arguments; guard let i = a.firstIndex(of: "-demo"), i + 1 < a.count else { return }; let what = a[i + 1]
+        Task {
+            for _ in 0..<150 { if !Library.shared.scanning && Library.shared.index.songs.count > 0 { break }; try? await Task.sleep(for: .milliseconds(200)) }
+            let l = Library.shared, p = Player.shared, r = Router.shared, s = Settings.shared; guard let album = l.index.albums.first(where: { $0.title == "板面图形" }) ?? l.index.albums.first else { return }
+            if what != "home" { p.play(album.tracks, at: min(1, album.tracks.count - 1)); try? await Task.sleep(for: .seconds(4)) }
+            switch what {
+            case "album": r.open(.album(album.id)); case "player": r.showPlayer(); case "lyrics": UserDefaults.standard.set("lyrics", forKey: "playerMode"); r.showPlayer(); case "spectrum": UserDefaults.standard.set("spectrum", forKey: "playerMode"); r.showPlayer()
+            case "sound": s.sound.enabled = true; s.sound.bands[1].gain = 4.5; s.sound.bands[4].gain = -3; s.sound.bands[7].gain = 3; r.pane = .sound
+            case "sources": r.pane = .sources; case "info": r.sheet = .info(l.tracks.values.first { $0.textEncoding != nil } ?? album.tracks[0]); case "settings": r.library.append(Route.settings); case "songs": r.open(.songs); case "queue": r.sheet = .queue; case "search": r.pane = .search
+            case "selftest": await SelfTest.run()
+            default: break
+            }
+        }
+    }
+}

@@ -125,9 +125,15 @@ typedef struct OTScan {
     int errors; double seconds;
 } OTScan;
 bool ot_scan(const OTItem *, OTScan *out, void *ctx, OTProgressFn progress);
+// loudness outline of a whole item, `n` values 0…1
+bool ot_waveform(const OTItem *, float *out, int n, void *ctx, OTProgressFn progress);
 // format: "flac", "alac", "wav", "aac", "opus"; rate/bits 0 = keep
 bool ot_convert(const OTItem *, const char *dst, const char *format, int rate, int bits, int bitrate,
                 const OTTagEdit *tags, int tag_count, void *ctx, OTProgressFn progress, char *err, int errlen);
+
+// ---- archives: `name` maps a stored name (raw bytes) to a relative path, or returns false to skip the entry
+typedef bool (*OTNameFn)(void *ctx, const char *stored, char *out, int cap);
+int ot_extract(const char *file, const char *dest, void *ctx, OTNameFn name, OTProgressFn progress, char *err, int errlen); // files written, -1 = failed
 
 #ifdef __cplusplus
 }

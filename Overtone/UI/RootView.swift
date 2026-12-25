@@ -1,0 +1,124 @@
+import SwiftUI
+
+struct RootView: View {
+    @Environment(Router.self) private var router; @Environment(Library.self) private var library; @Environment(Player.self) private var player; @Environment(Settings.self) private var settings
+    @Environment(\.horizontalSizeClass) private var hSize
+    @Namespace private var zoom
+    @State private var name = ""
+    var body: some View {
+        @Bindable var router = router
+        GeometryReader { g in
+            // three arrangements, chosen by the room there is, never by the model
+            let regular = hSize == .regular, halves = regular && g.size.width >= 820 && g.size.width < 1000 && g.size.width > g.size.height, side = regular && g.size.width >= 1000
+            TabView(selection: $router.pane) {
+                Tab(L("library"), systemImage: "books.vertical", value: Pane.library) { Shell(path: $router.library, halves: halves) { LibraryHome() } }
+                Tab(L("sources"), systemImage: "externaldrive.connected.to.line.below", value: Pane.sources) { Shell(path: $router.sources, halves: halves) { SourcesView() } }
+                Tab(L("sound"), systemImage: "slider.vertical.3", value: Pane.sound) { Shell(path: .constant(NavigationPath()), halves: halves) { SoundView() } }
+                Tab(value: Pane.search, role: .search) { Shell(path: $router.search, halves: halves) { SearchView() } }
+            }
+            .tabViewStyle(.sidebarAdaptable).tabBarMinimizeBehavior(.onScrollDown)
+            .modifier(Accessory(on: !(halves || side) && player.current != nil, zoom: zoom))
+            .inspector(isPresented: .constant(side)) { NowPlayingView(pane: true).inspectorColumnWidth(min: 320, ideal: 366, max: 420) }
+            .onChange(of: halves || side, initial: true) { _, w in router.wide = w; if w { router.playing = false } }
+        }
+        .fullScreenCover(isPresented: $router.playing) { NowPlayingView(pane: false).navigationTransition(.zoom(sourceID: "player", in: zoom)).sheet(item: $router.sheet) { SheetView(kind: $0) }.modifier(Message()) }
+        .sheet(item: Binding(get: { router.playing ? nil : router.sheet }, set: { router.sheet = $0 })) { SheetView(kind: $0) }
+        .alert(L("new_playlist"), isPresented: Binding(get: { router.newPlaylist != nil }, set: { if !$0 { router.newPlaylist = nil } })) {
+            TextField(L("name"), text: $name)
+            Button(L("create")) { library.playlists.append(Playlist(name: name.isEmpty ? L("new_playlist") : name, tracks: router.newPlaylist ?? [])); name = ""; router.newPlaylist = nil }
+            Button(L("cancel"), role: .cancel) { name = ""; router.newPlaylist = nil }
+        }
+        .modifier(Message())
+        .preferredColorScheme(settings.theme == 1 ? .light : settings.theme == 2 ? .dark : nil)
+        .onChange(of: settings.keepAwake && player.isPlaying) { _, v in UIApplication.shared.isIdleTimerDisabled = v }
+    }
+}
+
+private struct Accessory: ViewModifier {
+    let on: Bool; let zoom: Namespace.ID
+    func body(content: Content) -> some View {
+        if #available(iOS 26.1, *) { content.tabViewBottomAccessory(isEnabled: on) { MiniPlayer().matchedTransitionSource(id: "player", in: zoom) } }
+        else if on { content.tabViewBottomAccessory { MiniPlayer().matchedTransitionSource(id: "player", in: zoom) } } else { content }
+    }
+}
+
+/// Short notices that never block.
+struct Message: ViewModifier {
+    @Environment(Player.self) private var player
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .top) {
+            if let m = player.message {
+                Text(m).font(.subheadline.weight(.medium)).multilineTextAlignment(.center).padding(.horizontal, 18).padding(.vertical, 12).glassEffect(.regular, in: .capsule).padding(.horizontal, 24).padding(.top, 8)
+                    .transition(.move(edge: .top).combined(with: .opacity)).onTapGesture { player.message = nil }.task(id: m) { try? await Task.sleep(for: .seconds(4)); if !Task.isCancelled { player.message = nil } }.accessibilityAddTraits(.isStaticText)
+            }
+        }.animation(.snappy, value: player.message)
+    }
+}
+
+/// One tab. When there is room for two halves the player keeps the trailing one and the system aligns both to the fold.
+struct Shell<Content: View>: View {
+    @Binding var path: NavigationPath; let halves: Bool; @ViewBuilder var content: () -> Content
+    var body: some View {
+        if halves {
+            NavigationSplitView(columnVisibility: .constant(.all)) { stack.navigationSplitViewColumnWidth(min: 380, ideal: 460, max: 520).toolbar(removing: .sidebarToggle) } detail: { NowPlayingView(pane: true) }.navigationSplitViewStyle(.balanced)
+        } else { stack }
+    }
+    private var stack: some View { NavigationStack(path: $path) { content().navigationDestination(for: Route.self) { Destination(route: $0) } } }
+}
+
+struct Destination: View {
+    let route: Route; @Environment(Library.self) private var library
+    var body: some View {
+        switch route {
+        case .albums: AlbumsView()
+        case .artists: GroupsView(kind: "artists", groups: library.index.artists)
+        case .composers: GroupsView(kind: "composers", groups: library.index.composers)
+        case .genres: GroupsView(kind: "genres", groups: library.index.genres)
+        case .specs: GroupsView(kind: "specs", groups: library.index.specs)
+        case .songs: SongsView(title: L("songs"), tracks: library.resolve(library.index.songs))
+        case .favourites: SongsView(title: L("favourites"), tracks: library.favourites)
+        case .mostPlayed: SongsView(title: L("most_played"), tracks: library.mostPlayed)
+        case .recent: ScrollView { AlbumGrid(albums: Array(library.recentAlbums.prefix(60))).padding(20) }.background(Color.ground).navigationTitle(L("recently_added"))
+        case .playlists: PlaylistsView()
+        case .album(let id): AlbumView(id: id)
+        case .group(let k, let n): GroupView(kind: k, name: n)
+        case .playlist(let id): PlaylistView(id: id)
+        case .folder(let p): FolderView(path: p)
+        case .settings: SettingsView()
+        case .remote(let s, let p, let n): RemoteView(server: s, path: p, name: n)
+        }
+    }
+}
+
+struct SheetView: View {
+    let kind: SheetKind
+    var body: some View {
+        switch kind {
+        case .info(let t): NavigationStack { InspectorView(track: t) }
+        case .convert(let ts): NavigationStack { ConvertView(tracks: ts) }
+        case .queue: NavigationStack { QueueView() }.presentationDetents([.medium, .large])
+        case .eq: NavigationStack { SoundView(sheet: true) }
+        case .server(let s): NavigationStack { ServerForm(server: s) }
+        case .output: NavigationStack { OutputView() }.presentationDetents([.medium, .large])
+        }
+    }
+}
+
+struct MiniPlayer: View {
+    @Environment(Player.self) private var player; @Environment(Router.self) private var router; @Environment(\.tabViewBottomAccessoryPlacement) private var place
+    var body: some View {
+        if let t = player.current {
+            HStack(spacing: 12) {
+                Button { router.showPlayer() } label: {
+                    HStack(spacing: 12) {
+                        ArtView(track: t, size: 36, radius: 18).frame(width: 36, height: 36)
+                        VStack(alignment: .leading, spacing: 0) { Text(t.displayTitle).font(.subheadline.weight(.semibold)).lineLimit(1); if place != .inline { Text(t.displayArtist).font(.caption).foregroundStyle(.secondary).lineLimit(1) } }
+                        Spacer(minLength: 0)
+                    }.contentShape(Rectangle())
+                }.buttonStyle(.plain).accessibilityLabel(L("open_player", t.displayTitle))
+                Button { player.toggle() } label: { Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.title3).frame(width: 40, height: 40).contentTransition(.symbolEffect(.replace)) }.accessibilityLabel(player.isPlaying ? L("pause") : L("play"))
+                if place != .inline { Button { player.next() } label: { Image(systemName: "forward.fill").font(.body).frame(width: 36, height: 40) }.accessibilityLabel(L("next")) }
+            }.buttonStyle(.plain).padding(.horizontal, 10)
+        }
+    }
+}

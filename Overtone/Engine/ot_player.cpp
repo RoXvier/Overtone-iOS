@@ -124,14 +124,17 @@ struct OTPlayer {
     void makeTempo() { tempo.reset(); if (cur && !cur->dop && fabs(speed - 1) > 0.001) tempo = std::make_unique<Tempo>(cur->rate, cur->ch, speed); }
     bool follows(OTVoice *v) { return v && v->rate == outRate && v->ch == outCh && v->dop == dop; }
 
+    double seeking = -1;
+    void jump(std::unique_lock<std::mutex> &l, double t) { OTVoice *v = cur.get(); seeking = t; busy = true; l.unlock(); v->seekTo(v->start + t); l.lock(); busy = false; cv.notify_all(); }
     void loop() {
         std::unique_lock<std::mutex> l(m); const int block = 2048;
         while (!quit) {
             if (!cur) { cv.wait_for(l, std::chrono::milliseconds(200)); continue; }
-            if (seekReq >= 0) { double t = seekReq; seekReq = -1; cur->seekTo(cur->start + t); flushRing(); makeTempo(); mark(); ended = false; }
-            if (speedDirty) { speedDirty = false; double p = posLocked(); cur->seekTo(cur->start + p); flushRing(); makeTempo(); mark(); }
+            // seeking may read from the network: do it without holding the lock, `busy` keeps the voice alive
+            if (seekReq >= 0) { double t = seekReq; seekReq = -1; jump(l, t); flushRing(); makeTempo(); mark(); ended = false; seeking = -1; if (seekReq >= 0) continue; }
+            if (speedDirty) { speedDirty = false; double p = posLocked(); if (cur->rate > 0 && !cur->dop) { jump(l, p); flushRing(); makeTempo(); mark(); seeking = -1; } }
             if (ended || space() < (size_t)block * 4) { cv.wait_for(l, std::chrono::milliseconds(ended ? 200 : 40)); continue; }
-            if (loopB > loopA && cur->at - cur->start >= loopB) { cur->seekTo(cur->start + loopA); mark(); }
+            if (loopB > loopA && cur->at - cur->start >= loopB) { jump(l, loopA); seeking = -1; mark(); if (seekReq >= 0) continue; }
             int ch = cur->ch; a.resize((size_t)block * ch); int want = block;
             if (loopB > loopA) want = (int)std::clamp<int64_t>(llround((cur->start + loopB - cur->at) * cur->rate), 1, block);
             bool mixing = xfade > 0.05 && next && follows(next.get()) && !cur->dop && loopB <= loopA && cur->remaining() < xfade && cur->length() > xfade * 2;
@@ -145,7 +148,7 @@ struct OTPlayer {
             l.lock(); busy = false; cv.notify_all(); errs = e;
             if (seekReq >= 0 || !cur || cur.get() != v) { if (cur && cur.get() == v) continue; continue; }
             if (n > 0) { if (tempo) { tempo->put(a.data(), n, v->rate); emit(); } else write(a.data(), n); continue; }
-            if (loopB > loopA) { cur->seekTo(cur->start + loopA); mark(); continue; }
+            if (loopB > loopA) { jump(l, loopA); seeking = -1; mark(); continue; }
             // finished: slide straight into the next item when the format allows it
             if (next && follows(next.get())) { if (cur->dop) next->marker = cur->marker; cur = std::move(next); mark(); continue; }
             if (tempo) { tempo->finish(); emit(); }
@@ -202,7 +205,7 @@ OTPlayer *ot_player_new(void) { return new OTPlayer(); }
 void ot_player_free(OTPlayer *p) { delete p; }
 void ot_player_start(OTPlayer *p, OTVoice *v, double pos) {
     std::unique_ptr<OTVoice> nv(v), old; if (pos > 0.01) nv->seekTo(nv->start + pos);
-    { std::unique_lock<std::mutex> l(p->m); p->waitIdle(l); old = std::move(p->cur); p->cur = std::move(nv); p->next.reset(); p->seekReq = -1; p->loopA = p->loopB = 0; p->under = 0; p->begin(); } p->cv.notify_all();
+    { std::unique_lock<std::mutex> l(p->m); p->waitIdle(l); old = std::move(p->cur); p->cur = std::move(nv); p->next.reset(); p->seekReq = -1; p->seeking = -1; p->loopA = p->loopB = 0; p->under = 0; p->begin(); } p->cv.notify_all();
 }
 void ot_player_set_next(OTPlayer *p, OTVoice *v) { std::unique_ptr<OTVoice> nv(v), old; { std::unique_lock<std::mutex> l(p->m); p->waitIdle(l); old = std::move(p->next); p->next = std::move(nv); if (p->ended && p->follows(p->next.get()) && p->cur) { p->cur = std::move(p->next); p->makeTempo(); p->mark(); p->ended = false; } else p->blocked = p->ended && p->next; } p->cv.notify_all(); }
 void ot_player_stop(OTPlayer *p) { std::unique_ptr<OTVoice> a, b; { std::unique_lock<std::mutex> l(p->m); p->waitIdle(l); a = std::move(p->cur); b = std::move(p->next); p->running = false; p->ended = true; p->flushRing(); } }
@@ -225,7 +228,7 @@ bool ot_player_load_ir(OTPlayer *p, const char *path) {
     p->lockR(); Convolver *o = p->dsp.conv.exchange(c); p->unlockR(); delete o; return true;
 }
 void ot_player_status(OTPlayer *p, OTStatus *s) {
-    std::lock_guard<std::mutex> l(p->m); memset(s, 0, sizeof *s); s->position = p->posLocked(&s->serial); if (p->seekReq >= 0) s->position = p->seekReq;
+    std::lock_guard<std::mutex> l(p->m); memset(s, 0, sizeof *s); s->position = p->posLocked(&s->serial); if (p->seekReq >= 0) s->position = p->seekReq; else if (p->seeking >= 0) s->position = p->seeking;
     uint64_t left = p->wr.load() - p->rd.load(); s->buffered = (double)left / p->outRate; s->state = !p->cur ? OT_IDLE : p->ended && left == 0 ? OT_ENDED : left == 0 ? OT_BUFFERING : OT_PLAYING;
     for (int i = 0; i < 2; i++) { s->peak[i] = p->pk[i]; s->rms[i] = p->rm[i]; } s->underruns = p->under; s->decode_errors = p->errs; s->next_blocked = p->blocked;
 }
