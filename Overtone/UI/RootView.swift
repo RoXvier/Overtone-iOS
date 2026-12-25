@@ -11,7 +11,7 @@ struct RootView: View {
         GeometryReader { g in
             // three arrangements, chosen by the room there is, never by the model
             let regular = hSize == .regular, halves = regular && g.size.width >= 820 && g.size.width < 1000 && g.size.width > g.size.height && g.size.height >= 520, side = regular && g.size.width >= 1000
-            // iPhone Duo, opened: the tabs keep the place they have when it is closed, at the lower right, so both pages live inside each tab
+            // iPhone Duo, opened: tabs and buttons keep the place they have when it is closed, along the right edge, so both pages live inside each tab
             let book = halves && Self.phone, half = (g.size.width + g.safeAreaInsets.leading + g.safeAreaInsets.trailing) / 2
             HStack(spacing: 0) {
                 TabView(selection: $router.pane) {
@@ -45,14 +45,14 @@ struct RootView: View {
 /// A phone has tabs and nothing else; an iPad may turn them into a sidebar.
 private struct TabLook: ViewModifier { func body(content: Content) -> some View { if RootView.phone { content.tabViewStyle(.tabBarOnly) } else { content.tabViewStyle(.sidebarAdaptable) } } }
 
-/// The opened book: this tab on the left page, the player on the right one, the seam between them. Closed, only the tab is left.
+/// The opened book: the right page is exactly what the closed iPhone Duo shows, tabs and buttons included, and the player joins it on the left.
 private struct Book<Content: View>: View {
     let on: Bool, tab: Pane, left: CGFloat; @ViewBuilder var content: () -> Content
     @Environment(Router.self) private var router; @Environment(\.horizontalSizeClass) private var hSize
     var body: some View {
         HStack(spacing: 0) {
-            content().environment(\.horizontalSizeClass, on ? .compact : hSize).frame(width: on ? left : nil)
-            if on { if router.pane == tab { NowPlayingView(pane: true) } else { Tone.plain.color.ignoresSafeArea() } }
+            if on { Group { if router.pane == tab { NowPlayingView(pane: true) } else { Tone.plain.color.ignoresSafeArea() } }.frame(width: left) }
+            content().environment(\.horizontalSizeClass, on ? .compact : hSize)
         }
     }
 }
