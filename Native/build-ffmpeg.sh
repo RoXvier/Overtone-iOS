@@ -4,7 +4,17 @@ set -euo pipefail
 SRC=$(cd "$1" && pwd); mkdir -p "$2"; PREFIX=$(cd "$2" && pwd); T=$3
 B=$PREFIX/build-ffmpeg; rm -rf "$B"; mkdir -p "$B"; cd "$B"
 # let the DST decoder hand back the raw 1-bit stream (needed for DoP); switched on per decoder by the engine
-grep -q 0x0D5D "$SRC/libavcodec/dstdec.c" || perl -0pi -e 's/\ndsd:\n/\ndsd:\n    if (avctx->workaround_bugs == 0x0D5D) { *got_frame_ptr = 1; return avpkt->size; }\n/' "$SRC/libavcodec/dstdec.c"
+python3 - "$SRC/libavcodec/dstdec.c" <<'P'
+import sys
+p=sys.argv[1]; t=open(p).read()
+if '0x0D5D' not in t:
+    a='memcpy(frame->data[0], avpkt->data + 1, FFMIN(avpkt->size - 1, frame->nb_samples * channels));'
+    assert a in t and '\ndsd:\n' in t
+    # stored (uncompressed) frames must use the same 4-byte spacing as decoded ones
+    t=t.replace(a,'memset(frame->data[0], 0, (size_t)frame->nb_samples * channels * 4); for (i = 0; i < FFMIN(avpkt->size - 1, frame->nb_samples * channels); i++) frame->data[0][i * 4] = avpkt->data[1 + i];')
+    t=t.replace('\ndsd:\n','\ndsd:\n    if (avctx->workaround_bugs == 0x0D5D) { *got_frame_ptr = 1; return avpkt->size; }\n')
+    open(p,'w').write(t)
+P
 grep -q 0x0D5D "$SRC/libavcodec/dstdec.c"
 # every audio decoder FFmpeg knows, read from its own table; decoders that need outside libraries are skipped
 DEC=$(python3 - "$SRC/libavcodec/allcodecs.c" <<'P'
