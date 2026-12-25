@@ -54,4 +54,9 @@ if [[ $ST == *" shots "* ]]; then
     cap 30 xcrun simctl ui "$U" appearance "${look%%:*}"; [[ $look == *:* ]] && cap 30 xcrun simctl ui "$U" content_size "${look#*:}"; shot "$name" "$what" "$lang" $([[ $name == *late ]] && echo 40 || echo 15) "${more:-}"; [[ $look == *:* ]] && cap 30 xcrun simctl ui "$U" content_size large
   done < .github/shots
 fi
+if [[ $ST == *" folding "* ]]; then # opens and closes the phone while the app is running: same process, same page
+  boot "iPhone Duo"; DISP=1; snap() { sleep 6; cap 40 xcrun simctl io "$U" screenshot --type=png --display=$DISP "$O/shots/$1.png" >/dev/null 2>&1; note "$1, process $(pgrep -x Overtone | head -1)"; }
+  cap 30 xcrun simctl ui "$U" appearance dark; fold closed </dev/null; run album zh-Hant "-playerMode art"; sleep 16; snap f1-closed; fold open </dev/null; snap f2-open; fold half </dev/null; snap f3-half; fold closed </dev/null; snap f4-closed; fold land </dev/null; snap f5-land
+  fold closed </dev/null; run player zh-Hant "-playerMode art"; sleep 16; snap f6-player; fold open </dev/null; snap f7-open; fold tall </dev/null; snap f8-tall; fold open </dev/null; snap f9-open; fold closed </dev/null; snap f10-closed; for i in 1 2 3 4 5; do hinge -d "$U" open --wait >/dev/null 2>&1; hinge -d "$U" close --wait >/dev/null 2>&1; done; snap f11-after-five; post
+fi
 crashes; rm "$O/start"; for f in "$O"/shots/*.png; do sips -Z 1400 "$f" >/dev/null 2>&1; done; ls "$O"

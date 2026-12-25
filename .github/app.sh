@@ -24,5 +24,5 @@ if [[ $ST == *" device "* && $FAIL = 0 ]]; then
     [ -n "${GH_TOKEN:-}" ] && { .github/publish.sh ci-ipa ipa || .github/publish.sh ci-ipa ipa; echo "$(date -u +%T) ipa sent $?" >> out/progress.txt; }
   fi
 fi
-if [[ $ST == *" shots "* || $ST == *" test "* || $ST == *" probe "* || $ST == *" ui "* ]] && [ $FAIL = 0 ]; then post; limit 4500 .github/simulate.sh "$ST" > out/simulate.log 2>&1 || true; tail -40 out/simulate.log; fi
+if [[ $ST == *" shots "* || $ST == *" test "* || $ST == *" probe "* || $ST == *" ui "* || $ST == *" folding "* ]] && [ $FAIL = 0 ]; then post; limit 4500 .github/simulate.sh "$ST" > out/simulate.log 2>&1 || true; tail -40 out/simulate.log; fi
 kill $WATCH 2>/dev/null; rm -f out/sim.now; echo "fail=$FAIL" > out/result.txt; exit $FAIL

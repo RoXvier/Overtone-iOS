@@ -151,7 +151,7 @@ struct Backdrop: View {
 
 struct Controls: View {
     let track: Track; let tone: Tone
-    @Environment(Player.self) private var player; @Environment(Library.self) private var library; @Environment(Router.self) private var router; @Environment(Settings.self) private var settings
+    @Environment(Player.self) private var player; @Environment(Library.self) private var library; @Environment(Router.self) private var router; @Environment(Settings.self) private var settings; @Environment(\.dynamicTypeSize) private var type
     var body: some View {
         GeometryReader { g in
             let narrow = g.size.width < 360, tight = g.size.height < 330 || narrow
@@ -167,7 +167,7 @@ struct Controls: View {
                 }
                 Scrubber(ink: tone.ink, height: tight ? 40 : 54)
                 transport(tight)
-                if g.size.height > 285 { signal }
+                if g.size.height > (type > .large ? 310 : 278) { signal }
                 Spacer(minLength: 0).frame(maxHeight: tight ? 4 : 14)
             }
             .buttonStyle(.plain).dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(.horizontal, narrow ? 16 : 24).frame(maxWidth: 560).frame(maxWidth: .infinity, maxHeight: .infinity)

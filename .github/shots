@@ -1,27 +1,13 @@
-iPhone_Duo+closed dc-songs songs zh-Hant dark
-iPhone_Duo+closed dc-album album zh-Hant dark
-iPhone_Duo+closed dc-playlists playlists zh-Hant dark
-iPhone_Duo+closed dc-info info zh-Hant dark
-iPhone_Duo+closed dc-output output zh-Hant dark
-iPhone_Duo+closed dc-queue queue zh-Hant dark
-iPhone_Duo+closed dc-search search zh-Hant dark
-iPhone_Duo+closed dc-sources sources zh-Hant dark
-iPhone_Duo+closed dc-art player zh-Hant dark -playerMode art
-iPhone_Duo+land dl-empty home zh-Hant dark -empty
-iPhone_Duo+land dl-home home zh-Hant light
-iPhone_Duo+land dl-art player zh-Hant dark -playerMode art
-iPhone_Duo+land dl-lyrics lyrics zh-Hant light
-iPhone_Duo+land dl-meters meters zh-Hant dark
-iPhone_Duo+land dl-album album zh-Hant light
-iPhone_Duo+land dl-sound sound zh-Hant dark
-iPhone_Duo+land dl-queue queue zh-Hant light
-iPhone_Duo+land dl-output output zh-Hant dark
-iPhone_Duo+land dl-big player zh-Hant light:accessibility-large -playerMode art
-iPhone_Duo+open do-queue queue zh-Hant light
-iPhone_Duo+open do-output output zh-Hant dark
-iPhone_Duo+open do-info info zh-Hant dark
-iPhone_Duo+open do-songs songs zh-Hant dark
-iPhone_Duo+open do-big player zh-Hant light:accessibility-large -playerMode art
-iPhone_Duo+half dh-home home zh-Hant dark
-iPhone_Duo+tall dt-art player zh-Hant dark -playerMode art
-iPhone_Duo+halftall dht-lyrics lyrics zh-Hant dark
+iPad_Pro_13-inch_(M5) wide-home home zh-Hans dark -frame 951x669
+iPad_Pro_13-inch_(M5) wide-editor editor zh-Hans light -frame 951x669
+iPad_Pro_13-inch_(M5) land-art player zh-Hans light -frame 874x402 -playerMode art
+iPad_Pro_13-inch_(M5) land-meters meters zh-Hans light -frame 874x402
+iPad_Pro_13-inch_(M5) se-land-lyrics lyrics zh-Hans light -frame 667x375
+iPad_Pro_13-inch_(M5) small-meters meters zh-Hans light -frame 375x667
+iPad_Pro_13-inch_(M5) small-dup duplicates en light -frame 375x667
+iPad_Pro_13-inch_(M5) small-editor editor en light -frame 375x667
+iPad_Pro_13-inch_(M5) small-empty home en dark -frame 375x667 -empty
+iPad_Pro_13-inch_(M5) small-art player zh-Hans light -frame 375x667 -playerMode art
+iPad_Pro_13-inch_(M5) pad-meters meters zh-Hans dark
+iPad_Pro_13-inch_(M5) pad-smart smart zh-Hans light
+iPad_Pro_13-inch_(M5) pad-empty home zh-Hant dark -empty
