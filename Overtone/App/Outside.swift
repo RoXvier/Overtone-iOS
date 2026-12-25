@@ -5,11 +5,11 @@ import WidgetKit
 /// Keeps the Home Screen, Lock Screen and Dynamic Island in step with the player.
 @MainActor final class Outside {
     static let shared = Outside()
-    private var last = Glance(), art = "", thumb: Data? = nil, line = -1, activity: Activity<NowActivity>? = nil, quiet: Task<Void, Never>? = nil, begun = false, waiting: ActivityContent<NowActivity.ContentState>? = nil, sending = false
+    private var last = Glance(), art = "", thumb: Data? = nil, line = -1, activity: Activity<NowActivity>? = nil, quiet: Task<Void, Never>? = nil, begun = false, waiting: ActivityContent<NowActivity.ContentState>? = nil, sending = false, redraw: Task<Void, Never>? = nil
 
     /// Once at start: activities left over from a run that was ended from outside go away.
     func begin() {
-        guard !begun else { return }; begun = true
+        guard !begun else { return }; begun = true; if let g = Glance.read() { last.r = g.r; last.g = g.g; last.b = g.b; last.light = g.light }   // the colours of last time, until the cover is there
         Settings.shared.onActivity = { [weak self] in guard let self else { return }; if Settings.shared.activity { self.show(self.last) } else { self.close() } }
         for a in Activity<NowActivity>.activities { Task { await a.end(nil, dismissalPolicy: .immediate) } }
         NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { guard let self else { return }; if self.last.playing { self.show(self.last) } } }
@@ -39,8 +39,17 @@ import WidgetKit
 
     private func push(_ g: Glance, force: Bool = false) {
         guard force || !g.same(last) else { return }; let widgets = force || g.id != last.id || g.playing != last.playing || abs(g.at - last.at) > 3 || abs(g.begin.timeIntervalSince(last.begin)) > 3; last = g; g.write()
-        if widgets, Glance.box != nil { WidgetCenter.shared.reloadTimelines(ofKind: Glance.widget) }; if #available(iOS 18, *) { ControlCenter.shared.reloadControls(ofKind: Glance.control) }
+        if widgets { refresh() }
         show(g)
+    }
+    /// A new song brings several changes within a moment. iOS drops requests that follow each other too closely, so they are gathered into one, with a second look a little later.
+    private func refresh() {
+        redraw?.cancel(); redraw = Task {
+            for pause in [0.35, 5] {
+                try? await Task.sleep(for: .seconds(pause)); if Task.isCancelled { return }
+                if Glance.box != nil { WidgetCenter.shared.reloadTimelines(ofKind: Glance.widget) }; ControlCenter.shared.reloadControls(ofKind: Glance.control)
+            }
+        }
     }
     /// Called several times a second while playing; does something only when the lyrics move on.
     func beat(_ p: Player) {

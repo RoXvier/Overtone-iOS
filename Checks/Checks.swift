@@ -51,7 +51,7 @@ import XCTest
         }
         // the song repeats, so only the button can bring up another one
         let b = home.buttons.matching(NSPredicate(format: "label == 'Play or Pause'")).firstMatch, n = home.buttons.matching(NSPredicate(format: "label == 'Next'")).firstMatch
-        start("loop"); sleep(14); XCUIDevice.shared.press(.home); sleep(4); shot("4-playing"); var was = title(); note("widget shows \(was)"); if n.waitForExistence(timeout: 5) { n.tap(); note("widget next: \(until(was)) s, \(title())"); shot("4-next"); was = title() } else { XCTFail("no next button") }
+        start("loop"); sleep(14); XCUIDevice.shared.press(.home); sleep(8); for back in [true, false, false] where !n.exists || !n.isHittable { if back { home.swipeLeft() } else { home.swipeRight() }; sleep(2) }; shot("4-playing"); var was = title(); note("widget shows \(was)"); if n.waitForExistence(timeout: 5) { n.tap(); note("widget next: \(until(was)) s, \(title())"); shot("4-next"); was = title() } else { XCTFail("no next button") }
         if b.exists { b.tap(); sleep(8); shot("4-paused") }
         let tree = home.debugDescription; if let o = env["OUT"] { try? tree.write(toFile: o + "/springboard.txt", atomically: true, encoding: .utf8) }
     }

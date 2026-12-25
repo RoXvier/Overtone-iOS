@@ -50,7 +50,7 @@ struct OvertoneShortcuts: AppShortcutsProvider {
             case "duplicates": r.open(.duplicates)
             case "smb", "sftp", "jellyfin": var v = Server(kind: Server.Kind(rawValue: what)!, name: "", address: "", user: ""); v.name = what; r.sheet = .server(v)
             case "sound": s.sound.enabled = true; s.sound.bands[1].gain = 4.5; s.sound.bands[4].gain = -3; s.sound.bands[7].gain = 3; r.pane = .sound
-            case "sources": r.pane = .sources; case "drives": r.sheet = .server(nil); case "info": r.sheet = .info(l.tracks.values.first { $0.textEncoding != nil } ?? album.tracks[0]); case "settings": r.library.append(Route.settings); case "songs": r.open(.songs); case "queue": r.sheet = .queue; case "search": r.pane = .search
+            case "sources": r.pane = .sources; case "drives": r.sheet = .server(nil); case "info": r.sheet = .info(l.tracks.values.first { $0.textEncoding != nil } ?? album.tracks[0]); case "settings": r.library.append(Route.settings); case "songs": r.open(.songs); case "queue": r.sheet = .queue; case "output": r.sheet = .output; case "search": r.pane = .search
             case "selftest": await SelfTest.run()
             default: break
             }

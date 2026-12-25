@@ -87,7 +87,7 @@ struct NowLive: Widget {
                 DynamicIslandExpandedRegion(.leading) { Thumb(d: s.thumb, side: 52, radius: 12) }
                 DynamicIslandExpandedRegion(.trailing) { Text(g.spec).font(.caption2.weight(.semibold)).foregroundStyle(.secondary).multilineTextAlignment(.trailing).frame(maxWidth: 76, maxHeight: 52) }
                 DynamicIslandExpandedRegion(.center) { VStack(spacing: 1) { Text(g.title).font(.headline).lineLimit(1); Text(g.artist).font(.subheadline).foregroundStyle(.secondary).lineLimit(1) } }
-                DynamicIslandExpandedRegion(.bottom) { VStack(spacing: 8) { if !s.line.isEmpty { Text(s.line).font(.callout.weight(.medium)).lineLimit(2).multilineTextAlignment(.center).id(s.line).transition(.push(from: .bottom)) }; if !g.live { Bar(g: g.onBlack) }; Controls(playing: g.playing, ink: .white, size: 44) } }
+                DynamicIslandExpandedRegion(.bottom) { VStack(spacing: 8) { if !s.line.isEmpty { Text(s.line).font(.callout.weight(.medium)).lineLimit(2).multilineTextAlignment(.center).id(s.line).transition(.push(from: .bottom)).padding(.top, 6) }; if !g.live { Bar(g: g.onBlack) }; Controls(playing: g.playing, ink: .white, size: 44) } }
             } compactLeading: { Thumb(d: s.thumb, side: 24, radius: 6) } compactTrailing: { Image(systemName: g.playing ? "waveform" : "pause.fill").symbolEffect(.variableColor.iterative, isActive: g.playing).foregroundStyle(Color(red: 1, green: 0.357, blue: 0.22)) } minimal: { Thumb(d: s.thumb, side: 24, radius: 12) }
                 .widgetURL(URL(string: "overtone://player")).keylineTint(Color(red: 1, green: 0.357, blue: 0.22))
         }
