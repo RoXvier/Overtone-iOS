@@ -95,7 +95,8 @@ struct OTPlayer {
     // ---- shared with render
     std::vector<float> ring; size_t cap = 0; std::atomic<uint64_t> wr{0}, rd{0}; // frames
     std::atomic<bool> paused{false}, running{false}; std::atomic_flag rlock = ATOMIC_FLAG_INIT;
-    std::atomic<int> outRate{48000}, outCh{2}, under{0}; std::atomic<bool> dop{false}; std::atomic<float> volume{1};
+    std::atomic<int> outRate{48000}, outCh{2}, under{0}; std::atomic<bool> primed{false}; // refilling after a jump is not a dropout
+    std::atomic<bool> dop{false}; std::atomic<float> volume{1};
     std::atomic<bool> ended{true}; float fade = 0; uint8_t idle = 0x05;
     DSP dsp; OTDSPParams pend{}; std::atomic<int> pver{0}; int aver = -1; std::atomic_flag plock = ATOMIC_FLAG_INIT; int cfgRate = 0, cfgCh = 0;
     std::vector<float> tapL, tapR; std::atomic<uint32_t> tapAt{0}; std::atomic<float> pk[2]{}, rm[2]{};
@@ -111,14 +112,14 @@ struct OTPlayer {
 
     void lockR() { while (rlock.test_and_set(std::memory_order_acquire)) std::this_thread::yield(); }
     void unlockR() { rlock.clear(std::memory_order_release); }
-    void flushRing() { lockR(); rd.store(wr.load()); segs.clear(); fade = 0; unlockR(); }
+    void flushRing() { lockR(); rd.store(wr.load()); segs.clear(); fade = 0; primed = false; unlockR(); }
     void mark() { segs.push_back({wr.load(), cur->serial, cur->at - cur->start, speedOf() / cur->rate}); if (segs.size() > 64) segs.pop_front(); }
     double speedOf() const { return cur && cur->dop ? 1.0 : speed; }
     size_t space() const { return cap - (size_t)(wr.load() - rd.load()); }
     void write(const float *x, int n) { int c = outCh; uint64_t w = wr.load(); for (int i = 0; i < n;) { size_t p = (size_t)((w + i) % cap); int k = (int)std::min<size_t>(n - i, cap - p); memcpy(&ring[p * c], x + (size_t)i * c, sizeof(float) * k * c); i += k; } wr.store(w + n, std::memory_order_release); }
 
     void begin() { // called locked, `cur` just set
-        lockR(); outRate = cur->rate; outCh = cur->ch; dop = cur->dop; cap = (size_t)cur->rate * 2; ring.assign(cap * cur->ch, 0); rd = wr.load(); segs.clear(); fade = 0; unlockR();
+        lockR(); outRate = cur->rate; outCh = cur->ch; dop = cur->dop; cap = (size_t)cur->rate * 2; ring.assign(cap * cur->ch, 0); rd = wr.load(); segs.clear(); fade = 0; primed = false; unlockR();
         makeTempo(); mark(); ended = false; blocked = false; running = true;
     }
     void makeTempo() { tempo.reset(); if (cur && !cur->dop && fabs(speed - 1) > 0.001) tempo = std::make_unique<Tempo>(cur->rate, cur->ch, speed); }
@@ -172,7 +173,7 @@ struct OTPlayer {
             if (!stopNow) {
                 got = (int)std::min<uint64_t>(n, w - r);
                 for (int i = 0; i < got;) { size_t p = (size_t)((r + i) % cap); int k = (int)std::min<size_t>(got - i, cap - p); memcpy(dst + (size_t)i * c, &ring[p * c], sizeof(float) * k * c); i += k; }
-                rd.store(r + got, std::memory_order_release); if (got < n && !ended) under++;
+                rd.store(r + got, std::memory_order_release); if (got == n) primed = true; else if (!ended && primed) under++;
             }
         }
         if (dop) { for (int i = got; i < n; i++) { float v = (float)(((int32_t)((uint32_t)idle << 24 | 0x696900u)) >> 8) / 8388608.f; for (int k = 0; k < c; k++) dst[(size_t)i * c + k] = v; idle ^= 0xFF; } if (hold) fade = 0; else fade = 1; if (got && got < n) idle = 0x05; unlockR(); return; }
