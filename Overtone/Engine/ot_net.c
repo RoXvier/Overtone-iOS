@@ -45,10 +45,10 @@ static int dial(const char *host, int port, int seconds, char *err, int errlen) 
 }
 
 // ---- SMB
-struct wait { bool done, given_up; int status; void *data; }; // on the heap: an answer may still come after we stopped waiting
-static void arrived(struct smb2_context *s, int status, void *data, void *cb) { (void)s; struct wait *w = cb; if (w->given_up) { free(w); return; } w->done = true; w->status = status; w->data = data; }
-static void opened(struct smb2_context *s, int status, void *data, void *cb) { arrived(s, status, data, *(struct wait **)cb); } // the library frees what `cb` points to together with the folder
-static int turn(struct smb2_context *s, struct wait *w, int seconds) {
+struct reply { bool done, given_up; int status; void *data; }; // on the heap: an answer may still come after we stopped waiting
+static void arrived(struct smb2_context *s, int status, void *data, void *cb) { (void)s; struct reply *w = cb; if (w->given_up) { free(w); return; } w->done = true; w->status = status; w->data = data; }
+static void opened(struct smb2_context *s, int status, void *data, void *cb) { arrived(s, status, data, *(struct reply **)cb); } // the library frees what `cb` points to together with the folder
+static int turn(struct smb2_context *s, struct reply *w, int seconds) {
     int left = seconds * 5;
     while (!w->done) {
         struct pollfd p = {smb2_get_fd(s), smb2_which_events(s), 0}; int r = poll(&p, 1, 200);
@@ -80,7 +80,7 @@ static OTNet *smb_open(const OTNetLogin *l, int *code, char *err, int errlen) {
     static const int older[] = {SMB2_VERSION_0302, SMB2_VERSION_0210, 0}; OTNet *n = NULL; for (int i = 0; i < 3 && !n; i++) n = smb_try(l, older[i], code, err, errlen); return n;
 }
 static int smb_shares(OTNet *n, void *ctx, OTNetEntry each, char *err, int errlen) {
-    struct wait *w = calloc(1, sizeof *w); int r = smb2_share_enum_async(n->smb, SHARE_INFO_1, arrived, w); if (r) free(w); else r = turn(n->smb, w, 20);
+    struct reply *w = calloc(1, sizeof *w); int r = smb2_share_enum_async(n->smb, SHARE_INFO_1, arrived, w); if (r) free(w); else r = turn(n->smb, w, 20);
     if (r != 0) { say(err, errlen, smb2_get_error(n->smb)); if (w->done) free(w); return smb_code(r); }
     struct srvsvc_NetrShareEnum_rep *p = w->data; free(w);
     if (p) { struct srvsvc_SHARE_INFO_1_CONTAINER *c = &p->ses.ShareInfo.Level1; for (uint32_t i = 0; c->Buffer && i < c->EntriesRead; i++) { struct srvsvc_SHARE_INFO_1 *x = &c->Buffer->share_info_1[i]; if ((x->type & 0xFFFF) == 0 && !(x->type & 0x80000000) && x->netname.utf8) each(ctx, x->netname.utf8, true, 0, 0); } smb2_free_data(n->smb, p); }
@@ -126,7 +126,7 @@ void ot_net_close(OTNet *n) {
 int ot_net_list(OTNet *n, const char *path, void *ctx, OTNetEntry each, char *err, int errlen) {
     if (n->kind == OT_NET_SMB) {
         if (n->shares) return smb_shares(n, ctx, each, err, errlen);
-        struct wait *w = calloc(1, sizeof *w), **cell = malloc(sizeof *cell); *cell = w; int r = smb2_opendir_async(n->smb, path, opened, cell);
+        struct reply *w = calloc(1, sizeof *w), **cell = malloc(sizeof *cell); *cell = w; int r = smb2_opendir_async(n->smb, path, opened, cell);
         if (r) { free(w); free(cell); say(err, errlen, smb2_get_error(n->smb)); return OT_NET_BROKEN; }
         r = turn(n->smb, w, 30); struct smb2dir *d = w->done ? w->data : NULL; if (w->done) free(w);
         if (r || !d) { say(err, errlen, smb2_get_error(n->smb)); return smb_code(r ? r : -EIO); }

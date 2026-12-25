@@ -7,7 +7,6 @@ An audio player for iPhone, iPad and iPhone Duo. iOS 26 or later, built with the
 - **Sound**: parametric equalizer with AutoEq import, convolution, crossfeed, balance, stereo width, limiter, one setup per output device.
 - **Library**: tags in any code page, cue sheets, chapters, playlists, folders, synced lyrics, smart playlists, duplicate finder, pinyin search, tag editor, format conversion, loudness and spectrum analysis.
 - **Sources**: files, linked folders, Google Drive, Dropbox, OneDrive, MEGA, Baidu Netdisk, WebDAV (Nutstore, pCloud, Koofr, InfiniCLOUD, OpenList / AList …), SMB, SFTP, Jellyfin, Subsonic, radio.
-
 - **Outside the app**: Home Screen and Lock Screen widgets, a Control Center button, a Live Activity with lyrics.
 - **Displays**: spectrum, spectrogram, oscilloscope, VU meters.
 
