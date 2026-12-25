@@ -10,7 +10,7 @@ import XCTest
     private func find(_ q: XCUIElementQuery, _ s: String, _ t: Double = 8) -> XCUIElement { let e = q[s].firstMatch; _ = e.waitForExistence(timeout: t); return e }
     private func tap(_ e: XCUIElement, _ what: String) { if e.waitForExistence(timeout: 8) { e.tap() } else { XCTFail("missing: \(what)"); shot("missing-\(what)") } }
 
-    private static let songs = ["沙与铜", "七分之一处", "节线", "四角固定", "对称破缺", "落沙", "静止的边"]
+    private static let songs = ["沙与铜", "七分之一处", "节线", "四角固定", "对称破缺", "落沙", "共振峰"]
     private func title() -> String { let all = home.descendants(matching: .staticText); return Self.songs.first { all[$0].firstMatch.exists } ?? "-" }
     /// Seconds until another song shows up outside the app; 99 when none does.
     private func until(_ was: String) -> Int { let t = Date(); while Date().timeIntervalSince(t) < 40 { let n = title(); if n != was, n != "-" { return Int(Date().timeIntervalSince(t)) }; usleep(300_000) }; XCTFail("still \(was)"); return 99 }
