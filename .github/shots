@@ -1,7 +1,19 @@
+iPhone_18_Pro 18p-home home zh-Hans light
 iPhone_18_Pro 18p-player player zh-Hans light
 iPhone_18_Pro 18p-album album zh-Hans light
 iPhone_18_Pro 18p-lyrics lyrics zh-Hans dark
-iPhone_18_Pro 18p-sound sound zh-Hant light
-iPhone_18_Pro 18p-sources sources en light
+iPhone_18_Pro 18p-spectrum spectrum zh-HK dark
+iPhone_18_Pro 18p-sources sources zh-Hant light
+iPhone_18_Pro 18p-drives drives zh-Hans light
+iPhone_18_Pro 18p-info info zh-Hans light
+iPhone_18_Pro 18p-settings settings en dark
+iPhone_18_Pro 18p-songs songs zh-HK light
+iPhone_18_Pro 18p-queue queue zh-Hans dark
+iPhone_18_Pro 18p-search search zh-Hant light
+iPad_Pro_13-inch_(M5) pad-home home zh-Hans light
+iPad_Pro_13-inch_(M5) pad-player player zh-Hans dark
+iPad_Pro_13-inch_(M5) pad-sound sound en light
+iPad_Pro_13-inch_(M5) wide-home home zh-Hans light -frame 951x669
+iPad_Pro_13-inch_(M5) wide-album album zh-Hans light -frame 951x669
 iPhone_Duo duo-home home zh-Hans light
 iPhone_Duo duo-player player zh-Hans light

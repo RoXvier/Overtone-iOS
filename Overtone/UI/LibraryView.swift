@@ -138,7 +138,7 @@ struct AlbumView: View {
             }
         }
         private var titles: some View { VStack(alignment: .leading, spacing: 4) { Text(album.title).font(.wide(28, relativeTo: .title)).lineLimit(3); Text([album.artist, album.year].filter { !$0.isEmpty }.joined(separator: " · ")).font(.callout).foregroundStyle(Color.quiet); Text(album.spec).font(.subheadline.weight(.medium)).foregroundStyle(Color.quiet) } }
-        private var buttons: some View { HStack(spacing: 10) { Button { player.play(album.tracks) } label: { Label(L("play"), systemImage: "play.fill").font(.body.weight(.semibold)).padding(.horizontal, 10).frame(height: 30) }.buttonStyle(.glassProminent).tint(.primary); Button { player.play(album.tracks, shuffled: true) } label: { Label(L("shuffle"), systemImage: "shuffle").font(.body.weight(.semibold)).padding(.horizontal, 6).frame(height: 30) }.buttonStyle(.glass) } }
+        private var buttons: some View { HStack(spacing: 10) { Button { player.play(album.tracks) } label: { Label(L("play"), systemImage: "play.fill").font(.body.weight(.semibold)).padding(.horizontal, 10).frame(height: 30).foregroundStyle(Color.ground) }.buttonStyle(.glassProminent).tint(.primary); Button { player.play(album.tracks, shuffled: true) } label: { Label(L("shuffle"), systemImage: "shuffle").font(.body.weight(.semibold)).padding(.horizontal, 6).frame(height: 30).foregroundStyle(Color.primary) }.buttonStyle(.glass) } }
     }
 }
 
@@ -147,7 +147,7 @@ struct SongsView: View {
     @Environment(Player.self) private var player
     var body: some View {
         List {
-            if !tracks.isEmpty { HStack(spacing: 10) { Button { player.play(tracks) } label: { Label(L("play"), systemImage: "play.fill").frame(maxWidth: .infinity).frame(height: 30) }.buttonStyle(.glassProminent).tint(.primary); Button { player.play(tracks, shuffled: true) } label: { Label(L("shuffle"), systemImage: "shuffle").frame(maxWidth: .infinity).frame(height: 30) }.buttonStyle(.glass) }.font(.body.weight(.semibold)).listRowBackground(Color.clear).listRowSeparator(.hidden) }
+            if !tracks.isEmpty { HStack(spacing: 10) { Button { player.play(tracks) } label: { Label(L("play"), systemImage: "play.fill").frame(maxWidth: .infinity).frame(height: 30).foregroundStyle(Color.ground) }.buttonStyle(.glassProminent).tint(.primary); Button { player.play(tracks, shuffled: true) } label: { Label(L("shuffle"), systemImage: "shuffle").frame(maxWidth: .infinity).frame(height: 30).foregroundStyle(Color.primary) }.buttonStyle(.glass) }.font(.body.weight(.semibold)).listRowBackground(Color.clear).listRowSeparator(.hidden) }
             ForEach(Array(tracks.enumerated()), id: \.offset) { i, t in TrackRow(track: t) { player.play(tracks, at: i) }.listRowBackground(Color.clear).listRowSeparatorTint(Color.hair).swipeActions(edge: .leading) { Button(L("play_next"), systemImage: "text.line.first.and.arrowtriangle.forward") { player.playNext([t]) }.tint(.gray) } }
         }.plainList().navigationTitle(title).toolbarTitleDisplayMode(.inline).overlay { if tracks.isEmpty { EmptyNote(icon: "music.note", title: L("nothing_here")) } }
     }
@@ -168,7 +168,7 @@ struct GroupView: View {
         let ts = library.resolve(all.first { $0.name == name }?.tracks ?? [])
         if kind == "artists" {
             let keys = Set(ts.map(\.albumKey)), al = library.index.albums.filter { keys.contains($0.id) }.sorted { ($0.year, $0.title) > ($1.year, $1.title) }
-            ScrollView { VStack(alignment: .leading, spacing: 20) { HStack(spacing: 10) { Button { player.play(ts) } label: { Label(L("play"), systemImage: "play.fill").padding(.horizontal, 10).frame(height: 30) }.buttonStyle(.glassProminent).tint(.primary); Button { player.play(ts, shuffled: true) } label: { Label(L("shuffle"), systemImage: "shuffle").padding(.horizontal, 6).frame(height: 30) }.buttonStyle(.glass); NavigationLink(value: Route.group("artist_songs", name)) { Text(L("all_songs")).padding(.horizontal, 6).frame(height: 30) }.buttonStyle(.glass) }.font(.body.weight(.semibold)); AlbumGrid(albums: al) }.padding(20) }.background(Color.ground).navigationTitle(name).toolbarTitleDisplayMode(.inline)
+            ScrollView { VStack(alignment: .leading, spacing: 20) { HStack(spacing: 10) { Button { player.play(ts) } label: { Label(L("play"), systemImage: "play.fill").padding(.horizontal, 10).frame(height: 30).foregroundStyle(Color.ground) }.buttonStyle(.glassProminent).tint(.primary); Button { player.play(ts, shuffled: true) } label: { Label(L("shuffle"), systemImage: "shuffle").padding(.horizontal, 6).frame(height: 30).foregroundStyle(Color.primary) }.buttonStyle(.glass); NavigationLink(value: Route.group("artist_songs", name)) { Text(L("all_songs")).padding(.horizontal, 6).frame(height: 30) }.buttonStyle(.glass) }.font(.body.weight(.semibold)); AlbumGrid(albums: al) }.padding(20) }.background(Color.ground).navigationTitle(name).toolbarTitleDisplayMode(.inline)
         } else { SongsView(title: name, tracks: kind == "artist_songs" ? library.resolve(library.index.artists.first { $0.name == name }?.tracks ?? []) : ts) }
     }
 }

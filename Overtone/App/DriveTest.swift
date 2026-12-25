@@ -1,0 +1,69 @@
+import Foundation
+
+/// Runs the cloud drive code against Tools/mockdrives.py. Only used by the automated checks.
+@MainActor enum DriveTest {
+    static func run(port: Int, password: String, share: String, check: @escaping (Bool, String) -> Void) async {
+        Cloud.reroute = { r in
+            guard let u = r.url, let h = u.host, !["127.0.0.1", "localhost"].contains(h) else { return r }; var r = r
+            r.url = URL(string: "http://127.0.0.1:\(port)/\(h)" + u.absoluteString.dropFirst((u.scheme?.count ?? 0) + 3 + h.count)); return r
+        }
+        defer { Cloud.reroute = nil }
+        func ask(_ p: String) async -> [String: Any] { guard let (d, _) = try? await URLSession.shared.data(from: URL(string: "http://127.0.0.1:\(port)/mock/\(p)")!) else { return [:] }; return (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] ?? [:] }
+        func server(_ k: Server.Kind, _ c: String = "client.id", user: String = "", address: String = "") -> Server { Server(kind: k, name: k.rawValue, address: address, user: user, clientID: c) }
+        let local = Paths.documents.appendingPathComponent("雾港三重奏/板面图形"), names = (try? FileManager.default.contentsOfDirectory(atPath: local.path))?.filter { $0.hasSuffix(".flac") }.sorted() ?? []
+
+        // the browser round trip, minus the browser
+        for k in [Server.Kind.gdrive, .dropbox, .onedrive] {
+            let q = SignIn(k, client: k == .gdrive ? "123-abc.apps.googleusercontent.com" : "appkey"), c = URLComponents(url: q.page!, resolvingAgainstBaseURL: false)!, i = Dictionary(c.queryItems!.map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { a, _ in a })
+            check(i["code_challenge_method"] == "S256" && i["redirect_uri"] == q.redirect && q.redirect.hasPrefix(q.scheme + ":"), "\(k) sign-in page: \(q.redirect)")
+            do {
+                let p = try await q.finish(URL(string: q.redirect + "?state=\(i["state"]!)&code=CODE-\(i["code_challenge"]!)")!); check(!p.access.isEmpty && !p.refresh.isEmpty, "\(k) code traded for keys")
+                do { _ = try await q.finish(URL(string: q.redirect + "?state=forged&code=x")!); check(false, "\(k) forged answer refused") } catch { check(true, "\(k) forged answer refused") }
+                let s = server(k); await CloudKeys.shared.keep(p, for: s); await drive(s, local, names, check)
+            } catch { check(false, "\(k): \(error.localizedDescription)") }
+        }
+        do {
+            let c = try await SignIn.code(client: "k"); check(c.user == "abcd1234", "baidu code \(c.user)"); let p = try await SignIn.wait(c, client: "k", secret: "baidu-secret"), s = server(.baidu); await CloudKeys.shared.keep(p, for: s); await drive(s, local, names, check)
+        } catch { check(false, "baidu: \(error.localizedDescription)") }
+        // MEGA: account, two-step code, shared folder, session ending, public link
+        do {
+            let s = server(.mega, user: "Me@Example.com"); do { try await Mega.shared(s).signIn(password: "wrong", code: nil); check(false, "mega refuses a wrong password") } catch { check(error.localizedDescription == L("err_login"), "mega refuses a wrong password: \(error.localizedDescription)") }
+            _ = await ask("mfa?on=1"); do { try await Mega.shared(s).signIn(password: password, code: nil); check(false, "mega asks for the code") } catch { check((error as? Mega.Failure)?.needsCode == true, "mega asks for the code: \(error.localizedDescription)") }
+            do { try await Mega.shared(s).signIn(password: password, code: "000000"); check(false, "mega wrong code") } catch { check((error as? Mega.Failure)?.needsCode == true, "mega wrong code: \(error.localizedDescription)") }
+            try await Mega.shared(s).signIn(password: password, code: "123456"); _ = await ask("mfa?on=0"); Keychain.set(password, for: s.id.uuidString); await drive(s, local, names, check)
+            let top = try await Remote(s).list(""), shared = try await Remote(s).list("shared"); check(top.first?.id == "shared" && shared.contains { $0.name == "朋友的歌" }, "mega folder shared by a friend: \(shared.map(\.name))")
+            let l = server(.mega, address: "https://mega.nz/folder/PUBLIC12#\(share)"); check(Mega.link(l.address) != nil, "mega link read"); await drive(l, local, names, check)
+        } catch { check(false, "mega: \(error.localizedDescription)") }
+        // many requests at once renew a key only once
+        do {
+            let s = server(.onedrive), q = SignIn(.onedrive, client: "appkey"), p = try await q.finish(URL(string: q.redirect + "?state=\(q.state)&code=CODE-\(SignIn.fingerprint(q.verifier))")!); await CloudKeys.shared.keep(.init(access: "", refresh: p.refresh), for: s)
+            let a = (await ask("state"))["renewals"] as? Int ?? 0; let got = await withTaskGroup(of: String?.self) { g in for _ in 0..<12 { g.addTask { try? await CloudKeys.shared.access(s) } }; var r: Set<String> = []; for await x in g { r.insert(x ?? "failed") }; return r }
+            let b = (await ask("state"))["renewals"] as? Int ?? 0; check(got.count == 1 && b == a + 1, "one renewal for twelve requests: \(b - a), \(got.count) keys")
+        } catch { check(false, "renewal: \(error.localizedDescription)") }
+        let st = await ask("state"); check(st["cross"] as? Int == 0, "keys never follow a redirect to another host: \(st["cross"] ?? "-")")
+    }
+
+    private static func drive(_ s: Server, _ local: URL, _ names: [String], _ check: (Bool, String) -> Void) async {
+        let k = s.address.isEmpty ? "\(s.kind)" : "mega link"
+        do {
+            let r = Remote(s); var top = try await r.list(""); check(top.contains { $0.name == "雾港三重奏" && $0.kind == .folder } && top.contains { $0.name == "gbk.mp3" && $0.track != nil }, "\(k) top level: \(top.count) entries")
+            check(zip(top, top.dropFirst()).allSatisfy { a, b in !(a.kind != .folder && b.kind == .folder) }, "\(k) folders first"); top = top.filter { $0.name == "雾港三重奏" }
+            let artist = try await r.list(top[0].id), album = try await r.list(artist.first { $0.name == "板面图形" }?.id ?? ""), songs = album.filter { $0.kind == .track }
+            check(songs.map(\.name) == names && names.count == 7, "\(k) album in order: \(songs.count) songs"); check(album.contains { $0.kind == .beside && $0.name.hasSuffix(".lrc") }, "\(k) keeps the lyrics file in sight")
+            guard let t = songs.dropFirst().first?.track, case .remote(_, let p) = t.location else { return }; check(t.location.ext == "flac" && t.displayTitle == "02 七分之一处", "\(k) song named \(t.displayTitle)")
+            // streaming, at any position
+            let want = try Data(contentsOf: local.appendingPathComponent(names[1])), f = try await r.feed(p)
+            let bad = await Task.detached { () -> String? in
+                let b = ByteStream(f); defer { b.cancel() }; guard b.open() else { return "open: \(b.failure ?? "-")" }; guard b.length == Int64(want.count), !b.isLive else { return "length \(b.length)" }
+                var buf = [UInt8](repeating: 0, count: 70000); let io = b.pointer.pointee
+                for at in [0, want.count - 5000, 1, 524_287, 524_288, 300_001, 0] where at < want.count { let n = Int(io.read(io.ctx, Int64(at), &buf, Int32(buf.count))); guard n > 0, buf[0..<n].elementsEqual(want[at..<(at + n)]) else { return "bytes at \(at): \(n)" } }
+                guard let raw = try? TagReader.probe(path: nil, io: b, ext: "flac") else { return "tags" }; var x = t; TagReader.apply(raw, to: &x); return x.title == "七分之一处" && x.album == "板面图形" && x.sampleRate == 44100 ? nil : "tags: \(x.title) \(x.album)"
+            }.value; check(bad == nil, "\(k) streams exactly the same bytes and tags\(bad.map { ": " + $0 } ?? "")")
+            // whole folder into the app
+            let d = Downloader.shared; d.take(album, from: s, folder: "板面图形"); for _ in 0..<400 where d.busy { try? await Task.sleep(for: .milliseconds(50)) }
+            let put = Paths.documents.appendingPathComponent("\(s.name)/板面图形"); check(names.allSatisfy { FileManager.default.contentsEqual(atPath: put.appendingPathComponent($0).path, andPath: local.appendingPathComponent($0).path) } && FileManager.default.fileExists(atPath: put.appendingPathComponent("02 七分之一处.lrc").path), "\(k) folder downloaded without a difference: \(d.done) files, \(d.failed) failed")
+            try? FileManager.default.removeItem(at: Paths.documents.appendingPathComponent(s.name))
+            do { _ = try await r.list(s.kind == .baidu ? "/nowhere" : s.kind == .dropbox ? "/nowhere" : "zzz"); check([.mega, .gdrive, .onedrive].contains(s.kind), "\(k) missing folder is reported") } catch { check(error.localizedDescription == L("err_missing"), "\(k) missing folder is reported: \(error.localizedDescription)") }
+        } catch { check(false, "\(k): \(error.localizedDescription)") }
+    }
+}

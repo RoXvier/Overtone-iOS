@@ -93,6 +93,9 @@ actor ArtworkStore {
     func forget(_ key: String) { memory.removeAllObjects(); let n = Self.name(key); for f in (try? FileManager.default.contentsOfDirectory(atPath: Paths.caches.path)) ?? [] where f.hasPrefix(n) { try? FileManager.default.removeItem(at: Paths.caches.appendingPathComponent(f)) } }
     func clear() { memory.removeAllObjects(); for f in (try? FileManager.default.contentsOfDirectory(at: Paths.caches, includingPropertiesForKeys: nil)) ?? [] { try? FileManager.default.removeItem(at: f) } }
 
+    /// Covers of songs that stay on a server: read once with their tags, then kept, since fetching them again would cost a download.
+    private static let kept: URL = { let u = Paths.support.appendingPathComponent("RemoteCovers", isDirectory: true); try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true); return u }()
+    func keep(_ d: Data, for key: String) { let f = Self.kept.appendingPathComponent(Self.name(key)); if FileManager.default.fileExists(atPath: f.path) { return }; guard let i = Self.shrink(d, 1200), let j = i.jpegData(compressionQuality: 0.88) else { return }; try? j.write(to: f); forget(key) }
     private static func name(_ k: String) -> String { SHA256.hash(data: Data(k.utf8)).prefix(12).map { String(format: "%02x", $0) }.joined() }
 
     private static func load(_ r: Request) async -> Cover {
@@ -100,6 +103,7 @@ actor ArtworkStore {
         if let d = try? Data(contentsOf: file), let i = UIImage(data: d) { return Cover(image: i, tone: dominant(i), generated: false) }
         if !FileManager.default.fileExists(atPath: none.path) {
             var data = r.file.flatMap { embedded($0, r) }
+            if data == nil { data = try? Data(contentsOf: kept.appendingPathComponent(n)) }
             if data == nil, let u = r.remote { data = try? await URLSession.shared.data(from: u).0 }
             if let d = data, let i = shrink(d, r.size) { try? i.jpegData(compressionQuality: 0.88)?.write(to: file); return Cover(image: i, tone: dominant(i), generated: false) }
             if r.remote == nil { FileManager.default.createFile(atPath: none.path, contents: nil) }

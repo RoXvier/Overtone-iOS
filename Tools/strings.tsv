@@ -3,7 +3,7 @@ add_band	Add Band	添加频段	加入頻段	加入頻段
 add_library	Add to Library	加入资料库	加入資料庫	加入資料庫
 add_playlist	Add to Playlist	加入播放列表	加入播放清單	加入播放清單
 add_queue	Add to Queue	加到队列末尾	加到佇列尾	加到佇列最後
-add_server	Add Server	添加服务器	加入伺服器	加入伺服器
+add_server	Add Drive or Server	添加网盘或服务器	加入網盤或者伺服器	加入雲端硬碟或伺服器
 added_n	Added %ld songs	已加入 %ld 首	已加入 %ld 首	已加入 %ld 首
 after_track	When This Track Ends	播完这一首	播完呢首	播完這一首
 album	Album	专辑	專輯	專輯
@@ -124,7 +124,6 @@ integrity	Integrity	完整性	完整性	完整性
 just_added	just added	刚刚加入	啱啱加入	剛剛加入
 keep	Keep Original	保持原样	保持原樣	保持原樣
 keep_awake	Keep Screen On While Playing	播放时屏幕常亮	播放時螢幕長開	播放時螢幕恆亮
-kind	Type	类型	類型	類型
 language	Language	语言	語言	語言
 left	Left	左	左	左
 library	Library	资料库	資料庫	資料庫
@@ -245,8 +244,8 @@ search	Search	搜索	搜尋	搜尋
 search_empty	Search Your Library	搜索资料库	搜尋資料庫	搜尋資料庫
 search_hint	Pinyin, initials and either Chinese script all work.	可用拼音、首字母，简繁体都行。	用拼音、首字母都得，簡繁體都得。	可用拼音、首字母，簡繁體都行。
 search_prompt	Songs, artists, albums	歌曲、艺人、专辑	歌曲、歌手、專輯	歌曲、藝人、專輯
-servers	Servers	服务器	伺服器	伺服器
-servers_text	Works with Navidrome, Airsonic and other Subsonic servers, and with any WebDAV drive.	支持 Navidrome、Airsonic 等 Subsonic 服务器，以及任何 WebDAV 网盘。	支援 Navidrome、Airsonic 等 Subsonic 伺服器，以及任何 WebDAV 網碟。	支援 Navidrome、Airsonic 等 Subsonic 伺服器，以及任何 WebDAV 網路硬碟。
+servers	Drives and Servers	网盘与服务器	網盤同伺服器	雲端硬碟與伺服器
+servers_text	Google Drive, Dropbox, OneDrive, MEGA, Baidu Netdisk, WebDAV and Subsonic. Songs stream from there or download into the app.	Google Drive、Dropbox、OneDrive、MEGA、百度网盘、WebDAV 和 Subsonic。歌曲可直接串流，也能下载到本机。	Google Drive、Dropbox、OneDrive、MEGA、百度網盤、WebDAV 同 Subsonic。歌曲可以直接串流，亦可以下載到本機。	Google Drive、Dropbox、OneDrive、MEGA、百度網盤、WebDAV 和 Subsonic。歌曲可直接串流，也能下載到本機。
 settings	Settings	设置	設定	設定
 shuffle	Shuffle	随机播放	隨機播放	隨機播放
 shuffle_all	Shuffle All	全部随机播放	全部隨機播放	全部隨機播放
@@ -294,3 +293,48 @@ web	Web	网络	網絡	網路
 webdav_text	Nextcloud, a NAS or any other WebDAV address. Include the folder path if you know it.	Nextcloud、NAS 或任何 WebDAV 地址。知道文件夹路径的话请一并填上。	Nextcloud、NAS 或者任何 WebDAV 地址。知道資料夾路徑嘅話請一齊填上。	Nextcloud、NAS 或任何 WebDAV 位址。知道資料夾路徑的話請一併填上。
 welcome_text	Nearly every audio format plays, from FLAC and DSD to old console music.	从 FLAC、DSD 到老游戏机音乐，几乎所有音频格式都能播。	由 FLAC、DSD 到舊遊戲機音樂，幾乎所有音訊格式都播得。	從 FLAC、DSD 到老遊戲機音樂，幾乎所有音訊格式都能播。
 welcome_title	Bring Your Music	把音乐放进来	將音樂放入嚟	把音樂放進來
+baidu	Baidu Netdisk	百度网盘	百度網盤	百度網盤
+nutstore	Nutstore	坚果云	堅果雲	堅果雲
+cloud_drives	Cloud Drives	网盘	網盤	雲端硬碟
+music_servers	Music Servers	音乐服务器	音樂伺服器	音樂伺服器
+other_webdav	Nextcloud, NAS or Other	Nextcloud、NAS 或其他	Nextcloud、NAS 或者其他	Nextcloud、NAS 或其他
+openlist_covers	For Aliyun Drive, Quark, Xunlei, 115, 123, TeraBox, PikPak and many more: they offer no sign-in for other apps, but OpenList or AList on a computer or NAS can pass them on.	适用于阿里云盘、夸克、迅雷、115、123、TeraBox、PikPak 等。它们不给其他 App 提供登录，但在电脑或 NAS 上运行 OpenList 或 AList 就能转接过来。	適用於阿里雲盤、夸克、迅雷、115、123、TeraBox、PikPak 等。佢哋唔俾其他 App 登入，但喺電腦或者 NAS 行 OpenList 或 AList 就可以轉接過嚟。	適用於阿里雲盤、夸克、迅雷、115、123、TeraBox、PikPak 等。它們不提供其他 App 登入，但在電腦或 NAS 上執行 OpenList 或 AList 就能轉接過來。
+note_openlist	Enter the address of your OpenList or AList with /dav at the end, and the account you use there. WebDAV must be allowed for that account.	填你的 OpenList 或 AList 地址，末尾加 /dav，再填那里的账号。该账号需要开启 WebDAV 权限。	填你嘅 OpenList 或 AList 地址，尾加 /dav，再填嗰度嘅帳號。該帳號要開咗 WebDAV 權限。	填你的 OpenList 或 AList 位址，結尾加 /dav，再填那裡的帳號。該帳號需要開啟 WebDAV 權限。
+note_app_password	Use an app password created in the service's security settings, not your normal password.	密码要用在该服务安全设置里生成的“应用密码”，不是登录密码。	密碼要用喺該服務安全設定入面產生嘅「應用程式密碼」，唔係登入密碼。	密碼要用在該服務安全設定裡產生的「應用程式密碼」，不是登入密碼。
+note_pcloud	European accounts use https://ewebdav.pcloud.com. pCloud turns WebDAV off for accounts with two-step verification and may ask for a paid plan.	欧洲账号请改用 https://ewebdav.pcloud.com。开了两步验证的账号会被 pCloud 停用 WebDAV，也可能需要付费方案。	歐洲帳號請改用 https://ewebdav.pcloud.com。開咗兩步驗證嘅帳號會畀 pCloud 停用 WebDAV，亦可能需要付費計劃。	歐洲帳號請改用 https://ewebdav.pcloud.com。開了兩步驟驗證的帳號會被 pCloud 停用 WebDAV，也可能需要付費方案。
+note_infini	Turn on Apps Connection in InfiniCLOUD, then copy the address and app password shown there.	在 InfiniCLOUD 里开启 Apps Connection，把那里显示的地址和应用密码填进来。	喺 InfiniCLOUD 開啟 Apps Connection，將嗰度顯示嘅地址同應用程式密碼填入嚟。	在 InfiniCLOUD 裡開啟 Apps Connection，把那裡顯示的位址和應用程式密碼填進來。
+note_mega	Sign in with your account, or leave it empty and paste a public folder link. The password stays on this device.	用账号登录，或留空并粘贴公开文件夹链接。密码只保存在本机。	用帳號登入，或者留空並貼上公開資料夾連結。密碼只會儲存喺本機。	用帳號登入，或留空並貼上公開資料夾連結。密碼只儲存在本機。
+note_gdrive	Google wants every app registered. In Google Cloud, turn on the Google Drive API, create an OAuth client of type iOS with any bundle ID, and paste its Client ID here. Overtone only asks to read files. While your registration is in testing, Google asks you to sign in again every 7 days.	Google 要求每个 App 先登记。在 Google Cloud 启用 Google Drive API，创建类型为 iOS 的 OAuth 客户端（Bundle ID 随意填），把 Client ID 粘贴到这里。泛音只申请读取文件。登记处于“测试”状态时，Google 每 7 天会要求重新登录。	Google 要求每個 App 先登記。喺 Google Cloud 啟用 Google Drive API，建立類型係 iOS 嘅 OAuth 用戶端（Bundle ID 隨便填），將 Client ID 貼到呢度。泛音只會申請讀取檔案。登記喺「測試」狀態嗰陣，Google 每 7 日會要求重新登入。	Google 要求每個 App 先登記。在 Google Cloud 啟用 Google Drive API，建立類型為 iOS 的 OAuth 用戶端（Bundle ID 隨意填），把 Client ID 貼到這裡。泛音只申請讀取檔案。登記處於「測試」狀態時，Google 每 7 天會要求重新登入。
+note_dropbox	In the Dropbox App Console, create an app with scoped access, allow files.metadata.read and files.content.read, add the redirect address above, and paste the App key here.	在 Dropbox App Console 创建一个 scoped access 应用，勾选 files.metadata.read 和 files.content.read，加入上面的回调地址，再把 App key 粘贴到这里。	喺 Dropbox App Console 建立一個 scoped access 應用程式，剔選 files.metadata.read 同 files.content.read，加入上面嘅回傳地址，再將 App key 貼到呢度。	在 Dropbox App Console 建立一個 scoped access 應用程式，勾選 files.metadata.read 和 files.content.read，加入上面的回呼位址，再把 App key 貼到這裡。
+note_onedrive	In Microsoft Entra, register an app that allows personal accounts, add the redirect address above under Mobile and desktop applications, and paste the Client ID here.	在 Microsoft Entra 登记一个允许个人账号的应用，在“移动和桌面应用程序”下加入上面的回调地址，再把 Client ID 粘贴到这里。	喺 Microsoft Entra 登記一個允許個人帳號嘅應用程式，喺「行動及桌面應用程式」加入上面嘅回傳地址，再將 Client ID 貼到呢度。	在 Microsoft Entra 登記一個允許個人帳號的應用程式，在「行動裝置與傳統型應用程式」下加入上面的回呼位址，再把 Client ID 貼到這裡。
+note_baidu	Baidu asks for a verified developer account. Create an app on the Baidu Netdisk open platform and paste its AppKey and SecretKey here. Speed follows your Baidu membership.	百度要求先完成开发者认证。在百度网盘开放平台创建应用，把 AppKey 和 SecretKey 粘贴到这里。速度取决于你的百度网盘会员。	百度要求先完成開發者認證。喺百度網盤開放平台建立應用，將 AppKey 同 SecretKey 貼到呢度。速度要睇你嘅百度網盤會員。	百度要求先完成開發者認證。在百度網盤開放平台建立應用，把 AppKey 和 SecretKey 貼到這裡。速度取決於你的百度網盤會員。
+redirect	Redirect Address	回调地址	回傳地址	回呼位址
+get_key	Where to Get This	去哪里取得	去邊度攞	去哪裡取得
+sign_in	Sign In	登录	登入	登入
+signin_code	Code	授权码	授權碼	授權碼
+signin_code_text	Enter this code on the page that opens, allow access, then come back. Keep this screen open.	在打开的网页里输入这个授权码并同意，然后回到这里。请不要关闭这个页面。	喺打開嘅網頁輸入呢個授權碼並同意，然後返嚟呢度。請唔好閂呢版。	在開啟的網頁裡輸入這個授權碼並同意，然後回到這裡。請不要關閉這個頁面。
+copy_open	Copy Code and Open Page	复制授权码并打开网页	複製授權碼並打開網頁	複製授權碼並開啟網頁
+email	Email	邮箱	電郵	電子郵件
+two_step_code	Two-Step Code	两步验证码	兩步驗證碼	兩步驟驗證碼
+or_public_link	Or a Public Folder Link	或公开文件夹链接	或者公開資料夾連結	或公開資料夾連結
+shared_with_me	Shared with Me	与我共享	同我共享	與我共用
+download	Download	下载	下載	下載
+download_all	Download This Folder	下载整个文件夹	下載成個資料夾	下載整個資料夾
+downloading	Downloading %ld of %ld	正在下载第 %ld 个，共 %ld 个	下載緊第 %ld 個，共 %ld 個	正在下載第 %ld 個，共 %ld 個
+downloaded_n	Downloaded %ld files	已下载 %ld 个文件	已下載 %ld 個檔案	已下載 %ld 個檔案
+downloaded_some	Downloaded %ld files, %ld failed	已下载 %ld 个文件，%ld 个失败	已下載 %ld 個檔案，%ld 個失敗	已下載 %ld 個檔案，%ld 個失敗
+other_apps	From Another Drive's App	从其他网盘 App 导入	由其他網盤 App 匯入	從其他雲端硬碟 App 匯入
+other_apps_1	In the drive's own app, download the song if it asks you to.	在网盘自己的 App 里，按需要先把歌曲下载好。	喺網盤自己嘅 App，按需要先下載好首歌。	在雲端硬碟自己的 App 裡，視需要先把歌曲下載好。
+other_apps_2	Open its menu and choose Share, or Open in Another App.	打开它的菜单，选“共享”或“用其他应用打开”。	打開佢嘅選單，揀「分享」或者「用其他應用程式打開」。	開啟它的選單，選「分享」或「用其他應用程式打開」。
+other_apps_3	Choose Overtone. The song, folder archive, lyrics or cue sheet lands in your library.	选“泛音”。歌曲、压缩包、歌词或 CUE 会直接进资料库。	揀「泛音」。歌曲、壓縮檔、歌詞或者 CUE 會直接入資料庫。	選「泛音」。歌曲、壓縮檔、歌詞或 CUE 會直接進資料庫。
+other_apps_note	Works with Aliyun Drive, Quark, Xunlei and any other app that can share files. The wording differs from app to app.	阿里云盘、夸克、迅雷和其他能共享文件的 App 都适用，各家菜单的叫法会有不同。	阿里雲盤、夸克、迅雷同其他可以分享檔案嘅 App 都適用，各家選單嘅叫法會有唔同。	阿里雲盤、夸克、迅雷和其他能分享檔案的 App 都適用，各家選單的叫法會有不同。
+files_app_text	Drives that appear in the Files app can also be linked under Sources › Link a Folder, and play without copying.	能在“文件”App 里看到的网盘，也可以在“来源”›“连接文件夹”里连接，不复制也能播。	喺「檔案」App 見到嘅網盤，亦都可以喺「來源」›「連接資料夾」連接，唔使複製都播得。	能在「檔案」App 裡看到的雲端硬碟，也可以在「來源」›「連接資料夾」裡連接，不複製也能播放。
+err_signin	Sign-in failed (%@)	登录失败（%@）	登入失敗（%@）	登入失敗（%@）
+err_signin_again	Please sign in again under Sources	登录已过期，请在“来源”里重新登录	登入已過期，請喺「來源」重新登入	登入已過期，請在「來源」裡重新登入
+err_signin_cancelled	Sign-in was cancelled	已取消登录	已取消登入	已取消登入
+err_no_access	The drive refused access to this	网盘拒绝了访问	網盤拒絕咗存取	雲端硬碟拒絕了存取
+err_quota	The drive's transfer limit is used up. Try again later.	网盘的流量用完了，请稍后再试	網盤嘅流量用晒，請遲啲再試	雲端硬碟的流量用完了，請稍後再試
+err_blocked	This account is blocked	这个账号已被停用	呢個帳號已經停用	這個帳號已被停用
+err_code	Enter the code from your authenticator app	请输入验证器 App 里的两步验证码	請輸入驗證器 App 嘅兩步驗證碼	請輸入驗證器 App 裡的兩步驟驗證碼
+err_code_wrong	That code isn't right	两步验证码不对	兩步驗證碼唔啱	兩步驟驗證碼不對
+err_mega	MEGA answered with error %ld	MEGA 返回错误 %ld	MEGA 回傳錯誤 %ld	MEGA 回傳錯誤 %ld

@@ -5,17 +5,22 @@ import Security
 
 struct LinkedFolder: Codable, Identifiable, Hashable { var id = UUID(); var name: String; var bookmark: Data }
 struct Server: Codable, Identifiable, Hashable {
-    enum Kind: String, Codable, CaseIterable { case webdav, subsonic }
+    enum Kind: String, Codable, CaseIterable { case webdav, subsonic, gdrive, dropbox, onedrive, baidu, mega
+        var isCloud: Bool { self != .webdav && self != .subsonic }
+        var label: String { switch self { case .webdav: return "WebDAV"; case .subsonic: return "Subsonic"; case .gdrive: return "Google Drive"; case .dropbox: return "Dropbox"; case .onedrive: return "OneDrive"; case .baidu: return L("baidu"); case .mega: return "MEGA" } }
+    }
     var id = UUID(); var kind: Kind; var name: String; var address: String; var user: String
+    var clientID: String? = nil          // the app registration a cloud drive wants to see
 }
 struct RadioStation: Codable, Identifiable, Hashable { var id = UUID(); var name: String; var url: String }
 
 /// Something the decoder can open right now.
-enum Playable: Sendable { case path(String), request(URLRequest), missing(String) }
+enum Playable: Sendable { case path(String), feed(Feed), cloud(Server, String), missing(String) }
 
 struct RemoteEntry: Identifiable, Hashable {
-    enum Kind: Hashable { case folder, album, artist, track }
-    var id: String; var name: String; var kind: Kind; var detail = ""; var size: Int64 = 0; var track: Track? = nil; var cover: String? = nil
+    enum Kind: Hashable { case folder, album, artist, track, beside }   // beside: lyrics, cue sheets and covers that belong to the music
+    static let beside: Set<String> = ["cue", "lrc", "ttml", "jpg", "jpeg", "png", "m3u", "m3u8"]
+    var id: String; var name: String; var kind: Kind; var detail = ""; var size: Int64 = 0; var track: Track? = nil; var cover: String? = nil; var first = false
 }
 
 @MainActor @Observable final class Sources {
@@ -64,11 +69,12 @@ struct RemoteEntry: Identifiable, Hashable {
             guard let u = fileURL(l) else { return .missing(L("err_folder")) }
             return .path(u.path)
         case .remote(let id, let p):
-            guard let s = servers.first(where: { $0.id == id }), let r = Remote(s).request(for: p) else { return .missing(L("err_server_gone")) }
-            return .request(r)
+            guard let s = servers.first(where: { $0.id == id }) else { return .missing(L("err_server_gone")) }
+            if s.kind.isCloud { return .cloud(s, p) }
+            guard let r = Remote(s).request(for: p) else { return .missing(L("err_server_gone")) }; return .feed(Feed(request: r))
         case .url(let u):
             guard let x = URL(string: u) else { return .missing(L("err_address")) }
-            var r = URLRequest(url: x); r.setValue("Overtone/1.0", forHTTPHeaderField: "User-Agent"); return .request(r)
+            var r = URLRequest(url: x); r.setValue("Overtone/1.0", forHTTPHeaderField: "User-Agent"); return .feed(Feed(request: r))
         }
     }
     func rootName(_ l: Location) -> String {
@@ -82,17 +88,19 @@ struct RemoteEntry: Identifiable, Hashable {
 }
 
 enum Keychain {
+    /// Stands in for this run only when the system refuses the keychain (a badly signed copy, or the simulator).
+    nonisolated(unsafe) private static var spare: [String: String] = [:]; private static let gate = NSLock()
     static func set(_ v: String, for k: String) {
         let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "overtone.server", kSecAttrAccount as String: k]
         SecItemDelete(q as CFDictionary)
         var a = q; a[kSecValueData as String] = Data(v.utf8); a[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-        SecItemAdd(a as CFDictionary, nil)
+        let ok = SecItemAdd(a as CFDictionary, nil) == errSecSuccess; gate.lock(); spare[k] = ok ? nil : v; gate.unlock()
     }
     static func get(_ k: String) -> String {
         let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "overtone.server", kSecAttrAccount as String: k, kSecReturnData as String: true]
-        var r: CFTypeRef?; return SecItemCopyMatching(q as CFDictionary, &r) == errSecSuccess ? String(decoding: r as? Data ?? Data(), as: UTF8.self) : ""
+        var r: CFTypeRef?; return SecItemCopyMatching(q as CFDictionary, &r) == errSecSuccess ? String(decoding: r as? Data ?? Data(), as: UTF8.self) : { gate.lock(); defer { gate.unlock() }; return spare[k] ?? "" }()
     }
-    static func remove(_ k: String) { SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "overtone.server", kSecAttrAccount as String: k] as CFDictionary) }
+    static func remove(_ k: String) { SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "overtone.server", kSecAttrAccount as String: k] as CFDictionary); gate.lock(); spare[k] = nil; gate.unlock() }
 }
 
 /// WebDAV and Subsonic (Navidrome, Airsonic, …) browsing.
@@ -112,6 +120,7 @@ struct Remote: Sendable {
         switch server.kind {
         case .webdav: return dav(path)
         case .subsonic: return api("stream", ["id": (path as NSString).deletingPathExtension, "format": "raw"]).map { URLRequest(url: $0) }
+        default: return nil
         }
     }
     func coverURL(_ id: String, size: Int = 1000) -> URL? { server.kind == .subsonic ? api("getCoverArt", ["id": id, "size": String(size)]) : nil }
@@ -132,9 +141,10 @@ struct Remote: Sendable {
         return c.url
     }
 
-    func check() async throws { if server.kind == .webdav { _ = try await list("") } else { _ = try await call("ping", [:]) } }
+    func feed(_ path: String) async throws -> Feed { if server.kind.isCloud { return try await Cloud(server).feed(path) }; guard let r = request(for: path) else { throw Failure(text: L("err_address")) }; return Feed(request: r) }
+    func check() async throws { if server.kind.isCloud { try await Cloud(server).check() } else if server.kind == .webdav { _ = try await list("") } else { _ = try await call("ping", [:]) } }
 
-    func list(_ path: String) async throws -> [RemoteEntry] { server.kind == .webdav ? try await davList(path) : try await subList(path) }
+    func list(_ path: String, fresh: Bool = false) async throws -> [RemoteEntry] { server.kind.isCloud ? try await Cloud(server).list(path, fresh: fresh) : server.kind == .webdav ? try await davList(path) : try await subList(path) }
 
     private func fetch(_ r: URLRequest) async throws -> Data {
         var r = r; r.timeoutInterval = 20
@@ -161,9 +171,9 @@ struct Remote: Sendable {
         for n in x.nodes { switch n.name { case "response": flush(); case "href": if href.isEmpty { href = n.text.trimmingCharacters(in: .whitespacesAndNewlines) }; case "collection": dir = true; case "getcontentlength": size = Int64(n.text.trimmingCharacters(in: .whitespaces)) ?? 0; default: break } }
         flush()
         let exts = Library.audioExtensions
-        return out.filter { $0.kind == .folder || exts.contains(($0.name as NSString).pathExtension.lowercased()) }
-            .map { e in var e = e; if e.kind == .track { var t = Track(location: .remote(server.id, e.id)); t.size = e.size; e.track = t }; return e }
-            .sorted { ($0.kind == .folder ? 0 : 1, $0.name) < ($1.kind == .folder ? 0 : 1, $1.name) }
+        return out.filter { e in let x = (e.name as NSString).pathExtension.lowercased(); return e.kind == .folder || exts.contains(x) || RemoteEntry.beside.contains(x) }
+            .map { e in var e = e; if e.kind == .track, !exts.contains((e.name as NSString).pathExtension.lowercased()) { e.kind = .beside }; if e.kind == .track { var t = Track(location: .remote(server.id, e.id)); t.size = e.size; e.track = t }; return e }
+            .sorted { a, b in (a.kind == .folder) != (b.kind == .folder) ? a.kind == .folder : a.name.localizedStandardCompare(b.name) == .orderedAscending }
     }
 
     private func call(_ m: String, _ q: [String: String]) async throws -> [String: Any] {
@@ -198,3 +208,4 @@ struct Remote: Sendable {
         return []
     }
 }
+func digest(_ d: Data) -> [UInt8] { Array(SHA256.hash(data: d)) }

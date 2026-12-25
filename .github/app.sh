@@ -19,5 +19,5 @@ if [[ $ST == *" device "* && $FAIL = 0 ]]; then
     { plutil -p $A/Info.plist; lipo -info $A/Overtone; otool -L $A/Overtone; vtool -show-build $A/Overtone; codesign -dv $A 2>&1; ls -la $A; shasum -a 256 out/Overtone-1.0.0.ipa; } > out/ipa.txt 2>&1
   fi
 fi
-if [[ $ST == *" shots "* || $ST == *" test "* ]] && [ $FAIL = 0 ]; then post; limit 1500 .github/simulate.sh "$ST" > out/simulate.log 2>&1 || true; tail -40 out/simulate.log; fi
+if [[ $ST == *" shots "* || $ST == *" test "* ]] && [ $FAIL = 0 ]; then post; limit 3000 .github/simulate.sh "$ST" > out/simulate.log 2>&1 || true; tail -40 out/simulate.log; fi
 kill $WATCH 2>/dev/null; rm -f out/sim.now; echo "fail=$FAIL" > out/result.txt; exit $FAIL

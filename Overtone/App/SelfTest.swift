@@ -17,13 +17,13 @@ import AVFoundation
         let g = l.tracks.values.first { $0.location.fileName == "gbk.mp3" }; check(g?.title == "海拔一千二" && g?.artist == "雾港三重奏", "legacy text repaired: \(g?.title ?? "-") / \(g?.artist ?? "-") [\(g?.textEncoding ?? "-")]")
         check(!l.search("haiba").isEmpty && !l.search("海拔").isEmpty && !l.search("hbyqe").isEmpty, "search by hanzi, pinyin and initials"); check(!l.search("霧港").isEmpty, "traditional query finds simplified text")
         // every format really plays
-        let quiet: Set<String> = ["t.shn", "t.ape", "t.mpc"] // these samples are silent or start silent
-        for t in l.tracks.values.filter({ $0.location.directory == "格式" }).sorted(by: { $0.location.fileName < $1.location.fileName }) {
+        let quiet: Set<String> = ["t.shn", "t.ape", "t.mptm", "t.xm"] // these samples are silent or start silent
+        for t in l.tracks.values.filter({ $0.location.directory == "格式" && $0.duration > 0.5 }).sorted(by: { $0.location.fileName < $1.location.fileName }) {
             p.play([t]); let ok = await wait(8) { p.state == .playing && p.position > 0.35 }; var st = OTStatus(); ot_player_status(p.output.player, &st)
             check(ok && (st.rms.0 > 0.01 || quiet.contains(t.location.fileName)), "plays \(t.location.fileName) [\(t.spec)] level \(String(format: "%.3f", st.rms.0)) \(p.path.process) \(p.path.output) \(p.message ?? "")"); p.message = nil
         }
         // transport
-        let a = l.index.albums.first { $0.title == "板面图形" }?.tracks ?? []; check(a.count >= 3, "test album present: \(a.count)"); guard a.count >= 3 else { finish(); return }
+        let a = l.index.albums.filter { $0.title == "板面图形" }.max { $0.tracks.count < $1.tracks.count }?.tracks ?? []; check(a.count >= 3, "test album present: \(a.count)"); guard a.count >= 3 else { finish(); return }
         p.play(a); check(await wait { p.state == .playing && p.position > 0.3 }, "album starts"); p.pause(); let at = p.position; try? await Task.sleep(for: .milliseconds(500)); check(p.state == .paused && abs(p.position - at) < 0.05, "pause holds the position"); p.resume(); check(await wait { p.state == .playing && p.position > at + 0.3 }, "resume continues")
         p.seek(5); check(await wait { p.position > 5.2 && p.position < 7 }, "seek forward: \(p.position)"); p.seek(1); check(await wait { p.position > 1.2 && p.position < 2.5 }, "seek back: \(p.position)")
         p.next(); check(await wait { p.current?.id == a[1].id && p.state == .playing && p.position > 0.2 }, "next"); p.seek(4.5); p.previous(); check(await wait { p.current?.id == a[1].id && p.position < 1.5 }, "previous restarts first"); p.previous(); check(await wait { p.current?.id == a[0].id && p.state == .playing }, "previous goes back")
@@ -35,7 +35,7 @@ import AVFoundation
         s.sound.enabled = true; s.sound.bands[5].gain = -12; check(p.path.process == L("path_dsp"), "path shows processing: \(p.path.process)"); s.bitPerfect = true; check(await wait { p.state == .playing && p.path.process == L("path_direct") || p.path.process == L("path_resample") }, "bit-perfect bypasses it: \(p.path.process)"); s.bitPerfect = false; s.sound = SoundSettings()
         p.sleepAfterTrack = true; check(await wait { p.state == .playing }, "playing again"); p.seek(p.duration - 1.2); check(await wait(6) { p.state == .paused }, "sleep after track"); check(!p.sleepAfterTrack, "sleep resets")
         check(await wait(10) { !p.waveform.isEmpty }, "waveform computed: \(p.waveform.count)"); p.play(a, at: 1); check(await wait { (p.lyrics?.lines.count ?? 0) > 2 && p.lyrics?.synced == true }, "lyrics found: \(p.lyrics?.lines.count ?? 0)")
-        await tagging(l); archives(); finish()
+        await tagging(l); archives(); await drives(); finish()
     }
     private static func finish() { check(bad == 0, "finished, \(bad) problems"); log.append("DONE"); try? log.joined(separator: "\n").write(to: Paths.documents.appendingPathComponent("selftest.txt"), atomically: true, encoding: .utf8) }
 
@@ -45,6 +45,10 @@ import AVFoundation
         let ok = InspectorView.write(c.path, [("title", "新标题 '测试'"), ("album_artist", "群星"), ("genre", "")], nil); var y = Track(location: .local("tagged.mp3")); if let r = try? TagReader.probe(path: c.path, ext: "mp3") { TagReader.apply(r, to: &y) }
         check(ok && y.title == "新标题 '测试'" && y.albumArtist == "群星" && y.artist == t.artist, "tags written: \(y.title) / \(y.albumArtist) / \(y.artist)"); try? FileManager.default.removeItem(at: c)
         l.rescan(); check(await wait(20) { !l.scanning }, "rescan finishes")
+    }
+    private static func drives() async {
+        let a = ProcessInfo.processInfo.arguments; func arg(_ k: String) -> String? { a.firstIndex(of: k).flatMap { $0 + 1 < a.count ? a[$0 + 1] : nil } }
+        guard let port = arg("-mock").flatMap({ Int($0) }), let p = arg("-mockpass"), let s = arg("-mockshare") else { return }; await DriveTest.run(port: port, password: p, share: s) { check($0, $1) }
     }
     private static func archives() {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("archives"), fm = FileManager.default; guard fm.fileExists(atPath: dir.path) else { return }

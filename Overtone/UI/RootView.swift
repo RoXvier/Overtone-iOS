@@ -98,7 +98,7 @@ struct SheetView: View {
         case .convert(let ts): NavigationStack { ConvertView(tracks: ts) }
         case .queue: NavigationStack { QueueView() }.presentationDetents([.medium, .large])
         case .eq: NavigationStack { SoundView(sheet: true) }
-        case .server(let s): NavigationStack { ServerForm(server: s) }
+        case .server(let s): NavigationStack { if let s { ServerForm(kind: s.kind, server: s) } else { ServerPicker() } }
         case .output: NavigationStack { OutputView() }.presentationDetents([.medium, .large])
         }
     }

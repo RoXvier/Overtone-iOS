@@ -6,7 +6,7 @@ import AppIntents
     @Environment(\.scenePhase) private var phase
     var body: some Scene {
         WindowGroup {
-            RootView().environment(library).environment(player).environment(settings).environment(sources).environment(router)
+            RootView().frame(width: Demo.size?.width, height: Demo.size?.height).environment(library).environment(player).environment(settings).environment(sources).environment(router).environment(Downloader.shared)
                 .task { await library.load(); player.restore(); library.rescan(); Demo.run() }
                 .onOpenURL { Importer.take([$0]) }
                 .onChange(of: phase) { a, b in if b == .active, a == .background { library.rescan() } }
@@ -37,16 +37,18 @@ struct OvertoneShortcuts: AppShortcutsProvider {
 
 /// Drives the app to a given screen for automated checks: `-demo album`, `-demo player`, …  Does nothing in normal use.
 @MainActor enum Demo {
+    /// `-frame 951x669` lays the app out in that much room, to see one screen size on another device.
+    static let size: CGSize? = { let a = ProcessInfo.processInfo.arguments; guard let i = a.firstIndex(of: "-frame"), i + 1 < a.count else { return nil }; let p = a[i + 1].split(separator: "x").compactMap { Double($0) }; return p.count == 2 ? CGSize(width: p[0], height: p[1]) : nil }()
     static func run() {
         let a = ProcessInfo.processInfo.arguments; guard let i = a.firstIndex(of: "-demo"), i + 1 < a.count else { return }; let what = a[i + 1]
         Task {
             for _ in 0..<150 { if !Library.shared.scanning && Library.shared.index.songs.count > 0 { break }; try? await Task.sleep(for: .milliseconds(200)) }
-            let l = Library.shared, p = Player.shared, r = Router.shared, s = Settings.shared; guard let album = l.index.albums.first(where: { $0.title == "板面图形" }) ?? l.index.albums.first else { return }
+            let l = Library.shared, p = Player.shared, r = Router.shared, s = Settings.shared; guard let album = l.index.albums.filter({ $0.title == "板面图形" }).max(by: { $0.tracks.count < $1.tracks.count }) ?? l.index.albums.first else { return }
             if what != "home" { p.play(album.tracks, at: min(1, album.tracks.count - 1)); try? await Task.sleep(for: .seconds(4)) }
             switch what {
             case "album": r.open(.album(album.id)); case "player": r.showPlayer(); case "lyrics": UserDefaults.standard.set("lyrics", forKey: "playerMode"); r.showPlayer(); case "spectrum": UserDefaults.standard.set("spectrum", forKey: "playerMode"); r.showPlayer()
             case "sound": s.sound.enabled = true; s.sound.bands[1].gain = 4.5; s.sound.bands[4].gain = -3; s.sound.bands[7].gain = 3; r.pane = .sound
-            case "sources": r.pane = .sources; case "info": r.sheet = .info(l.tracks.values.first { $0.textEncoding != nil } ?? album.tracks[0]); case "settings": r.library.append(Route.settings); case "songs": r.open(.songs); case "queue": r.sheet = .queue; case "search": r.pane = .search
+            case "sources": r.pane = .sources; case "drives": r.sheet = .server(nil); case "info": r.sheet = .info(l.tracks.values.first { $0.textEncoding != nil } ?? album.tracks[0]); case "settings": r.library.append(Route.settings); case "songs": r.open(.songs); case "queue": r.sheet = .queue; case "search": r.pane = .search
             case "selftest": await SelfTest.run()
             default: break
             }

@@ -160,13 +160,14 @@ enum RepeatMode: Int, Codable { case off, all, one }
     private var dopWanted: Bool { Settings.shared.dop && output.route.isUSB && !(Settings.shared.sound.touchesSignal && !Settings.shared.bitPerfect) && Settings.shared.speed == 1 }
 
     private struct Opened: @unchecked Sendable { var voice: OpaquePointer; var info: OTInfo; var stream: ByteStream? }
-    private struct OpenError: Error { var text: String }
+    private struct OpenError: Error { var text: String; var refused = false }
     private nonisolated static func openVoice(_ what: Playable, _ t: Track, serial: Int32, gain: Float, raw: Bool, register: @escaping @Sendable (ByteStream) -> Void) -> Result<Opened, OpenError> {
         var stream: ByteStream? = nil, path: String? = nil
         switch what {
         case .missing(let m): return .failure(OpenError(text: m))
         case .path(let p): guard FileManager.default.fileExists(atPath: p) else { return .failure(OpenError(text: L("err_missing"))) }; path = p
-        case .request(let r): let b = ByteStream(r); register(b); guard b.open() else { return .failure(OpenError(text: b.failure ?? L("err_network"))) }; stream = b
+        case .cloud: return .failure(OpenError(text: L("err_server_gone")))
+        case .feed(let f): let b = ByteStream(f); register(b); guard b.open() else { return .failure(OpenError(text: b.failure ?? L("err_network"), refused: b.refused)) }; stream = b
         }
         var ext = t.location.ext
         if let c = stream?.contentType.lowercased(), ext.isEmpty || ext.count > 5 { ext = c.contains("mpeg") ? "mp3" : c.contains("aac") ? "aac" : c.contains("ogg") ? "ogg" : c.contains("flac") ? "flac" : ext }
@@ -178,10 +179,15 @@ enum RepeatMode: Int, Codable { case off, all, one }
         guard let v else { return .failure(OpenError(text: TagReader.explain(TagReader.Failure(message: String(cString: err))))) }
         return .success(Opened(voice: v, info: info, stream: stream))
     }
-    private func open(_ t: Track, raw: Bool, serial n: Int32) async -> Result<Opened, OpenError> {
-        let what = Sources.shared.playable(t.location), g = gain(t)
+    private func open(_ t: Track, raw: Bool, serial n: Int32, again: Bool = false) async -> Result<Opened, OpenError> {
+        var what = Sources.shared.playable(t.location); let g = gain(t)
+        if case .cloud(let s, let p) = what { do { what = .feed(try await Cloud(s).feed(p)) } catch { return .failure(OpenError(text: error.localizedDescription)) } }
+        let how = what
+        var cloud: Server? = nil; if case .cloud(let s, _) = Sources.shared.playable(t.location) { cloud = s }
         let reg: @Sendable (ByteStream) -> Void = { b in Task { @MainActor in Player.shared.streams[n] = b } }
-        return await Task.detached(priority: .userInitiated) { Self.openVoice(what, t, serial: n, gain: g, raw: raw, register: reg) }.value
+        let r = await Task.detached(priority: .userInitiated) { Self.openVoice(how, t, serial: n, gain: g, raw: raw, register: reg) }.value
+        guard !again, let s = cloud, s.clientID != nil, case .failure(let e) = r, e.refused else { return r }
+        _ = try? await CloudKeys.shared.access(s, renew: true); return await open(t, raw: raw, serial: n, again: true)   // the key was withdrawn early: one more try with a fresh one
     }
 
     private func start(_ i: Int, from pos: Double? = nil, play: Bool = true) {

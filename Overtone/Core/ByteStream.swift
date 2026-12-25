@@ -2,7 +2,7 @@ import Foundation
 
 /// Blocking random access over HTTP for the decoding thread, or a sequential feed when the server gives no length.
 final class ByteStream: NSObject, URLSessionDataDelegate, @unchecked Sendable {
-    private let request: URLRequest
+    private let request: URLRequest, feed0: Feed
     private var io = OTIO()
     private(set) var pointer: UnsafePointer<OTIO>
     private let box: UnsafeMutablePointer<OTIO>
@@ -12,6 +12,7 @@ final class ByteStream: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private(set) var length: Int64 = -1
     private(set) var isLive = false
     private(set) var failure: String? = nil
+    private(set) var refused = false      // the server did not accept the key
     private(set) var contentType = ""
 
     // random access
@@ -23,8 +24,8 @@ final class ByteStream: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private var feed: URLSessionDataTask? = nil
     private var firstResponse = false
 
-    init(_ r: URLRequest) {
-        request = r; box = .allocate(capacity: 1); pointer = UnsafePointer(box)
+    init(_ f: Feed) {
+        feed0 = f; request = Cloud.reroute?(f.request) ?? f.request; box = .allocate(capacity: 1); pointer = UnsafePointer(box)
         super.init()
         let c = URLSessionConfiguration.default; c.timeoutIntervalForRequest = 20; c.waitsForConnectivity = false; c.requestCachePolicy = .reloadIgnoringLocalCacheData; c.httpMaximumConnectionsPerHost = 4
         session = URLSession(configuration: c, delegate: self, delegateQueue: nil)
@@ -37,6 +38,11 @@ final class ByteStream: NSObject, URLSessionDataDelegate, @unchecked Sendable {
 
     /// Must run off the main thread. Finds out whether the server can serve ranges.
     func open() -> Bool {
+        if feed0.rangeInPath { // the size is known and every piece has its own address
+            lock.lock(); defer { lock.unlock() }; length = feed0.size; let limit = Date().addingTimeInterval(30); fetch(0)
+            while blocks[0] == nil, length > 0, !cancelled { if (failed[0] ?? 0) > 2 { failure = failure ?? L("err_network"); return false }; fetch(0); if !lock.wait(until: limit) { failure = L("err_timeout"); return false } }
+            return !cancelled
+        }
         var r = request; r.setValue("bytes=0-", forHTTPHeaderField: "Range"); r.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
         lock.lock(); defer { lock.unlock() }
         feed = session.dataTask(with: r); feed!.resume()
@@ -61,11 +67,13 @@ final class ByteStream: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         guard blocks[i] == nil, !loading.contains(i), i * Int64(Self.block) < length, !cancelled else { return }
         loading.insert(i)
         var r = request; let a = i * Int64(Self.block), b = min(length, a + Int64(Self.block)) - 1
-        r.setValue("bytes=\(a)-\(b)", forHTTPHeaderField: "Range"); r.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
+        let inPath = feed0.rangeInPath; if inPath { r.url = r.url.flatMap { URL(string: $0.absoluteString + "/\(a)-\(b)") } } else { r.setValue("bytes=\(a)-\(b)", forHTTPHeaderField: "Range") }; r.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
         session.dataTask(with: r) { [weak self] d, resp, e in
             guard let self else { return }
-            lock.lock(); loading.remove(i)
-            if let d, e == nil, (resp as? HTTPURLResponse)?.statusCode == 206, d.count == Int(b - a + 1) { store(i, d); failed[i] = nil } else { failed[i, default: 0] += 1 }
+            let code = (resp as? HTTPURLResponse)?.statusCode ?? 0; var whole = e == nil && (code == 206 || inPath && code == 200) && d?.count == Int(b - a + 1) ? d : nil
+            if !feed0.key.isEmpty, whole != nil { let n = whole!.count, k = feed0.key, z = feed0.nonce; whole!.withUnsafeMutableBytes { _ = ot_aes_ctr(k, z, a, $0.bindMemory(to: UInt8.self).baseAddress!, n) } }
+            lock.lock(); loading.remove(i); if code == 509 { failure = L("err_quota") }
+            if let whole { store(i, whole); failed[i] = nil } else { failed[i, default: 0] += 1 }
             lock.broadcast(); lock.unlock()
         }.resume()
     }
@@ -79,8 +87,8 @@ final class ByteStream: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         while blocks[i] == nil {
             if cancelled { return -1 }
             if let f = failed[i], f > 3 { failed[i] = nil; return -1 }
-            if !loading.contains(i) { lock.wait(until: Date().addingTimeInterval(0.4)); fetch(i) }
-            lock.wait(until: Date().addingTimeInterval(1))
+            if !loading.contains(i) { _ = lock.wait(until: Date().addingTimeInterval(0.4)); fetch(i) }
+            _ = lock.wait(until: Date().addingTimeInterval(1))
         }
         let d = blocks[i]!, at = Int(off - i * Int64(Self.block)), k = min(n, d.count - at)
         guard k > 0 else { return 0 }
@@ -102,7 +110,7 @@ final class ByteStream: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         lock.lock(); defer { lock.broadcast(); lock.unlock() }
         guard dataTask === feed, let h = resp as? HTTPURLResponse else { completionHandler(.allow); return }
         contentType = h.value(forHTTPHeaderField: "Content-Type") ?? ""
-        guard (200..<300).contains(h.statusCode) else { failure = h.statusCode == 401 || h.statusCode == 403 ? L("err_login") : L("err_http", h.statusCode); ended = true; completionHandler(.cancel); return }
+        guard (200..<300).contains(h.statusCode) else { refused = h.statusCode == 401 || h.statusCode == 403; failure = refused ? L(feed0.request.url?.host == request.url?.host && request.value(forHTTPHeaderField: "Authorization")?.hasPrefix("Bearer") != true ? "err_login" : "err_no_access") : L("err_http", h.statusCode); ended = true; completionHandler(.cancel); return }
         if h.statusCode == 206, let cr = h.value(forHTTPHeaderField: "Content-Range"), let t = cr.split(separator: "/").last, let total = Int64(t) { length = total } else { isLive = true }
         firstResponse = true; completionHandler(.allow)
     }
@@ -113,7 +121,7 @@ final class ByteStream: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         lock.lock(); if task === feed { ended = true; if !firstResponse { failure = failure ?? e?.localizedDescription ?? L("err_network") } }; lock.broadcast(); lock.unlock()
     }
     func urlSession(_ s: URLSession, task: URLSessionTask, willPerformHTTPRedirection r: HTTPURLResponse, newRequest q: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
-        var q = q; if q.url?.host == request.url?.host, let a = request.value(forHTTPHeaderField: "Authorization") { q.setValue(a, forHTTPHeaderField: "Authorization") }
+        var q = q; q.setValue(q.url?.host == request.url?.host ? request.value(forHTTPHeaderField: "Authorization") : nil, forHTTPHeaderField: "Authorization")   // the key stays with the host it was made for
         if let g = task.originalRequest?.value(forHTTPHeaderField: "Range") { q.setValue(g, forHTTPHeaderField: "Range") }
         completionHandler(q)
     }
