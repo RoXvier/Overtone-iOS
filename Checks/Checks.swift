@@ -10,6 +10,11 @@ import XCTest
     private func find(_ q: XCUIElementQuery, _ s: String, _ t: Double = 8) -> XCUIElement { let e = q[s].firstMatch; _ = e.waitForExistence(timeout: t); return e }
     private func tap(_ e: XCUIElement, _ what: String) { if e.waitForExistence(timeout: 8) { e.tap() } else { XCTFail("missing: \(what)"); shot("missing-\(what)") } }
 
+    private static let songs = ["沙与铜", "七分之一处", "节线", "四角固定", "对称破缺", "落沙", "静止的边"]
+    private func title() -> String { let all = home.descendants(matching: .staticText); return Self.songs.first { all[$0].firstMatch.exists } ?? "-" }
+    /// Seconds until another song shows up outside the app; 99 when none does.
+    private func until(_ was: String) -> Int { let t = Date(); while Date().timeIntervalSince(t) < 40 { let n = title(); if n != was, n != "-" { return Int(Date().timeIntervalSince(t)) }; usleep(300_000) }; XCTFail("still \(was)"); return 99 }
+    private func note(_ s: String) { if let o = env["OUT"] { let u = URL(fileURLWithPath: o).appendingPathComponent("notes.txt"), old = (try? String(contentsOf: u, encoding: .utf8)) ?? ""; try? (old + "\(Date()) \(s)\n").write(to: u, atomically: true, encoding: .utf8) } }
     /// Makes a smart playlist by hand and looks at what it holds.
     func test1Smart() {
         start("playlists"); sleep(12); shot("1-playlists")
@@ -28,9 +33,9 @@ import XCTest
     }
     /// Live Activity: Dynamic Island small and large, Lock Screen, its buttons, and a tap that leads back into the app.
     func test3Live() {
-        start("player"); sleep(14); XCUIDevice.shared.press(.home); sleep(3); shot("3-island")
+        start("loop"); sleep(14); XCUIDevice.shared.press(.home); sleep(3); shot("3-island")
         let island = home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)); island.press(forDuration: 1.2); sleep(2); shot("3-island-large")
-        XCUIDevice.shared.press(.home); sleep(1); let lock = NSSelectorFromString("pressLockButton"); if XCUIDevice.shared.responds(to: lock) { XCUIDevice.shared.perform(lock); sleep(2); XCUIDevice.shared.perform(lock); sleep(3); shot("3-lock"); let ok = home.buttons["Allow"].firstMatch; if ok.waitForExistence(timeout: 3) { ok.tap() }; sleep(9); shot("3-lock-later"); let n = home.buttons["Next"].firstMatch; if n.exists { n.tap(); sleep(3); shot("3-lock-next") }; home.swipeUp(); sleep(1); XCUIDevice.shared.press(.home) }
+        XCUIDevice.shared.press(.home); sleep(1); let lock = NSSelectorFromString("pressLockButton"); if XCUIDevice.shared.responds(to: lock) { XCUIDevice.shared.perform(lock); sleep(2); XCUIDevice.shared.perform(lock); sleep(3); shot("3-lock"); let ok = home.buttons["Allow"].firstMatch; if ok.waitForExistence(timeout: 3) { ok.tap() }; sleep(9); shot("3-lock-later"); let n = home.buttons["Next"].firstMatch, was = title(); note("lock screen shows \(was)"); if n.waitForExistence(timeout: 5) { n.tap(); note("lock screen next: \(until(was)) s, \(title())"); shot("3-lock-next") } else { XCTFail("no next button") }; home.swipeUp(); sleep(1); XCUIDevice.shared.press(.home) }
     }
     /// Puts the widget on the Home Screen, in three sizes, and presses its button.
     func test4Widget() {
@@ -44,7 +49,10 @@ import XCTest
             sleep(2); for _ in 0..<size { home.swipeLeft(); sleep(1) }; shot("4-gallery-\(size)")
             let add = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch; tap(add, "add"); sleep(2); let done = home.buttons["Done"].firstMatch; if done.exists { done.tap() } else { XCUIDevice.shared.press(.home) }; sleep(3); shot("4-home-\(size)")
         }
-        let b = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Play' OR label CONTAINS 'Pause'")).firstMatch; if b.exists { b.tap(); sleep(6); shot("4-pressed"); let n = home.buttons.matching(NSPredicate(format: "label == 'Next'")).firstMatch; if n.exists { let titles = { Set(self.home.staticTexts.allElementsBoundByIndex.map(\.label)) }, before = titles(); n.tap(); sleep(3); shot("4-next"); let after = titles(); sleep(4); shot("4-next-later"); XCTAssertNotEqual(before, after, "the widget shows the next song") } }
+        // the song repeats, so only the button can bring up another one
+        let b = home.buttons.matching(NSPredicate(format: "label == 'Play or Pause'")).firstMatch, n = home.buttons.matching(NSPredicate(format: "label == 'Next'")).firstMatch
+        start("loop"); sleep(14); XCUIDevice.shared.press(.home); sleep(4); shot("4-playing"); var was = title(); note("widget shows \(was)"); if n.waitForExistence(timeout: 5) { n.tap(); note("widget next: \(until(was)) s, \(title())"); shot("4-next"); was = title() } else { XCTFail("no next button") }
+        if b.exists { b.tap(); sleep(8); shot("4-paused") }
         let tree = home.debugDescription; if let o = env["OUT"] { try? tree.write(toFile: o + "/springboard.txt", atomically: true, encoding: .utf8) }
     }
 }

@@ -45,7 +45,7 @@ struct OvertoneShortcuts: AppShortcutsProvider {
             let l = Library.shared, p = Player.shared, r = Router.shared, s = Settings.shared; guard let album = l.index.albums.filter({ $0.title == "板面图形" }).max(by: { $0.tracks.count < $1.tracks.count }) ?? l.index.albums.first else { return }
             if what != "home" { p.play(album.tracks, at: min(1, album.tracks.count - 1)); try? await Task.sleep(for: .seconds(4)) }
             switch what {
-            case "album": r.open(.album(album.id)); case "player": r.showPlayer(); case "lyrics": UserDefaults.standard.set("lyrics", forKey: "playerMode"); r.showPlayer(); case "bars", "waterfall", "scope", "meters": UserDefaults.standard.set("spectrum", forKey: "playerMode"); UserDefaults.standard.set(what, forKey: "visual"); r.showPlayer()
+            case "album": r.open(.album(album.id)); case "player": r.showPlayer(); case "loop": p.repeatMode = .one; case "lyrics": UserDefaults.standard.set("lyrics", forKey: "playerMode"); r.showPlayer(); case "bars", "waterfall", "scope", "meters": UserDefaults.standard.set("spectrum", forKey: "playerMode"); UserDefaults.standard.set(what, forKey: "visual"); r.showPlayer()
             case "playlists", "smart", "editor": if l.smart.isEmpty { l.smart = [SmartList.templates[3], SmartList.templates[0]] }; if what == "smart" { r.open(.smart(l.smart[0].id)) } else { r.open(.playlists) }; if what == "editor" { r.sheet = .smart(l.smart[0]) }
             case "duplicates": r.open(.duplicates)
             case "smb", "sftp", "jellyfin": var v = Server(kind: Server.Kind(rawValue: what)!, name: "", address: "", user: ""); v.name = what; r.sheet = .server(v)
