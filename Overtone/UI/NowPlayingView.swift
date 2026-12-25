@@ -32,23 +32,28 @@ struct NowPlayingView: View {
     }
 
     private func content(_ t: Track) -> some View {
-        ZStack {
-            Backdrop(track: t, cover: cover, tone: tone, hidden: mode != .art).ignoresSafeArea()
-            Halves(pane: pane) { upper(t) } lower: { Controls(track: t, tone: tone) }
+        GeometryReader { g in
+            let i = g.safeAreaInsets, w = g.size.width + i.leading + i.trailing, wide = Self.across(CGSize(width: w, height: g.size.height + i.top + i.bottom))
+            ZStack {
+                Backdrop(track: t, cover: cover, tone: tone, hidden: mode != .art, wide: wide).ignoresSafeArea()
+                Halves(first: wide ? w / 2 - i.leading : nil, fold: !pane) { upper(t) } lower: { Controls(track: t, tone: tone) }
+            }
         }
         .foregroundStyle(tone.ink).tint(tone.ink)
     }
+    /// Side by side in anything wider than tall, as long as both parts get the width the controls need.
+    static func across(_ s: CGSize) -> Bool { s.width > s.height && s.width >= 640 }
 
     private static let edge: CGFloat = 25   // the same distance from top and bottom as the bars on the right page
     private func leftPage(_ t: Track) -> some View {
         ZStack {
-            Backdrop(track: t, cover: cover, tone: tone, hidden: mode != .art).ignoresSafeArea()
+            Backdrop(track: t, cover: cover, tone: tone, hidden: mode != .art, wide: false).ignoresSafeArea()
             VStack(spacing: 0) {
-                Color.clear.frame(height: Self.edge); Halves(pane: true) { upper(t).padding(.top, mode == .art ? 0 : 46) } lower: { Controls(track: t, tone: tone) }
-                HStack(spacing: 2) { modes }.labelStyle(.iconOnly).buttonStyle(PageButton()).glassEffect(.regular, in: .capsule).padding(.bottom, Self.edge).padding(.top, 6)
+                Color.clear.frame(height: Self.edge); Halves { upper(t).padding(.top, mode == .art ? 0 : 46) } lower: { Controls(track: t, tone: tone) }
+                HStack(spacing: 2) { modes }.labelStyle(.iconOnly).buttonStyle(PageButton()).dynamicTypeSize(...DynamicTypeSize.xLarge).glassEffect(.regular, in: .capsule).padding(.bottom, Self.edge).padding(.top, 6)
             }.ignoresSafeArea(.container, edges: .vertical)
         }
-        .overlay(alignment: .topTrailing) { Menu(L("more"), systemImage: "ellipsis") { more(t) }.labelStyle(.iconOnly).buttonStyle(PageButton(width: 46)).glassEffect(.regular.interactive(), in: .circle).padding(.top, Self.edge).padding(.trailing, 20).ignoresSafeArea(.container, edges: .vertical) }
+        .overlay(alignment: .topTrailing) { Menu(L("more"), systemImage: "ellipsis") { more(t) }.labelStyle(.iconOnly).buttonStyle(PageButton(width: 46)).dynamicTypeSize(...DynamicTypeSize.xLarge).glassEffect(.regular.interactive(), in: .circle).padding(.top, Self.edge).padding(.trailing, 20).ignoresSafeArea(.container, edges: .vertical) }
         .foregroundStyle(tone.ink).tint(tone.ink)
     }
     private struct PageButton: ButtonStyle { var width: CGFloat = 52; func makeBody(configuration c: Configuration) -> some View { c.label.font(.body.weight(.medium)).frame(width: width, height: 46).contentShape(Rectangle()).opacity(c.isPressed ? 0.5 : 1) } }
@@ -64,11 +69,17 @@ struct NowPlayingView: View {
     @ToolbarContentBuilder private var bars: some ToolbarContent {
         if !pane { ToolbarItem(placement: .topBarLeading) { Button(L("close"), systemImage: "chevron.down") { dismiss() } } }
         if let t = player.current {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu(L("more"), systemImage: "ellipsis") { more(t) }
-            }
+            extras(t)
             ToolbarItemGroup(placement: .bottomBar) { modes }
         }
+    }
+    /// Where the bar runs out of room, iOS 27 adds a "…" for what did not fit. Ours goes in there, so there is only ever one.
+    @ToolbarContentBuilder private func extras(_ t: Track) -> some ToolbarContent {
+        #if OLD_SDK
+        ToolbarItem(placement: .topBarTrailing) { Menu(L("more"), systemImage: "ellipsis") { more(t) } }
+        #else
+        if #available(iOS 27.0, *) { ToolbarOverflowMenu { more(t) } } else { ToolbarItem(placement: .topBarTrailing) { Menu(L("more"), systemImage: "ellipsis") { more(t) } } }
+        #endif
     }
     @ViewBuilder private func more(_ t: Track) -> some View {
         TrackMenu(track: t)
@@ -89,31 +100,30 @@ struct NowPlayingView: View {
     private func flip(_ m: Mode) { withAnimation(.smooth(duration: 0.3)) { mode = mode == m ? .art : m } }
 }
 
-/// Two equal areas: one above the other, or side by side when the space is wider than tall. On iPhone Duo the system keeps the seam on the fold.
+/// Two parts: one above the other in equal halves, or side by side with `first` as the width of the first one.
+/// On an opened iPhone Duo held upright the system keeps the seam on the fold. It drops the second part where both do not fit, so it is only asked where they do.
 struct Halves<A: View, B: View>: View {
-    var pane = false; @ViewBuilder var upper: () -> A; @ViewBuilder var lower: () -> B
+    var first: CGFloat? = nil, fold = false; @ViewBuilder var upper: () -> A; @ViewBuilder var lower: () -> B
     var body: some View {
         #if OLD_SDK
         plain
         #else
-        if #available(iOS 27.1, *), !pane { ArrangementView { upper().frame(maxWidth: .infinity, maxHeight: .infinity) } secondary: { lower().frame(maxWidth: .infinity, maxHeight: .infinity) }.arrangementViewStyle(.split) }
+        if #available(iOS 27.1, *), fold, first == nil { GeometryReader { g in if g.size.height >= 560 { ArrangementView { upper().frame(maxWidth: .infinity, maxHeight: .infinity) } secondary: { lower().frame(maxWidth: .infinity, maxHeight: .infinity) }.arrangementViewStyle(.split) } else { plain } } }
         else { plain }
         #endif
     }
-    /// Side by side only when both parts get the width the controls need.
-    static func across(_ s: CGSize) -> Bool { s.width > s.height && s.width >= 640 }
     private var plain: some View {
-        GeometryReader { g in let l = Self.across(g.size) ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0)); l { upper().frame(maxWidth: .infinity, maxHeight: .infinity); lower().frame(maxWidth: .infinity, maxHeight: .infinity) } }
+        let l = first != nil ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
+        return l { upper().frame(width: first).frame(maxWidth: first ?? .infinity, maxHeight: .infinity); lower().frame(maxWidth: .infinity, maxHeight: .infinity) }
     }
 }
 
 /// The cover runs edge to edge and dissolves into its own ground colour, so text never sits on the picture.
 struct Backdrop: View {
-    let track: Track; let cover: Cover?; let tone: Tone; let hidden: Bool
+    let track: Track; let cover: Cover?; let tone: Tone; let hidden: Bool, wide: Bool
     @State private var tall: UIImage? = nil; @State private var tallFor = ""
     var body: some View {
         GeometryReader { g in
-            let wide = g.size.width > g.size.height && g.size.width >= 640
             ZStack(alignment: .topLeading) {
                 tone.color
                 if let c = cover {
@@ -144,7 +154,7 @@ struct Controls: View {
     @Environment(Player.self) private var player; @Environment(Library.self) private var library; @Environment(Router.self) private var router; @Environment(Settings.self) private var settings
     var body: some View {
         GeometryReader { g in
-            let tight = g.size.height < 330
+            let narrow = g.size.width < 360, tight = g.size.height < 330 || narrow
             VStack(spacing: tight ? 10 : 16) {
                 Spacer(minLength: 0)
                 HStack(alignment: .bottom, spacing: 10) {
@@ -160,7 +170,7 @@ struct Controls: View {
                 if g.size.height > 285 { signal }
                 Spacer(minLength: 0).frame(maxHeight: tight ? 4 : 14)
             }
-            .buttonStyle(.plain).dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(.horizontal, 24).frame(maxWidth: 560).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .buttonStyle(.plain).dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(.horizontal, narrow ? 16 : 24).frame(maxWidth: 560).frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
     private func transport(_ tight: Bool) -> some View {

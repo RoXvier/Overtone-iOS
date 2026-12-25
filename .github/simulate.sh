@@ -16,7 +16,8 @@ shot() { run "$2" "$3" "${5:-}"; sleep "${4:-15}"; cap 40 xcrun simctl io "$U" s
 # opens and closes the iPhone Duo simulator; Xcode has no command for that, so this uses the open-source tool "hinge"
 fold() {
   command -v hinge >/dev/null || cap 300 env HOMEBREW_NO_AUTO_UPDATE=1 brew install artemnovichkov/tap/hinge > "$O/hinge.txt" 2>&1; command -v hinge >/dev/null || { note "no hinge"; return 1; }
-  case $1 in closed) cap 60 hinge -d "$U" close --wait; DISP=1;; open) cap 60 hinge -d "$U" open --wait; cap 30 hinge -d "$U" orient portrait; DISP=3;; tall) cap 60 hinge -d "$U" open --wait; cap 30 hinge -d "$U" orient landscape-left; DISP=3;; half) cap 60 hinge -d "$U" half --wait; DISP=3;; esac >> "$O/hinge.txt" 2>&1
+  case $1 in closed|land) cap 60 hinge -d "$U" close --wait; DISP=1;; half|halftall) cap 60 hinge -d "$U" half --wait; DISP=3;; *) cap 60 hinge -d "$U" open --wait; DISP=3;; esac >> "$O/hinge.txt" 2>&1
+  case $1 in land|tall|halftall) cap 30 hinge -d "$U" orient landscape-left;; *) cap 30 hinge -d "$U" orient portrait;; esac >> "$O/hinge.txt" 2>&1
   { hinge -d "$U" get; hinge -d "$U" posture; hinge -d "$U" orientation; } >> "$O/hinge.txt" 2>&1; note "fold $1: $(tail -3 "$O/hinge.txt" | tr '\n' ' ')"; sleep 5
 }
 touch "$O/start"
@@ -44,7 +45,7 @@ fi
 [ -n "${MOCK:-}" ] && { kill $MOCK 2>/dev/null; cur="${cur:-iPhone 18 Pro}"; }; note "self-test over"; cat "$SRV/cuts" >> "$O/smbd.txt" 2>/dev/null; post
 if [[ $ST == *" ui "* ]]; then
   [ -n "${cur:-}" ] || { boot "iPhone 18 Pro" && cur="iPhone 18 Pro"; }; cap 30 xcrun simctl status_bar "$U" clear 2>/dev/null; [ -n "$SMBARG" ] || servers
-  note "ui checks"; TEST_RUNNER_OUT="$O/shots" TEST_RUNNER_SMB="$SMBARG" cap 1200 xcodebuild test-without-building -project Overtone.xcodeproj -scheme Overtone -destination "id=$U" -derivedDataPath DD > "$O/ui.log" 2>&1; grep -E "Test Case|error:|failed|missing" "$O/ui.log" | sort -u | head -60 > "$O/ui.txt"; tail -c 4000 "$O/ui.log" >> "$O/ui.txt"; rm "$O/ui.log"; D=$(cap 60 xcrun simctl get_app_container "$U" $ID data); cp "$D/Documents/remotes.txt" "$O/" 2>/dev/null; cp "$O/shots/notes.txt" "$O/" 2>/dev/null; crashes; note "ui checks over"; post
+  note "ui checks"; TEST_RUNNER_OUT="$O/shots" TEST_RUNNER_SMB="$SMBARG" cap 2100 xcodebuild test-without-building -project Overtone.xcodeproj -scheme Overtone -destination "id=$U" -derivedDataPath DD > "$O/ui.log" 2>&1; grep -E "Test Case|error:|failed|missing" "$O/ui.log" | sort -u | head -60 > "$O/ui.txt"; tail -c 4000 "$O/ui.log" >> "$O/ui.txt"; rm "$O/ui.log"; D=$(cap 60 xcrun simctl get_app_container "$U" $ID data); cp "$D/Documents/remotes.txt" "$O/" 2>/dev/null; cp "$O/shots/notes.txt" "$O/" 2>/dev/null; crashes; note "ui checks over"; post
 fi
 if [[ $ST == *" shots "* ]]; then
   while read -r dev name what lang look more; do

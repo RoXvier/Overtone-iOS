@@ -62,13 +62,14 @@ struct ScanBar: View {
 }
 
 struct FeatureCard: View {
-    let album: AlbumRef
+    let album: AlbumRef; @Environment(\.dynamicTypeSize) private var type
     var body: some View {
         ZStack(alignment: .bottom) {
             GeometryReader { g in FeatureArt(track: album.tracks.first).frame(width: g.size.width, height: g.size.height) }
-            HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 2) { Text(album.title).font(.headline).lineLimit(1); Text(album.artist + " · " + L("just_added")).font(.footnote).opacity(0.8).lineLimit(1) }
-                Spacer(minLength: 12); Text(album.spec).font(.caption.weight(.semibold)).lineLimit(1)
+            let row = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+            row {
+                VStack(alignment: .leading, spacing: 2) { Text(album.title).font(.headline).lineLimit(1); Text(album.artist + " · " + L("just_added")).font(.footnote).opacity(0.8).lineLimit(1) }.frame(maxWidth: .infinity, alignment: .leading)
+                Text(album.spec).font(.caption.weight(.semibold)).lineLimit(1)
             }.foregroundStyle(.white).padding(.horizontal, 18).padding(.vertical, 13).background(Color(red: 0.06, green: 0.065, blue: 0.08))
         }.frame(height: 216).clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous)).contentShape(Rectangle()).accessibilityElement(children: .combine)
     }

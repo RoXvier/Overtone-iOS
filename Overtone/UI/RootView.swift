@@ -116,11 +116,11 @@ struct SheetView: View {
         switch kind {
         case .info(let t): NavigationStack { InspectorView(track: t) }
         case .convert(let ts): NavigationStack { ConvertView(tracks: ts) }
-        case .queue: NavigationStack { QueueView() }.presentationDetents([.medium, .large])
+        case .queue: NavigationStack { QueueView() }.presentationDetents([.medium, .large]).presentationBackground(.thickMaterial)
         case .eq: NavigationStack { SoundView(sheet: true) }
         case .server(let s): NavigationStack { if let s { ServerForm(kind: s.kind, server: s) } else { ServerPicker() } }
         case .smart(let s): NavigationStack { SmartEditor(list: s ?? SmartList(), isNew: s == nil || !Library.shared.smart.contains { $0.id == s?.id }) }
-        case .output: NavigationStack { OutputView() }.presentationDetents([.medium, .large])
+        case .output: NavigationStack { OutputView() }.presentationDetents([.medium, .large]).presentationBackground(.thickMaterial)
         }
     }
 }
