@@ -35,17 +35,50 @@ struct FF final : OTDecoder {
     int64_t startPts = 0; int64_t dropUntil = -1; bool eof = false, flushed = false; int badRun = 0;
     int swrFmt = -1, swrCh = 0, swrRate = 0;
 
-    ~FF() override {
+    std::string srcPath, srcExt; bool hasPath = false; int wantSong; bool wantRaw; int64_t skipCount = 0;
+
+    ~FF() override { closeAll(); }
+    void closeAll() {
         av_frame_free(&frame); av_packet_free(&pkt); swr_free(&swr); avcodec_free_context(&dec);
         avformat_close_input(&fmt);
         if (avio) { av_freep(&avio->buffer); avio_context_free(&avio); }
     }
     static void check(int r, const char *what) { if (r < 0) { char b[128]; av_strerror(r, b, sizeof b); throw OTError{std::string(what) + ": " + b}; } }
 
-    FF(const char *path, const OTIO *io, const char *ext, int subsong, bool rawDSD, bool probeOnly) {
+    FF(const char *path, const OTIO *io, const char *ext, int subsong, bool rawDSD, bool) : wantSong(subsong), wantRaw(rawDSD) {
+        if (path) { srcPath = path; hasPath = true; } srcExt = ext ? ext : ""; ios.io = io;
+        try { open(); if (!info.live && !io && (info.duration <= 0 || fmt->duration_estimation_method == AVFMT_DURATION_FROM_BITRATE)) measure(); }
+        catch (...) { closeAll(); throw; }
+    }
+    // containers without an index only allow guesses: walk the packets once for the true length and a seek table
+    void measure() {
+        auto st = fmt->streams[stream]; int64_t sum = 0, first = AV_NOPTS_VALUE, last = 0; int64_t n = 0;
+        while (av_read_frame(fmt, pkt) >= 0) {
+            if (pkt->stream_index == stream) {
+                if (pkt->pts != AV_NOPTS_VALUE) { if (first == AV_NOPTS_VALUE) first = pkt->pts; last = std::max(last, pkt->pts + pkt->duration); }
+                if (pkt->duration > 0) sum += pkt->duration; n++;
+            }
+            av_packet_unref(pkt);
+        }
+        double tb = av_q2d(st->time_base), d = std::max(sum * tb, first != AV_NOPTS_VALUE ? (last - first) * tb : 0.0);
+        reopen();
+        if (d <= 0 && n > 0) { // no timing at all: decode it through
+            std::vector<float> b((size_t)16384 * info.channels); int64_t t = 0; int g; while ((g = read(b.data(), 16384)) > 0) t += g;
+            d = (double)t / info.sample_rate; reopen();
+        }
+        if (d > 0) { double old = info.duration; info.duration = d; info.total_frames = llround(d * info.sample_rate); if (old <= 0 && !info.lossless && info.bit_rate <= 0) info.bit_rate = (int64_t)(avio_size(fmt->pb) * 8 / d); }
+        if (info.bit_rate <= 0 && info.duration > 0 && avio_size(fmt->pb) > 0) info.bit_rate = (int64_t)(avio_size(fmt->pb) * 8 / info.duration);
+    }
+    void reopen() {
+        OTInfo keep = info; auto t = std::move(tags); auto c = std::move(chapters); auto v = std::move(cover); int e = errors;
+        closeAll(); fmt = nullptr; avio = nullptr; ios.pos = 0; fifo.clear(); fifoPos = 0; dfifo.clear(); dPos = 0; dropUntil = -1; flushed = false; badRun = 0; skipCount = 0;
+        open(); double d = keep.duration; info = keep; info.duration = d; tags = std::move(t); chapters = std::move(c); cover = std::move(v); errors = e;
+    }
+    void open() {
+        const OTIO *io = ios.io; const char *path = srcPath.c_str(), *ext = srcExt.c_str(); int subsong = wantSong; bool rawDSD = wantRaw;
         std::string url;
         if (io) {
-            ios.io = io; ios.size = io->size(io->ctx);
+            ios.size = io->size(io->ctx);
             avio = avio_alloc_context((uint8_t *)av_malloc(1 << 16), 1 << 16, 0, &ios, io_read, nullptr, io_seek);
             avio->seekable = ios.size >= 0 ? AVIO_SEEKABLE_NORMAL : 0;
             fmt = avformat_alloc_context(); fmt->pb = avio; fmt->flags |= AVFMT_FLAG_CUSTOM_IO;
@@ -107,7 +140,6 @@ struct FF final : OTDecoder {
             auto c = fmt->chapters[i]; auto t = av_dict_get(c->metadata, "title", nullptr, 0);
             chapters.push_back({c->start * av_q2d(c->time_base), c->end * av_q2d(c->time_base), t ? t->value : ""});
         }
-        (void)probeOnly;
     }
 
     void push(AVFrame *f) {
@@ -125,7 +157,7 @@ struct FF final : OTDecoder {
                 int64_t at = av_rescale_q(f->pts - startPts, fmt->streams[stream]->time_base, AVRational{1, info.sample_rate});
                 skip = dropUntil - at;
                 if (skip >= f->nb_samples) return;
-                if (skip < 0) skip = 0;
+                if (skip < 0) { landed = -skip < info.sample_rate / 20 || at <= 0; skip = 0; } else landed = true;
             }
             dropUntil = -1;
         }
@@ -174,11 +206,11 @@ struct FF final : OTDecoder {
     }
     void dropDSD(int64_t pts, int n, size_t at) {
         if (dropUntil < 0) return;
-        if (pts == AV_NOPTS_VALUE) { dropUntil = -1; return; }
+        if (pts == AV_NOPTS_VALUE) { dropUntil = -1; landed = false; return; }
         int64_t skip = dropUntil - av_rescale_q(pts - startPts, fmt->streams[stream]->time_base, AVRational{1, info.sample_rate});
         if (skip >= n) { dfifo.resize(at); return; }
         if (skip > 0) dfifo.erase(dfifo.begin() + at, dfifo.begin() + at + (size_t)skip * info.channels);
-        dropUntil = -1;
+        landed = true; dropUntil = -1;
     }
     int read(float *dst, int frames) override {
         int done = 0, ch = info.channels;
@@ -206,18 +238,25 @@ struct FF final : OTDecoder {
     bool seek(double t) override {
         if (info.live) return false;
         t = std::max(0.0, t);
-        auto st = fmt->streams[stream];
-        int64_t target = llround(t * info.sample_rate);
-        double pre = info.is_dsd ? 0 : info.lossless ? 0 : 0.25;
+        auto st = fmt->streams[stream]; int64_t target = llround(t * info.sample_rate);
+        double pre = info.lossless ? 0 : 0.25;
         int64_t ts = startPts + llround(std::max(0.0, t - pre) / av_q2d(st->time_base));
-        int r = av_seek_frame(fmt, stream, ts, AVSEEK_FLAG_BACKWARD);
-        if (r < 0) r = avformat_seek_file(fmt, stream, INT64_MIN, startPts, startPts, 0);
-        if (r < 0) r = av_seek_frame(fmt, stream, 0, AVSEEK_FLAG_BYTE);
-        if (r < 0) return false;
-        avcodec_flush_buffers(dec); if (swr) swr_free(&swr);
-        fifo.clear(); fifoPos = 0; dfifo.clear(); dPos = 0; flushed = false; badRun = 0; dropUntil = target;
+        int r = noIndex ? -1 : av_seek_frame(fmt, stream, ts, AVSEEK_FLAG_BACKWARD);
+        if (r >= 0) {
+            avcodec_flush_buffers(dec); swr_free(&swr); fifo.clear(); fifoPos = 0; dfifo.clear(); dPos = 0; flushed = false; badRun = 0; skipCount = 0; dropUntil = target;
+            landed = false; int e = errors; bool got = pump(); errors = e;
+            if (got || (info.duration > 0 && t > info.duration - 0.2)) { if (landed || !got) return true; }
+        }
+        // no usable time stamps: start over and count samples
+        noIndex = true; try { reopen(); } catch (...) { return false; }
+        skipCount = target; std::vector<float> b; std::vector<uint8_t> q; int ch = info.channels;
+        while (skipCount > 0) {
+            int k = (int)std::min<int64_t>(skipCount, 8192), g; if (raw) { q.resize((size_t)k * ch); g = readDSD(q.data(), k); } else { b.resize((size_t)k * ch); g = read(b.data(), k); }
+            if (g <= 0) break; skipCount -= g;
+        }
         return true;
     }
+    bool noIndex = false, landed = true;
 };
 }
 

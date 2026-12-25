@@ -225,7 +225,7 @@ struct Vgm final : OTDecoder {
         }
         return done;
     }
-    bool seek(double t) override { libvgmstream_seek(v, llround(t * info.sample_rate)); left = 0; return true; }
+    bool seek(double t) override { libvgmstream_reset(v); libvgmstream_seek(v, llround(t * info.sample_rate)); left = 0; return true; }
 };
 
 const std::set<std::string> SIDX{"sid", "psid", "rsid", "mus", "str"}, MIDX{"mid", "midi", "kar", "rmi"},
@@ -263,9 +263,10 @@ OTDecoder *ot_open_any(const char *path, const OTIO *io, const char *extension, 
     throw OTError{first.empty() ? "unknown format" : first};
 }
 
+void ot_taglib_read(const char *path, std::vector<std::pair<std::string, std::string>> &out, std::vector<uint8_t> &cover);
 static void fail(char *err, int n, const std::string &m) { if (err && n > 0) snprintf(err, n, "%s", m.c_str()); }
 extern "C" {
-void ot_global_init(void) { av_log_set_level(AV_LOG_QUIET); libvgmstream_set_log(LIBVGMSTREAM_LOG_LEVEL_NONE, nullptr); }
+void ot_global_init(void) { av_log_set_callback([](void *, int, const char *, va_list) {}); libvgmstream_set_log(LIBVGMSTREAM_LOG_LEVEL_NONE, nullptr); }
 void ot_set_soundfont(const char *p) { std::lock_guard<std::mutex> l(g_lock); g_soundfont = p ? p : ""; }
 void ot_set_sid_model(int f) { g_sid8580 = f; }
 OTDecoder *ot_open(const char *path, const OTIO *io, const char *ext, int song, bool raw, char *err, int errlen) {
@@ -287,6 +288,7 @@ const char *ot_extensions(void) {
 bool ot_probe(const char *path, const OTIO *io, const char *ext, int song, OTInfo *info, void *ctx, OTTagFn tag, OTPictureFn pic, OTChapterFn chap, char *err, int errlen) {
     try {
         std::unique_ptr<OTDecoder> d(ot_open_any(path, io, ext, song, false, true)); *info = d->info;
+        if (path && ext && !strcasecmp(ext, "dff") && d->tags.empty()) { std::vector<std::pair<std::string, std::string>> t; ot_taglib_read(path, t, d->cover); for (auto &x : t) d->tag(x.first.c_str(), x.second.c_str()); }
         if (tag) for (auto &t : d->tags) tag(ctx, t.key.c_str(), (const uint8_t *)t.value.data(), (int)t.value.size());
         if (pic && !d->cover.empty()) pic(ctx, 3, d->cover.data(), (int)d->cover.size());
         if (chap) for (auto &c : d->chapters) chap(ctx, c.start, c.end, c.title.c_str());

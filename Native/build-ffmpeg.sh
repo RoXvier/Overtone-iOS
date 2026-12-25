@@ -17,12 +17,13 @@ if '0x0D5D' not in t:
 P
 grep -q 0x0D5D "$SRC/libavcodec/dstdec.c"
 # every audio decoder FFmpeg knows, read from its own table; decoders that need outside libraries are skipped
-DEC=$(python3 - "$SRC/libavcodec/allcodecs.c" <<'P'
+DEC=$(python3 - "$SRC" <<'P'
 import re,sys
-t=open(sys.argv[1]).read()
-a=t.index('/* audio codecs */'); b=t.index('/* subtitles */')
-names=re.findall(r'extern const FFCodec ff_(\w+)_decoder;',t[a:b])
-print(','.join(n for n in names if not re.search(r'_at$|_mediacodec|^lib|_fixed$',n)))
+t=open(sys.argv[1]+'/libavcodec/allcodecs.c').read(); d=open(sys.argv[1]+'/libavcodec/codec_desc.c').read()
+section=set(re.findall(r'extern const FFCodec ff_(\w+)_decoder;',t[t.index('/* audio codecs */'):t.index('/* subtitles */')]))
+audio=set(re.findall(r'\.type\s*=\s*AVMEDIA_TYPE_AUDIO,\s*\.name\s*=\s*"(\w+)"',d))
+names=[n for n in re.findall(r'extern const FFCodec ff_(\w+)_decoder;',t) if n in section or n in audio]
+print(','.join(n for n in names if not re.search(r'_at$|_mediacodec|^lib|_fixed$|^anull$',n)))
 P
 )
 FLAGS=(--prefix="$PREFIX" --enable-static --disable-shared --enable-pic --enable-small --disable-debug

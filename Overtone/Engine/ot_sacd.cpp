@@ -126,8 +126,7 @@ struct SACD final : OTDecoder {
         queue.clear(); qPos = 0; codes.clear();
         uint8_t s[SEC];
         while (queue.empty()) {
-            if (lsn >= endLsn + 2) { if (open && !acc.empty()) { queue.push_back(std::move(acc)); acc.clear(); codes.push_back(curCode); open = false; return true; } return false; }
-            if (!img.sectors(lsn++, 1, s)) return false;
+            if (lsn >= endLsn + 2 || !img.sectors(lsn++, 1, s)) { if (open && !acc.empty()) { queue.push_back(std::move(acc)); acc.clear(); codes.push_back(curCode); open = false; return true; } return false; }
             int packets = s[0] >> 5, frames = (s[0] >> 2) & 7; bool isDst = s[0] & 1; const uint8_t *p = s + 1;
             struct P { bool start; int type, len; } pk[8]; int np = 0;
             for (int i = 0; i < packets; i++, p += 2) { uint16_t v = be16(p); pk[np++] = {(v & 0x8000) != 0, (v >> 11) & 7, v & 0x7FF}; }
