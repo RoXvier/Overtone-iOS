@@ -12,8 +12,8 @@ mkdir -p "$I/libopenmpt" "$I/taglib" "$I/sidplayfp" "$I/residfp"
 cp "$S"/openmpt/libopenmpt/libopenmpt*.h "$I/libopenmpt/"
 cp "$S"/gme/gme/gme.h "$I/"
 cp "$S"/vgmstream/src/libvgmstream*.h "$I/"
-cp "$S"/taglib/taglib/*.h "$OUT"/b/taglib/*.h "$I/taglib/" 2>/dev/null || true
-for d in toolkit mpeg mpeg/id3v1 mpeg/id3v2 mpeg/id3v2/frames ogg flac ape mp4 asf riff riff/wav riff/aiff dsf dsdiff wavpack trueaudio mpc ogg/vorbis ogg/opus ogg/speex ogg/flac matroska; do [ -d "$S/taglib/taglib/$d" ] && cp "$S"/taglib/taglib/$d/*.h "$I/taglib/" 2>/dev/null || true; done
+cp "$S"/taglib/taglib/*.h "$S"/taglib/taglib/*.tcc "$OUT"/b/taglib/*.h "$I/taglib/" 2>/dev/null || true
+for d in toolkit mpeg mpeg/id3v1 mpeg/id3v2 mpeg/id3v2/frames ogg flac ape mp4 asf riff riff/wav riff/aiff dsf dsdiff wavpack trueaudio mpc ogg/vorbis ogg/opus ogg/speex ogg/flac matroska; do [ -d "$S/taglib/taglib/$d" ] && cp "$S"/taglib/taglib/$d/*.h "$S"/taglib/taglib/$d/*.tcc "$I/taglib/" 2>/dev/null || true; done
 cp "$S"/sid/src/sidplayfp/*.h "$OUT"/b/gen/sidplayfp/sidversion.h "$I/sidplayfp/"
 cp "$S"/sid/src/builders/residfp-builder/residfp.h "$I/sidplayfp/residfp-builder.h"
 rm -rf "$OUT/b" "$OUT/cmake.log" "$OUT/make.log"
