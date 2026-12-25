@@ -19,7 +19,7 @@
 #include <libssh2.h>
 #include <libssh2_sftp.h>
 
-struct OTNet { int kind; bool shares; struct smb2_context *smb; int fd; LIBSSH2_SESSION *ssh; LIBSSH2_SFTP *sftp; char *password; };
+struct OTNet { int kind; bool shares, dead; struct smb2_context *smb; int fd; LIBSSH2_SESSION *ssh; LIBSSH2_SFTP *sftp; char *password; };
 struct OTNetFile { OTNet *net; struct smb2fh *fh; LIBSSH2_SFTP_HANDLE *h; int64_t at; uint32_t chunk; };
 
 static void say(char *err, int n, const char *t) { if (err && n > 0) snprintf(err, n, "%s", t && *t ? t : "?"); }
@@ -45,18 +45,22 @@ static int dial(const char *host, int port, int seconds, char *err, int errlen) 
 }
 
 // ---- SMB
-struct reply { bool done, given_up; int status; void *data; }; // on the heap: an answer may still come after we stopped waiting
+struct reply { bool done, given_up; int status; void *data; struct smb2_stat_64 st; }; // on the heap: an answer may still come after we stopped waiting
 static void arrived(struct smb2_context *s, int status, void *data, void *cb) { (void)s; struct reply *w = cb; if (w->given_up) { free(w); return; } w->done = true; w->status = status; w->data = data; }
 static void opened(struct smb2_context *s, int status, void *data, void *cb) { arrived(s, status, data, *(struct reply **)cb); } // the library frees what `cb` points to together with the folder
-static int turn(struct smb2_context *s, struct reply *w, int seconds) {
-    int left = seconds * 5;
+// Waits for the answer to a request that is on its way. The library's own waiting functions touch freed memory when a connection dies
+// under them, so none of them is used once connected; after a failure here the connection is only ever thrown away.
+static int turn(OTNet *n, struct reply *w, int started, int seconds, struct reply *out) {
+    if (started < 0) { free(w); return started; }
+    struct smb2_context *s = n->smb; int left = seconds * 5;
     while (!w->done) {
         struct pollfd p = {smb2_get_fd(s), smb2_which_events(s), 0}; int r = poll(&p, 1, 200);
-        if ((r < 0 && errno != EINTR) || (r == 0 && --left <= 0)) { w->given_up = true; return -ETIMEDOUT; }
-        if (smb2_service(s, r > 0 ? p.revents : 0) < 0 && !w->done) { w->given_up = true; return -EIO; }
+        if ((r < 0 && errno != EINTR) || (r == 0 && --left <= 0)) { w->given_up = true; n->dead = true; return -ETIMEDOUT; }
+        if (r > 0 && smb2_service(s, p.revents) < 0) { n->dead = true; if (!w->done) { w->given_up = true; return -EIO; } }
     }
-    return w->status;
+    *out = *w; free(w); return out->status;
 }
+#define ASK(n, seconds, out, call) ({ struct reply *w = calloc(1, sizeof *w); int begun_ = (n)->dead ? -EIO : (call); turn(n, w, begun_, seconds, out); })
 static int smb_code(int e) { if (e > 0) e = -e; switch (-e) { case ENOENT: case ENOTDIR: case ENODEV: return OT_NET_MISSING; case EACCES: case EPERM: return OT_NET_DENIED; default: return OT_NET_BROKEN; } }
 static OTNet *smb_try(const OTNetLogin *l, int version, int *code, char *err, int errlen) {
     *code = OT_NET_OK;
@@ -80,9 +84,9 @@ static OTNet *smb_open(const OTNetLogin *l, int *code, char *err, int errlen) {
     static const int older[] = {SMB2_VERSION_0302, SMB2_VERSION_0210, 0}; OTNet *n = NULL; for (int i = 0; i < 3 && !n; i++) n = smb_try(l, older[i], code, err, errlen); return n;
 }
 static int smb_shares(OTNet *n, void *ctx, OTNetEntry each, char *err, int errlen) {
-    struct reply *w = calloc(1, sizeof *w); int r = smb2_share_enum_async(n->smb, SHARE_INFO_1, arrived, w); if (r) free(w); else r = turn(n->smb, w, 20);
-    if (r != 0) { say(err, errlen, smb2_get_error(n->smb)); if (w->done) free(w); return smb_code(r); }
-    struct srvsvc_NetrShareEnum_rep *p = w->data; free(w);
+    struct reply a = {0}; int r = ASK(n, 20, &a, smb2_share_enum_async(n->smb, SHARE_INFO_1, arrived, w));
+    if (r != 0) { say(err, errlen, smb2_get_error(n->smb)); return smb_code(r); }
+    struct srvsvc_NetrShareEnum_rep *p = a.data;
     if (p) { struct srvsvc_SHARE_INFO_1_CONTAINER *c = &p->ses.ShareInfo.Level1; for (uint32_t i = 0; c->Buffer && i < c->EntriesRead; i++) { struct srvsvc_SHARE_INFO_1 *x = &c->Buffer->share_info_1[i]; if ((x->type & 0xFFFF) == 0 && !(x->type & 0x80000000) && x->netname.utf8) each(ctx, x->netname.utf8, true, 0, 0); } smb2_free_data(n->smb, p); }
     return OT_NET_OK;
 }
@@ -108,9 +112,11 @@ static OTNet *ssh_open(const OTNetLogin *l, char *print, int cap, int *code, cha
     n->sftp = libssh2_sftp_init(n->ssh); if (!n->sftp) { libssh2_session_last_error(n->ssh, &t, NULL, 0); say(err, errlen, t); ot_net_close(n); return NULL; }
     return n;
 }
+// Nobody answers any more: closing things politely must not wait for them again.
+static void lost(OTNet *n) { n->dead = true; if (n->ssh) libssh2_session_set_timeout(n->ssh, 20); }
 static int sftp_code(OTNet *n, char *err, int errlen) {
     if (libssh2_session_last_errno(n->ssh) == LIBSSH2_ERROR_SFTP_PROTOCOL) { unsigned long e = libssh2_sftp_last_error(n->sftp); if (e == LIBSSH2_FX_NO_SUCH_FILE || e == LIBSSH2_FX_NO_SUCH_PATH) return OT_NET_MISSING; if (e == LIBSSH2_FX_PERMISSION_DENIED) return OT_NET_DENIED; }
-    char *t = NULL; libssh2_session_last_error(n->ssh, &t, NULL, 0); say(err, errlen, t); return OT_NET_BROKEN;
+    char *t = NULL; libssh2_session_last_error(n->ssh, &t, NULL, 0); say(err, errlen, t); lost(n); return OT_NET_BROKEN;
 }
 
 OTNet *ot_net_open(const OTNetLogin *l, char *print, int cap, int *code, char *err, int errlen) {
@@ -118,17 +124,16 @@ OTNet *ot_net_open(const OTNetLogin *l, char *print, int cap, int *code, char *e
 }
 void ot_net_close(OTNet *n) {
     if (!n) return;
-    if (n->smb) { smb2_disconnect_share(n->smb); smb2_destroy_context(n->smb); }
-    if (n->ssh) { libssh2_session_set_timeout(n->ssh, 2000); if (n->sftp) libssh2_sftp_shutdown(n->sftp); libssh2_session_disconnect(n->ssh, "bye"); libssh2_session_free(n->ssh); }
+    if (n->smb) { struct reply a; if (!n->dead) ASK(n, 2, &a, smb2_disconnect_share_async(n->smb, arrived, w)); smb2_destroy_context(n->smb); }
+    if (n->ssh) { if (!n->dead) libssh2_session_set_timeout(n->ssh, 2000); if (n->sftp) libssh2_sftp_shutdown(n->sftp); libssh2_session_disconnect(n->ssh, "bye"); libssh2_session_free(n->ssh); }
     if (n->fd >= 0) close(n->fd); if (n->password) { memset(n->password, 0, strlen(n->password)); free(n->password); } free(n);
 }
 
 int ot_net_list(OTNet *n, const char *path, void *ctx, OTNetEntry each, char *err, int errlen) {
     if (n->kind == OT_NET_SMB) {
+        if (n->dead) { say(err, errlen, "connection lost"); return OT_NET_BROKEN; }
         if (n->shares) return smb_shares(n, ctx, each, err, errlen);
-        struct reply *w = calloc(1, sizeof *w), **cell = malloc(sizeof *cell); *cell = w; int r = smb2_opendir_async(n->smb, path, opened, cell);
-        if (r) { free(w); free(cell); say(err, errlen, smb2_get_error(n->smb)); return OT_NET_BROKEN; }
-        r = turn(n->smb, w, 30); struct smb2dir *d = w->done ? w->data : NULL; if (w->done) free(w);
+        struct reply a = {0}, **cell = malloc(sizeof *cell); int r = ASK(n, 30, &a, (*cell = w, smb2_opendir_async(n->smb, path, opened, cell))); struct smb2dir *d = a.data;
         if (r || !d) { say(err, errlen, smb2_get_error(n->smb)); return smb_code(r ? r : -EIO); }
         struct smb2dirent *e; while ((e = smb2_readdir(n->smb, d))) { if (!strcmp(e->name, ".") || !strcmp(e->name, "..")) continue; each(ctx, e->name, e->st.smb2_type == SMB2_TYPE_DIRECTORY, (int64_t)e->st.smb2_size, (int64_t)e->st.smb2_mtime); }
         smb2_closedir(n->smb, d); return OT_NET_OK;
@@ -152,9 +157,9 @@ int ot_net_list(OTNet *n, const char *path, void *ctx, OTNetEntry each, char *er
 OTNetFile *ot_net_file(OTNet *n, const char *path, int64_t *size, int *code, char *err, int errlen) {
     OTNetFile *f = calloc(1, sizeof *f); f->net = n; *code = OT_NET_OK;
     if (n->kind == OT_NET_SMB) {
-        f->fh = smb2_open(n->smb, path, O_RDONLY); struct smb2_stat_64 st;
-        if (!f->fh || smb2_fstat(n->smb, f->fh, &st) < 0) { say(err, errlen, smb2_get_error(n->smb)); uint32_t e = (uint32_t)smb2_get_nterror(n->smb); *code = e == 0xC0000034 || e == 0xC000003A ? OT_NET_MISSING : e == 0xC0000022 ? OT_NET_DENIED : OT_NET_BROKEN; if (f->fh) smb2_close(n->smb, f->fh); free(f); return NULL; }
-        *size = (int64_t)st.smb2_size; f->chunk = smb2_get_max_read_size(n->smb); if (!f->chunk) f->chunk = 65536; return f;
+        struct reply a = {0}; int r = ASK(n, 20, &a, smb2_open_async(n->smb, path, O_RDONLY, arrived, w)); if (r == 0) { f->fh = a.data; r = ASK(n, 20, &a, smb2_fstat_async(n->smb, f->fh, &w->st, arrived, w)); }
+        if (!f->fh || r < 0) { say(err, errlen, smb2_get_error(n->smb)); uint32_t e = (uint32_t)smb2_get_nterror(n->smb); *code = e == 0xC0000034 || e == 0xC000003A ? OT_NET_MISSING : e == 0xC0000022 ? OT_NET_DENIED : OT_NET_BROKEN; if (f->fh) ASK(n, 5, &a, smb2_close_async(n->smb, f->fh, arrived, w)); free(f); return NULL; }
+        *size = (int64_t)a.st.smb2_size; f->chunk = smb2_get_max_read_size(n->smb); if (!f->chunk) f->chunk = 65536; return f;
     }
     f->h = libssh2_sftp_open(n->sftp, path, LIBSSH2_FXF_READ, 0); LIBSSH2_SFTP_ATTRIBUTES a;
     if (!f->h || libssh2_sftp_fstat(f->h, &a)) { *code = sftp_code(n, err, errlen); if (f->h) libssh2_sftp_close(f->h); free(f); return NULL; }
@@ -164,10 +169,10 @@ int ot_net_read(OTNetFile *f, int64_t off, uint8_t *dst, int n) {
     int got = 0;
     while (got < n) {
         int r;
-        if (f->fh) { uint32_t k = (uint32_t)(n - got); if (k > f->chunk) k = f->chunk; r = smb2_pread(f->net->smb, f->fh, dst + got, k, (uint64_t)(off + got)); }
-        else { if (f->at != off + got) { libssh2_sftp_seek64(f->h, (libssh2_uint64_t)(off + got)); f->at = off + got; } r = (int)libssh2_sftp_read(f->h, (char *)dst + got, (size_t)(n - got)); if (r > 0) f->at += r; }
+        if (f->fh) { uint32_t k = (uint32_t)(n - got); if (k > f->chunk) k = f->chunk; struct reply a; r = ASK(f->net, 20, &a, smb2_pread_async(f->net->smb, f->fh, dst + got, k, (uint64_t)(off + got), arrived, w)); }
+        else { if (f->at != off + got) { libssh2_sftp_seek64(f->h, (libssh2_uint64_t)(off + got)); f->at = off + got; } r = (int)libssh2_sftp_read(f->h, (char *)dst + got, (size_t)(n - got)); if (r > 0) f->at += r; if (r < 0) sftp_code(f->net, NULL, 0); }
         if (r < 0) return got ? got : -1; if (r == 0) break; got += r;
     }
     return got;
 }
-void ot_net_file_close(OTNetFile *f) { if (!f) return; if (f->fh) smb2_close(f->net->smb, f->fh); if (f->h) libssh2_sftp_close(f->h); free(f); }
+void ot_net_file_close(OTNetFile *f) { if (!f) return; if (f->fh) { struct reply a; ASK(f->net, 5, &a, smb2_close_async(f->net->smb, f->fh, arrived, w)); } if (f->h) libssh2_sftp_close(f->h); free(f); }
