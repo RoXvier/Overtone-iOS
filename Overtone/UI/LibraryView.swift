@@ -20,6 +20,7 @@ struct LibraryHome: View {
                 }.padding(.horizontal, 20).padding(.bottom, 24)
             }
         }
+        .scrollEdgeEffectHidden(true, for: .bottom) // dark covers would turn the fade behind the bars into a grey smudge
         .background(Color.ground).navigationTitle(L("library")).toolbarTitleDisplayMode(.inlineLarge)
         .refreshable { library.rescan() }
         .toolbar {
@@ -114,27 +115,28 @@ struct AlbumsView: View {
 struct AlbumView: View {
     let id: String
     @Environment(Library.self) private var library; @Environment(Player.self) private var player; @Environment(Router.self) private var router; @Environment(\.horizontalSizeClass) private var h
+    @State private var room: CGFloat = 700
     var body: some View {
         if let a = library.album(id) {
             let discs = Set(a.tracks.map(\.discNo)).count > 1
             List {
-                Header(album: a).listRowSeparator(.hidden).listRowBackground(Color.clear).listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 14, trailing: 20))
+                Header(album: a, cover: min(460, room * 0.6)).listRowSeparator(.hidden).listRowBackground(Color.clear).listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 14, trailing: 20))
                 ForEach(Array(a.tracks.enumerated()), id: \.element.id) { i, t in
                     if discs, i == 0 || a.tracks[i - 1].discNo != t.discNo { Text(L("disc_n", t.discNo)).font(.subheadline.weight(.semibold)).foregroundStyle(Color.quiet).listRowBackground(Color.clear).listRowSeparator(.hidden) }
                     TrackRow(track: t, number: t.trackNo, showArt: false) { player.play(a.tracks, at: i) }.listRowBackground(Color.clear).listRowSeparatorTint(Color.hair)
                         .swipeActions(edge: .leading) { Button(L("play_next"), systemImage: "text.line.first.and.arrowtriangle.forward") { player.playNext([t]) }.tint(.gray) }
                 }
                 Text([L("n_songs", a.tracks.count), clock(a.duration), a.tracks.first.map { Sources.shared.rootName($0.location) } ?? ""].joined(separator: " · ")).font(.footnote).foregroundStyle(Color.quiet).listRowBackground(Color.clear).listRowSeparator(.hidden)
-            }.plainList().navigationTitle(a.title).toolbarTitleDisplayMode(.inline)
+            }.plainList().onGeometryChange(for: CGFloat.self) { $0.size.height } action: { room = $0 }.navigationTitle(a.title).toolbarTitleDisplayMode(.inline)
                 .toolbar { Menu(L("more"), systemImage: "ellipsis") { AlbumMenu(album: a); if let t = a.tracks.first, !t.location.isRemote { Button(L("edit_album"), systemImage: "pencil") { router.sheet = .info(t) } } } }
         } else { EmptyNote(icon: "square.stack", title: L("album_gone")) }
     }
     struct Header: View {
-        let album: AlbumRef; @Environment(Player.self) private var player
+        let album: AlbumRef; let cover: CGFloat /* leaves the play button in sight on short pages */; @Environment(Player.self) private var player
         var body: some View {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .bottom, spacing: 24) { ArtView(track: album.tracks.first, size: 220, radius: 28).frame(width: 220, height: 220); VStack(alignment: .leading, spacing: 14) { titles; buttons }.frame(minWidth: 260, maxWidth: .infinity, alignment: .leading) }
-                VStack(alignment: .leading, spacing: 16) { ArtView(track: album.tracks.first, size: 460, radius: 30).frame(maxWidth: 460); titles; buttons }.frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 16) { ArtView(track: album.tracks.first, size: 460, radius: 30).frame(maxWidth: cover); titles; buttons }.frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         private var titles: some View { VStack(alignment: .leading, spacing: 4) { Text(album.title).font(.wide(28, relativeTo: .title)).lineLimit(3); Text([album.artist, album.year].filter { !$0.isEmpty }.joined(separator: " · ")).font(.callout).foregroundStyle(Color.quiet); Text(album.spec).font(.subheadline.weight(.medium)).foregroundStyle(Color.quiet) } }

@@ -167,7 +167,7 @@ struct Controls: View {
     private var signal: some View {
         Button { router.sheet = .output } label: {
             HStack(spacing: 8) { Text(player.path.source.isEmpty ? track.spec : player.path.source); line; if !player.path.process.isEmpty { Text(player.path.process); line }; Text(player.path.output.isEmpty ? L("ready") : player.path.output) }
-                .font(.caption.weight(.semibold).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7).frame(height: 28).contentShape(Rectangle())
+                .font(.caption.weight(.semibold).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7).dynamicTypeSize(...DynamicTypeSize.large).frame(height: 28).contentShape(Rectangle())
         }.accessibilityLabel(L("signal_path")).accessibilityValue([player.path.source, player.path.process, player.path.output, player.path.device].joined(separator: ", "))
     }
     private var line: some View { tone.ink.opacity(0.55).frame(height: 1.5).frame(minWidth: 8) }
