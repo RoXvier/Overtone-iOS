@@ -272,7 +272,7 @@ struct QueueView: View {
     }
 }
 
-struct SpeedPicker: View { @Environment(Settings.self) private var settings; var body: some View { @Bindable var s = settings; Picker(L("speed"), selection: $s.speed) { ForEach([0.5, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3], id: \.self) { Text(String(format: "%.2g×", $0)).tag($0) } } } }
+struct SpeedPicker: View { @Environment(Settings.self) private var settings; var body: some View { @Bindable var s = settings; Picker(L("speed"), selection: $s.speed) { ForEach([0.5, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3], id: \.self) { Text(times($0)).tag($0) } } } }
 struct SleepMenu: View {
     @Environment(Player.self) private var player
     var body: some View {

@@ -11,7 +11,7 @@ concurrency:
 jobs:
   app:
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - id: native
@@ -30,6 +30,7 @@ jobs:
           path: Native/out
           key: ${{ steps.native.outputs.cache-primary-key }}
       - name: Build and check
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: .github/app.sh
       - name: Results
         if: always()

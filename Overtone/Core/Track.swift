@@ -126,6 +126,7 @@ struct Playlist: Codable, Identifiable, Hashable, Sendable {
     var created = Date()
 }
 
+func times(_ v: Double) -> String { v.formatted(.number.precision(.fractionLength(0...2))) + "×" }
 func clock(_ s: Double) -> String {
     guard s.isFinite, s >= 0 else { return "0:00" }
     let t = Int(s.rounded(.down)), h = t / 3600, m = t % 3600 / 60

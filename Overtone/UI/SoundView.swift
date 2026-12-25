@@ -31,7 +31,7 @@ struct SoundView: View {
                 VStack(spacing: 0) {
                     line { Picker(selection: $s.loudness) { ForEach(LoudnessMode.allCases, id: \.self) { Text(L("loudness_" + $0.rawValue)).tag($0) } } label: { title(L("loudness"), L("loudness_text")) } }
                     line { VStack(alignment: .leading, spacing: 6) { HStack { Text(L("crossfade")); Spacer(); Text(settings.crossfade == 0 ? L("gapless") : String(format: "%.0f s", settings.crossfade)).foregroundStyle(Color.quiet).monospacedDigit() }; Slider(value: $s.crossfade, in: 0...12, step: 1).tint(.primary).accessibilityLabel(L("crossfade")) } }
-                    line { HStack { Text(L("speed")); Spacer(); Menu(String(format: "%.2g×", settings.speed)) { SpeedPicker() }.tint(.primary) } }
+                    line { HStack { Text(L("speed")); Spacer(); Menu(times(settings.speed)) { SpeedPicker() }.tint(.primary) } }
                 }.font(.body.weight(.medium)).opacity(settings.bitPerfect ? 0.45 : 1).disabled(settings.bitPerfect)
             }.padding(20).frame(maxWidth: 720).frame(maxWidth: .infinity)
         }

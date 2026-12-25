@@ -87,13 +87,23 @@ struct InspectorView: View {
                         for (k, v) in [("title", z.title), ("artist", z.artist), ("album", z.album), ("album_artist", z.albumArtist), ("composer", z.composer), ("genre", z.genre), ("comment", z.comment)] where !v.isEmpty && !e.contains(where: { $0.0 == k }) { e.append((k, v)) }
                     }
                     if x.id == me, let ly { e.append(("lyrics", ly)) }
-                    if Self.write(u.path, e, cover) { var y = Track(location: x.location); let v = try? u.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey]); y.size = Int64(v?.fileSize ?? 0); y.modified = v?.contentModificationDate ?? Date(); y.added = x.added; y.subsong = x.subsong; if let raw = try? TagReader.probe(path: u.path, ext: x.location.ext, subsong: x.subsong) { TagReader.apply(raw, to: &y); y.trackGain = y.trackGain ?? x.trackGain; y.albumGain = y.albumGain ?? x.albumGain; y.trackPeak = y.trackPeak ?? x.trackPeak; out.append(y) } } else { bad = u.lastPathComponent }
+                    if Self.replace(u, e, cover) { var y = Track(location: x.location); let v = try? u.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey]); y.size = Int64(v?.fileSize ?? 0); y.modified = v?.contentModificationDate ?? Date(); y.added = x.added; y.subsong = x.subsong; if let raw = try? TagReader.probe(path: u.path, ext: x.location.ext, subsong: x.subsong) { TagReader.apply(raw, to: &y); y.trackGain = y.trackGain ?? x.trackGain; y.albumGain = y.albumGain ?? x.albumGain; y.trackPeak = y.trackPeak ?? x.trackPeak; out.append(y) } } else { bad = u.lastPathComponent }
                 }
                 return (out, bad)
             }.value
             if !r.0.isEmpty { if cover != nil { for x in r.0 { await ArtworkStore.shared.forget(x.art(180).key) } }; library.add(r.0); for x in r.0 { player.refresh(x) }; if ly != nil { player.reloadLyrics() } }
             busy = false; if let b = r.1 { problem = L("save_failed_text", b) } else { dismiss() }
         }
+    }
+    /// Tags go into a copy that then takes the file's place, so a file that is playing, or a write that is cut short, never ends up damaged.
+    nonisolated static func replace(_ u: URL, _ e: [(String, String)], _ cover: Data?) -> Bool {
+        let fm = FileManager.default, tmp = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension(u.pathExtension); defer { try? fm.removeItem(at: tmp) }
+        guard (try? fm.copyItem(at: u, to: tmp)) != nil, write(tmp.path, e, cover) else { return false }
+        var ok = false, problem: NSError? = nil
+        NSFileCoordinator().coordinate(writingItemAt: u, options: .forReplacing, error: &problem) { dst in
+            if (try? fm.replaceItemAt(dst, withItemAt: tmp)) != nil { ok = true } else { ok = write(dst.path, e, cover) }   // some network drives can't swap files
+        }
+        return ok
     }
     nonisolated static func write(_ path: String, _ e: [(String, String)], _ cover: Data?) -> Bool {
         let keep = e.map { (strdup($0.0)!, strdup($0.1)!) }; defer { for (a, b) in keep { free(a); free(b) } }

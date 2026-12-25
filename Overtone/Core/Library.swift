@@ -52,6 +52,7 @@ struct LibraryIndex: Sendable {
     private(set) var failures: [(path: String, reason: String)] = []
     private(set) var loaded = false
     @ObservationIgnored private var again = false
+    @ObservationIgnored private var imported: [String: Seen] = [:]   // playlist files already taken in, and the state they were in
 
     nonisolated static let audioExtensions: Set<String> = {
         let odd: Set<String> = ["bin", "dat", "txt", "ini", "xml", "json", "png", "jpg", "jpeg", "gif", "bmp", "zip", "rar", "7z", "gz", "raw", "data", "lst", "str", "str2", "p", "h", "c", "o", "pdf", "exe", "dll", "log", "md", "html", "db", "nfo", "cue", "lrc", "m3u", "m3u8", "pls", "bak", "tmp", "ts", "mov", "avi", "flv", "mpg", "mpeg", "wmv", "vob", "m4v", "sf2", "sf3", "img", "ram", "cda", "sng", "ico", "csv", "doc", "rtf", "plist", "isd", "idx", "bk", "map", "sb", "sr", "ss", "sm", "lib", "a", "app", "psd", "tif", "tiff", "webp", "heic", "svg", ""]
@@ -59,7 +60,8 @@ struct LibraryIndex: Sendable {
     }()
 
     // MARK: storage
-    private struct UserData: Codable { var stats: [String: Stat] = [:]; var playlists: [Playlist] = [] }
+    private struct UserData: Codable { var stats: [String: Stat] = [:]; var playlists: [Playlist] = []; var imported: [String: Seen]? = nil }
+    private struct Seen: Codable { var stamp: Double; var count: Int }
     nonisolated private static var file: URL { Paths.support.appendingPathComponent("library.plist") }
     nonisolated private static var userFile: URL { Paths.support.appendingPathComponent("user.plist") }
 
@@ -70,7 +72,7 @@ struct LibraryIndex: Sendable {
             let u = (try? Data(contentsOf: Self.userFile)).flatMap { try? PropertyListDecoder().decode(UserData.self, from: $0) } ?? UserData()
             return (ts, u, LibraryIndex.build(ts))
         }.value
-        tracks = Dictionary(r.0.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }); index = r.2; stats = r.1.stats; playlists = r.1.playlists; loaded = true
+        tracks = Dictionary(r.0.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }); index = r.2; stats = r.1.stats; imported = r.1.imported ?? [:]; playlists = r.1.playlists; loaded = true
     }
     @ObservationIgnored private var trackTask: Task<Void, Never>? = nil
     nonisolated private static let disk = DispatchQueue(label: "library.disk", qos: .utility)
@@ -84,7 +86,7 @@ struct LibraryIndex: Sendable {
         guard loaded else { return }
         userTask?.cancel(); userTask = Task { try? await Task.sleep(for: .milliseconds(500)); if !Task.isCancelled { flushUser() } }
     }
-    func flushUser() { guard loaded else { return }; let u = UserData(stats: stats, playlists: playlists); let e = PropertyListEncoder(); e.outputFormat = .binary; if let d = try? e.encode(u) { try? d.write(to: Self.userFile, options: .atomic) } }
+    func flushUser() { guard loaded else { return }; let u = UserData(stats: stats, playlists: playlists, imported: imported); let e = PropertyListEncoder(); e.outputFormat = .binary; if let d = try? e.encode(u) { try? d.write(to: Self.userFile, options: .atomic) } }
 
     func stat(_ id: String) -> Stat { stats[id] ?? Stat() }
     func toggleFav(_ t: Track) { stats[t.id, default: Stat()].fav.toggle(); saveUser() }
@@ -134,7 +136,13 @@ struct LibraryIndex: Sendable {
         var next = tracks.filter { _, t in if t.location.isRemote { return true }; if case .folder(let id, _) = t.location { return gone.contains(id) || r.unreadable.contains(id) }; return false }
         for t in r.tracks { var t = t; if let o = tracks[t.id] { t.added = o.added; if t.trackGain == nil { t.trackGain = o.trackGain; t.trackPeak = o.trackPeak; t.albumGain = o.albumGain }; if t.dynamicRange == nil { t.dynamicRange = o.dynamicRange } }; next[t.id] = t }
         tracks = next; failures = r.failures; reindex(); saveTracks()
-        for p in r.playlists { if let i = playlists.firstIndex(where: { $0.id == p.id }) { playlists[i].tracks = p.tracks } else { playlists.append(p) } }
+        // A playlist file is read again only after it changed, so edits and deletions made in the app stay.
+        for (p, stamp) in r.playlists {
+            let k = p.id.uuidString, was = imported[k], mine = playlists.first { $0.id == p.id }
+            // or when songs it names have turned up since and nobody touched it
+            guard was == nil || was!.stamp != stamp || (p.tracks.count > was!.count && mine?.tracks.count == was!.count) else { continue }
+            imported[k] = Seen(stamp: stamp, count: p.tracks.count); if let i = playlists.firstIndex(where: { $0.id == p.id }) { playlists[i].tracks = p.tracks } else { playlists.append(p) }
+        }
         scanning = false
         if again { again = false; rescan() }
     }

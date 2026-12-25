@@ -17,7 +17,7 @@ struct SettingsView: View {
             .confirmationDialog(L("clear_cache"), isPresented: $clearing, titleVisibility: .visible) { Button(L("clear_cache"), role: .destructive) { Task { await ArtworkStore.shared.clear() } } } message: { Text(L("clear_cache_text")) }
     }
     private struct Licences: View {
-        private let list = [("FFmpeg", "LGPL 2.1+"), ("libopenmpt", "BSD 3-Clause"), ("Game_Music_Emu", "LGPL 2.1+"), ("libsidplayfp / libresidfp", "GPL 2+"), ("vgmstream", "ISC"), ("TagLib", "LGPL 2.1 / MPL 1.1"), ("TinySoundFont", "MIT"), ("GeneralUser GS", "GeneralUser GS License 2.0"), ("libarchive", "BSD 2-Clause")]
+        private let list = [("FFmpeg", "LGPL 2.1+"), ("libopenmpt", "BSD 3-Clause"), ("Game_Music_Emu", "LGPL 2.1+"), ("libsidplayfp / libresidfp", "GPL 2+"), ("vgmstream", "ISC"), ("TagLib", "LGPL 2.1 / MPL 1.1"), ("TinySoundFont", "MIT"), ("GeneralUser GS", "GeneralUser GS License 2.0"), ("libarchive", "BSD 2-Clause"), ("wordfreq", "Apache 2.0 / CC BY-SA 4.0")]
         var body: some View { List { ForEach(list, id: \.0) { LabeledContent($0.0, value: $0.1) }; Text(L("licences_text")).font(.footnote).foregroundStyle(.secondary) }.navigationTitle(L("licences")).toolbarTitleDisplayMode(.inline) }
     }
 }

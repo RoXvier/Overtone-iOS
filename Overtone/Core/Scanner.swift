@@ -3,7 +3,7 @@ import CryptoKit
 
 /// Walks folders, reads tags, applies cue sheets and picks up playlist files. Runs off the main thread.
 struct Scanner: Sendable {
-    struct Result: Sendable { var tracks: [Track] = [], playlists: [Playlist] = [], failures: [(path: String, reason: String)] = [], unreadable: Set<UUID> = [] }
+    struct Result: Sendable { var tracks: [Track] = [], playlists: [(list: Playlist, stamp: Double)] = [], failures: [(path: String, reason: String)] = [], unreadable: Set<UUID> = [] }
     let roots: [Library.Root]
     let old: [String: [Track]]
     let progress: @Sendable (Int, Int) async -> Void
@@ -79,7 +79,7 @@ struct Scanner: Sendable {
                 guard !ids.isEmpty else { continue }
                 let h = Array(Insecure.MD5.hash(data: Data(l.loc.key.utf8)))
                 let id = UUID(uuid: (h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], h[8], h[9], h[10], h[11], h[12], h[13], h[14], h[15]))
-                res.playlists.append(Playlist(id: id, name: ((l.rel as NSString).lastPathComponent as NSString).deletingPathExtension, tracks: ids))
+                res.playlists.append((Playlist(id: id, name: ((l.rel as NSString).lastPathComponent as NSString).deletingPathExtension, tracks: ids), l.date.timeIntervalSince1970))
             }
         }
         await progress(total, total)

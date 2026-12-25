@@ -21,7 +21,7 @@ struct SoundSettings: Codable, Equatable {
 
     var maxBoost: Float {
         let b = cBands; guard !b.isEmpty else { return 0 }
-        return stride(from: Float(20), to: 20000, by: 1).reduce(into: (Float(0), Float(20))) { r, _ in guard r.1 < 20000 else { return }; r.0 = max(r.0, ot_eq_response_db(b, Int32(b.count), r.1, 48000)); r.1 *= 1.06 }.0
+        var top: Float = 0, f: Float = 20; while f < 20000 { top = max(top, ot_eq_response_db(b, Int32(b.count), f, 48000)); f *= 1.06 }; return top
     }
     var cBands: [OTBand] { bands.prefix(Int(OT_MAX_BANDS)).map { OTBand(type: $0.type, on: $0.on, freq: $0.freq, gain: $0.gain, q: $0.q) } }
     var effectivePreamp: Float { autoPreamp ? -max(0, maxBoost) + preamp : preamp }

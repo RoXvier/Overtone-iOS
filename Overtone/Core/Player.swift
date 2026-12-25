@@ -303,7 +303,7 @@ enum RepeatMode: Int, Codable { case off, all, one }
     private func applySpeed() { ot_player_set_speed(output.player, Settings.shared.bitPerfect ? 1 : Settings.shared.speed); if outDoP && Settings.shared.speed != 1 { reopen() }; publish() }
     private var processText: String {
         let s = Settings.shared; if outDoP { return L("path_dop") }; if s.bitPerfect { return L("path_direct") }
-        var a: [String] = []; if let t = current, t.isDSD { a.append("PCM") }; if s.sound.touchesSignal { a.append(L("path_dsp")) }; if s.speed != 1 { a.append(String(format: "%.2g×", s.speed)) }
+        var a: [String] = []; if let t = current, t.isDSD { a.append("PCM") }; if s.sound.touchesSignal { a.append(L("path_dsp")) }; if s.speed != 1 { a.append(times(s.speed)) }
         return a.isEmpty ? L("path_direct") : a.joined(separator: " · ")
     }
     private func describe(_ i: OTInfo, _ rate: Double, _ dop: Bool) {
