@@ -146,12 +146,10 @@ struct Remote: Sendable {
 
     func list(_ path: String, fresh: Bool = false) async throws -> [RemoteEntry] { server.kind.isCloud ? try await Cloud(server).list(path, fresh: fresh) : server.kind == .webdav ? try await davList(path) : try await subList(path) }
 
-    private func fetch(_ r: URLRequest) async throws -> Data {
+    private func fetch(_ r: URLRequest, inside: Bool = false) async throws -> Data {
         var r = r; r.timeoutInterval = 20
-        let (d, resp): (Data, URLResponse)
-        do { (d, resp) = try await URLSession.shared.data(for: r) } catch { throw Failure(text: error.localizedDescription) }
-        let c = (resp as? HTTPURLResponse)?.statusCode ?? 0
-        guard (200..<300).contains(c) else { throw Failure(text: c == 401 || c == 403 ? L("err_login") : L("err_http", c)) }
+        let (d, resp) = try await Cloud.send(r), c = resp.statusCode
+        guard (200..<300).contains(c) else { throw Failure(text: c == 401 || c == 403 ? L("err_login") : c == 404 && inside ? L("err_missing") : L("err_http", c)) }
         return d
     }
 
@@ -159,7 +157,7 @@ struct Remote: Sendable {
         guard var r = dav(path), let b = base else { throw Failure(text: L("err_address")) }
         r.httpMethod = "PROPFIND"; r.setValue("1", forHTTPHeaderField: "Depth"); r.setValue("application/xml", forHTTPHeaderField: "Content-Type")
         r.httpBody = Data("<?xml version=\"1.0\"?><d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/><d:getcontentlength/><d:displayname/></d:prop></d:propfind>".utf8)
-        let x = XMLPick(try await fetch(r)); var out: [RemoteEntry] = [], href = "", dir = false, size: Int64 = 0
+        let x = XMLPick(try await fetch(r, inside: !path.isEmpty)); var out: [RemoteEntry] = [], href = "", dir = false, size: Int64 = 0
         let root = b.path.hasSuffix("/") ? String(b.path.dropLast()) : b.path, me = path.split(separator: "/").joined(separator: "/")
         func flush() {
             guard !href.isEmpty else { return }

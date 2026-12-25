@@ -34,6 +34,16 @@ import Foundation
             let top = try await Remote(s).list(""), shared = try await Remote(s).list("shared"); check(top.first?.id == "shared" && shared.contains { $0.name == "朋友的歌" }, "mega folder shared by a friend: \(shared.map(\.name))")
             let l = server(.mega, address: "https://mega.nz/folder/PUBLIC12#\(share)"); check(Mega.link(l.address) != nil, "mega link read"); await drive(l, local, names, check)
         } catch { check(false, "mega: \(error.localizedDescription)") }
+        // WebDAV as two different servers speak it, and Subsonic
+        for (n, a) in [("nextcloud", "http://dav.example.com/remote.php/dav/files/me/"), ("openlist", "openlist.example.com/dav")] {
+            let s = Server(kind: .webdav, name: n, address: a, user: "me"); do { try await Remote(s, password: "no").check(); check(false, "\(n) refuses a wrong password") } catch { check(error.localizedDescription == L("err_login"), "\(n) refuses a wrong password") }
+            Keychain.set("pä:ss", for: s.id.uuidString); await drive(s, local, names, check)
+        }
+        do {
+            let s = Server(kind: .subsonic, name: "navidrome", address: "music.example.com", user: "me"); Keychain.set("sub sonic", for: s.id.uuidString); let r = Remote(s); try await r.check()
+            let all = try await r.list("az"), one = try await r.list(all.first { $0.name == "板面图形" }?.id ?? ""), by = try await r.list(try await r.list("artists")[0].id); check(all.count > 5 && one.count == 7 && by.contains { $0.name == "板面图形" }, "subsonic albums \(all.count), songs \(one.count), by artist \(by.count)")
+            if let t = one.dropFirst().first?.track, case .remote(_, let p) = t.location { let f = try await r.feed(p); check(t.title == "七分之一处" && t.trackNo == 2 && t.spec == "FLAC 16/44.1", "subsonic song \(t.title) \(t.spec)"); let n = await Task.detached { let b = ByteStream(f); defer { b.cancel() }; return b.open() ? b.length : -1 }.value; check(n == t.size, "subsonic stream \(n)") }
+        } catch { check(false, "subsonic: \(error.localizedDescription)") }
         // many requests at once renew a key only once
         do {
             let s = server(.onedrive), q = SignIn(.onedrive, client: "appkey"), p = try await q.finish(URL(string: q.redirect + "?state=\(q.state)&code=CODE-\(SignIn.fingerprint(q.verifier))")!); await CloudKeys.shared.keep(.init(access: "", refresh: p.refresh), for: s)
@@ -44,7 +54,7 @@ import Foundation
     }
 
     private static func drive(_ s: Server, _ local: URL, _ names: [String], _ check: (Bool, String) -> Void) async {
-        let k = s.address.isEmpty ? "\(s.kind)" : "mega link"
+        let k = s.kind == .mega && !s.address.isEmpty ? "mega link" : s.name
         do {
             let r = Remote(s); var top = try await r.list(""); check(top.contains { $0.name == "雾港三重奏" && $0.kind == .folder } && top.contains { $0.name == "gbk.mp3" && $0.track != nil }, "\(k) top level: \(top.count) entries")
             check(zip(top, top.dropFirst()).allSatisfy { a, b in !(a.kind != .folder && b.kind == .folder) }, "\(k) folders first"); top = top.filter { $0.name == "雾港三重奏" }

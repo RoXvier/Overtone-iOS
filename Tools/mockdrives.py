@@ -58,6 +58,7 @@ class H(BaseHTTPRequestHandler):
         r['left']-=1; return True
     def do_POST(self): self.handle_all()
     def do_GET(self): self.handle_all()
+    def do_PROPFIND(self): self.handle_all()
     def handle_all(self):
         n=int(self.headers.get('Content-Length') or 0); body=self.rfile.read(n); u=urlsplit(self.path); _,host,path=(u.path+'/').split('/',2); path='/'+path.rstrip('/'); q=dict(parse_qsl(u.query,keep_blank_values=True))
         try: self.route(host,path,q,body)
@@ -154,6 +155,27 @@ class H(BaseHTTPRequestHandler):
             if a=='g': n=nodes[c['n']]; return self.out(200,[{'g':f"http://gfs1.userstorage.mega.co.nz/dl/{n['id']}",'s':n['size'],'at':attr(n)}])
         if host=='gfs1.userstorage.mega.co.nz':
             _,_,i,r=path.split('/'); a,b=map(int,r.split('-')); n=nodes[i]; k=fk[i]; d=AES.new(bytes(x^y for x,y in zip(k[:16],k[16:])),AES.MODE_CTR,counter=Counter.new(64,prefix=k[16:24],initial_value=0)).encrypt(n['path'].read_bytes()); return self.out(200,d[a:b+1])
+        if host in('dav.example.com','openlist.example.com'):  # one answers with full addresses, the other with bare paths; both encode names
+            if self.headers.get('Authorization')!='Basic '+base64.b64encode('me:pä:ss'.encode()).decode(): return self.out(401,b'')
+            pre='/remote.php/dav/files/me' if host=='dav.example.com' else '/dav'; p=unquote(path[len(pre):]); n=bypath.get(p.lower())
+            if not path.startswith(pre) or not n: return self.out(404,b'')
+            if self.command!='PROPFIND': return self.file(n) if host=='dav.example.com' else self.out(302,b'',{'Location':f'http://localhost:{PORT}/public.dm.files.1drv.com/raw/{n["id"]}'})
+            ns='d' if host=='dav.example.com' else 'D'; x=f'<?xml version="1.0"?><{ns}:multistatus xmlns:{ns}="DAV:">'
+            for c in [n]+(kids(n['id']) if n['dir'] else []):
+                h=quote(pre+rel(c)+('/' if c['dir'] else '')); h=('http://dav.example.com' if ns=='d' and c['dir'] else '')+h
+                x+=f'<{ns}:response><{ns}:href>{h}</{ns}:href><{ns}:propstat><{ns}:prop><{ns}:displayname>{c["name"].replace("&","&amp;")}</{ns}:displayname><{ns}:resourcetype>{f"<{ns}:collection/>" if c["dir"] else ""}</{ns}:resourcetype>'+('' if c['dir'] else f'<{ns}:getcontentlength>{c["size"]}</{ns}:getcontentlength>')+f'</{ns}:prop><{ns}:status>HTTP/1.1 200 OK</{ns}:status></{ns}:propstat></{ns}:response>'
+            return self.out(207,(x+f'</{ns}:multistatus>').encode(),{'Content-Type':'application/xml'})
+        if host=='music.example.com':
+            ok=lambda r:self.out(200,{'subsonic-response':{'status':'ok','version':'1.16.1',**r}})
+            w=('sub sonic'+q.get('s','')).encode()
+            if q.get('t') not in (hashlib.md5(w).hexdigest(),*([hashlib.sha256(w).hexdigest()[:32]] if os.environ.get('NO_MD5') else [])) or q['u']!='me': return self.out(200,{'subsonic-response':{'status':'failed','error':{'code':40,'message':'Wrong username or password'}}})
+            m=path.split('/rest/')[1].removesuffix('.view'); al=[n for n in nodes.values() if n['dir'] and any(not k['dir'] and k['name'].endswith(('.flac','.mp3','.opus')) for k in kids(n['id'])) and n['id']!=root]
+            if m=='ping': return ok({})
+            if m=='getAlbumList2': at=int(q['offset']); return ok({'albumList2':{'album':[{'id':n['id'],'name':n['name'],'artist':nodes[n['parent']]['name'],'year':2024,'coverArt':n['id']} for n in al[at:at+int(q['size'])]]}})
+            if m=='getArtists': return ok({'artists':{'index':[{'name':'#','artist':[{'id':'a1','name':'雾港三重奏','albumCount':2}]}]}})
+            if m=='getArtist': return ok({'artist':{'album':[{'id':n['id'],'name':n['name']} for n in al if nodes[n['parent']]['name']=='雾港三重奏']}})
+            if m=='getAlbum': n=nodes[q['id']]; return ok({'album':{'id':n['id'],'name':n['name'],'artist':'雾港三重奏','song':[{'id':k['id'],'title':k['name'][3:-5],'artist':'雾港三重奏','album':n['name'],'track':int(k['name'][:2]),'duration':10,'bitRate':900,'size':k['size'],'suffix':k['name'].rsplit('.',1)[1],'samplingRate':44100,'bitDepth':16,'coverArt':n['id']} for k in kids(n['id']) if k['name'][:2].isdigit() and not k['name'].endswith('.lrc')]}})
+            if m=='stream': assert q['format']=='raw'; return self.file(nodes[q['id']])
         print('unknown',host,path); self.out(404,{})
 print('PASSWORD',PASS); print('SHARE',b64(share),flush=True)
 ThreadingHTTPServer(('0.0.0.0',PORT),H).serve_forever()
