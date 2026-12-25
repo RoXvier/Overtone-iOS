@@ -2,7 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(Router.self) private var router; @Environment(Library.self) private var library; @Environment(Player.self) private var player; @Environment(Settings.self) private var settings
-    @Environment(\.horizontalSizeClass) private var hSize
+    @Environment(\.horizontalSizeClass) private var hSize; @Environment(\.colorScheme) private var scheme
     @Namespace private var zoom
     @State private var name = ""
     var body: some View {
@@ -18,7 +18,7 @@ struct RootView: View {
                     Tab(value: Pane.search, role: .search) { Shell(path: $router.search) { SearchView() } }
                 }
                 .tabViewStyle(.sidebarAdaptable).tabBarMinimizeBehavior(.onScrollDown)
-                .modifier(Accessory(on: !(halves || side) && player.current != nil, zoom: zoom))
+                .modifier(Accessory(on: !(halves || side) && player.current != nil, zoom: zoom, scheme: scheme))
                 .environment(\.horizontalSizeClass, halves ? .compact : hSize)
                 .inspector(isPresented: .constant(side)) { NowPlayingView(pane: true).inspectorColumnWidth(min: 320, ideal: 366, max: 420) }
                 // two pages like an open book: exactly half each, so the seam of iPhone Duo falls between them
@@ -40,10 +40,10 @@ struct RootView: View {
 }
 
 private struct Accessory: ViewModifier {
-    let on: Bool; let zoom: Namespace.ID
+    let on: Bool; let zoom: Namespace.ID; let scheme: ColorScheme
     func body(content: Content) -> some View {
-        if #available(iOS 26.1, *) { content.tabViewBottomAccessory(isEnabled: on) { MiniPlayer().matchedTransitionSource(id: "player", in: zoom) } }
-        else if on { content.tabViewBottomAccessory { MiniPlayer().matchedTransitionSource(id: "player", in: zoom) } } else { content }
+        if #available(iOS 26.1, *) { content.tabViewBottomAccessory(isEnabled: on) { MiniPlayer(scheme: scheme).matchedTransitionSource(id: "player", in: zoom) } }
+        else if on { content.tabViewBottomAccessory { MiniPlayer(scheme: scheme).matchedTransitionSource(id: "player", in: zoom) } } else { content }
     }
 }
 
@@ -104,7 +104,9 @@ struct SheetView: View {
     }
 }
 
+/// The glass under it takes on the colours of whatever scrolls by, so the bar keeps its own ground and the text stays readable over any cover.
 struct MiniPlayer: View {
+    let scheme: ColorScheme
     @Environment(Player.self) private var player; @Environment(Router.self) private var router; @Environment(\.tabViewBottomAccessoryPlacement) private var place
     var body: some View {
         if let t = player.current {
@@ -112,13 +114,14 @@ struct MiniPlayer: View {
                 Button { router.showPlayer() } label: {
                     HStack(spacing: 12) {
                         ArtView(track: t, size: 36, radius: 18).frame(width: 36, height: 36)
-                        VStack(alignment: .leading, spacing: 0) { Text(t.displayTitle).font(.subheadline.weight(.semibold)).lineLimit(1); if place != .inline { Text(t.displayArtist).font(.caption).foregroundStyle(.secondary).lineLimit(1) } }
+                        VStack(alignment: .leading, spacing: 0) { Text(t.displayTitle).font(.subheadline.weight(.semibold)).lineLimit(1); if place != .inline { Text(t.displayArtist).font(.caption).foregroundStyle(Color.quiet).lineLimit(1) } }
                         Spacer(minLength: 0)
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityLabel(L("open_player", t.displayTitle))
                 Button { player.toggle() } label: { Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.title3).frame(width: 40, height: 40).contentTransition(.symbolEffect(.replace)) }.accessibilityLabel(player.isPlaying ? L("pause") : L("play"))
                 if place != .inline { Button { player.next() } label: { Image(systemName: "forward.fill").font(.body).frame(width: 36, height: 40) }.accessibilityLabel(L("next")) }
-            }.buttonStyle(.plain).padding(.horizontal, 10)
+            }.buttonStyle(.plain).padding(.horizontal, 10).frame(maxWidth: .infinity, maxHeight: .infinity)
+                .foregroundStyle(scheme == .dark ? Color.white : Color.black).background(Color.ground.opacity(0.72), in: Capsule()).environment(\.colorScheme, scheme)
         }
     }
 }

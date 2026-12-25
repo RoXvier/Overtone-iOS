@@ -143,7 +143,7 @@ struct Controls: View {
                 if g.size.height > 285 { signal }
                 Spacer(minLength: 0).frame(maxHeight: tight ? 4 : 14)
             }
-            .buttonStyle(.plain).padding(.horizontal, 24).frame(maxWidth: 560).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .buttonStyle(.plain).dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(.horizontal, 24).frame(maxWidth: 560).frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
     private func transport(_ tight: Bool) -> some View {

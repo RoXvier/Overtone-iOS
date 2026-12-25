@@ -134,7 +134,7 @@ struct AlbumView: View {
         var body: some View {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .bottom, spacing: 24) { ArtView(track: album.tracks.first, size: 220, radius: 28).frame(width: 220, height: 220); VStack(alignment: .leading, spacing: 14) { titles; buttons }.frame(minWidth: 260, maxWidth: .infinity, alignment: .leading) }
-                VStack(alignment: .leading, spacing: 16) { ArtView(track: album.tracks.first, size: 360, radius: 30).frame(maxWidth: 380); titles; buttons }.frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 16) { ArtView(track: album.tracks.first, size: 460, radius: 30).frame(maxWidth: 460); titles; buttons }.frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         private var titles: some View { VStack(alignment: .leading, spacing: 4) { Text(album.title).font(.wide(28, relativeTo: .title)).lineLimit(3); Text([album.artist, album.year].filter { !$0.isEmpty }.joined(separator: " · ")).font(.callout).foregroundStyle(Color.quiet); Text(album.spec).font(.subheadline.weight(.medium)).foregroundStyle(Color.quiet) } }
