@@ -16,7 +16,7 @@ shot() { run "$2" "$3" "${5:-}"; sleep "${4:-15}"; cap 40 xcrun simctl io "$U" s
 # opens and closes the iPhone Duo simulator; Xcode has no command for that, so this uses the open-source tool "hinge"
 fold() {
   command -v hinge >/dev/null || cap 300 env HOMEBREW_NO_AUTO_UPDATE=1 brew install artemnovichkov/tap/hinge > "$O/hinge.txt" 2>&1; command -v hinge >/dev/null || { note "no hinge"; return 1; }
-  case $1 in closed) cap 60 hinge -d "$U" close --wait; DISP=1;; open) cap 60 hinge -d "$U" open --wait; cap 30 hinge -d "$U" orient landscape-left; DISP=3;; portrait) cap 60 hinge -d "$U" open --wait; cap 30 hinge -d "$U" orient portrait; DISP=3;; half) cap 60 hinge -d "$U" half --wait; DISP=3;; esac >> "$O/hinge.txt" 2>&1
+  case $1 in closed) cap 60 hinge -d "$U" close --wait; DISP=1;; open) cap 60 hinge -d "$U" open --wait; cap 30 hinge -d "$U" orient portrait; DISP=3;; tall) cap 60 hinge -d "$U" open --wait; cap 30 hinge -d "$U" orient landscape-left; DISP=3;; half) cap 60 hinge -d "$U" half --wait; DISP=3;; esac >> "$O/hinge.txt" 2>&1
   { hinge -d "$U" get; hinge -d "$U" posture; hinge -d "$U" orientation; } >> "$O/hinge.txt" 2>&1; note "fold $1: $(tail -3 "$O/hinge.txt" | tr '\n' ' ')"; sleep 5
 }
 touch "$O/start"

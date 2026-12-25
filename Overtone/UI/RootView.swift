@@ -51,7 +51,7 @@ private struct Book<Content: View>: View {
     @Environment(Router.self) private var router; @Environment(\.horizontalSizeClass) private var hSize
     var body: some View {
         HStack(spacing: 0) {
-            if on { Group { if router.pane == tab { NowPlayingView(pane: true) } else { Tone.plain.color.ignoresSafeArea() } }.frame(width: left) }
+            if on { Group { if router.pane == tab { NowPlayingView(pane: true, page: true) } else { Tone.plain.color.ignoresSafeArea() } }.frame(width: left) }
             content().environment(\.horizontalSizeClass, on ? .compact : hSize)
         }
     }

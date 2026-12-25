@@ -4,19 +4,20 @@ import Accelerate
 
 struct NowPlayingView: View {
     enum Mode: String { case art, lyrics, spectrum }
-    let pane: Bool
+    let pane: Bool; var page = false   // `page`: the left page of an opened iPhone Duo, with buttons of its own, because the system would lay them across the fold
     @Environment(Player.self) private var player; @Environment(Library.self) private var library; @Environment(Router.self) private var router; @Environment(\.dismiss) private var dismiss
     @AppStorage("playerMode") private var mode = Mode.art
     @State private var tone = Tone.plain
     @State private var cover: Cover? = nil
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let t = player.current { content(t) } else { idle }
+        Group {
+            if page { if let t = player.current { leftPage(t) } else { idle } }
+            else {
+                NavigationStack {
+                    Group { if let t = player.current { content(t) } else { idle } }.toolbar { bars }.toolbarTitleDisplayMode(.inline)
+                }
             }
-            .toolbar { bars }
-            .toolbarTitleDisplayMode(.inline)
         }
         .environment(\.colorScheme, player.current == nil ? .dark : tone.scheme)
         .task(id: player.current?.art(1200)) {
@@ -38,6 +39,20 @@ struct NowPlayingView: View {
         .foregroundStyle(tone.ink).tint(tone.ink)
     }
 
+    private static let edge: CGFloat = 25   // the same distance from top and bottom as the bars on the right page
+    private func leftPage(_ t: Track) -> some View {
+        ZStack {
+            Backdrop(track: t, cover: cover, tone: tone, hidden: mode != .art).ignoresSafeArea()
+            VStack(spacing: 0) {
+                Color.clear.frame(height: Self.edge); Halves(pane: true) { upper(t).padding(.top, mode == .art ? 0 : 46) } lower: { Controls(track: t, tone: tone) }
+                HStack(spacing: 2) { modes }.labelStyle(.iconOnly).buttonStyle(PageButton()).glassEffect(.regular, in: .capsule).padding(.bottom, Self.edge).padding(.top, 6)
+            }.ignoresSafeArea(.container, edges: .vertical)
+        }
+        .overlay(alignment: .topTrailing) { Menu(L("more"), systemImage: "ellipsis") { more(t) }.labelStyle(.iconOnly).buttonStyle(PageButton(width: 46)).glassEffect(.regular.interactive(), in: .circle).padding(.top, Self.edge).padding(.trailing, 20).ignoresSafeArea(.container, edges: .vertical) }
+        .foregroundStyle(tone.ink).tint(tone.ink)
+    }
+    private struct PageButton: ButtonStyle { var width: CGFloat = 52; func makeBody(configuration c: Configuration) -> some View { c.label.font(.body.weight(.medium)).frame(width: width, height: 46).contentShape(Rectangle()).opacity(c.isPressed ? 0.5 : 1) } }
+
     @ViewBuilder private func upper(_ t: Track) -> some View {
         switch mode {
         case .art: Color.clear.contentShape(Rectangle()).onTapGesture { mode = .lyrics }.accessibilityHidden(true)
@@ -50,37 +65,28 @@ struct NowPlayingView: View {
         if !pane { ToolbarItem(placement: .topBarLeading) { Button(L("close"), systemImage: "chevron.down") { dismiss() } } }
         if let t = player.current {
             ToolbarItem(placement: .topBarTrailing) {
-                Menu(L("more"), systemImage: "ellipsis") {
-                    TrackMenu(track: t)
-                    Section {
-                        Button(player.loop != nil ? L("loop_clear") : player.loopStart != nil ? L("loop_b") : L("loop_a"), systemImage: "repeat") { player.markLoop() }
-                        Menu(L("speed"), systemImage: "gauge.with.dots.needle.67percent") { SpeedPicker() }
-                        SleepMenu()
-                        if !player.chapters.isEmpty { Menu(L("chapters"), systemImage: "list.bullet.indent") { ForEach(Array(player.chapters.enumerated()), id: \.offset) { i, c in Button(c.title.isEmpty ? L("track_n", i + 1) : c.title) { player.seek(c.start) } } } }
-                    }
-                }
+                Menu(L("more"), systemImage: "ellipsis") { more(t) }
             }
-            ToolbarItemGroup(placement: .bottomBar) {
-                Button(L("lyrics"), systemImage: mode == .lyrics ? "quote.bubble.fill" : "quote.bubble") { flip(.lyrics) }
-                Button(L("spectrum"), systemImage: mode == .spectrum ? "waveform.circle.fill" : "waveform") { flip(.spectrum) }
-                Button(L("equalizer"), systemImage: "slider.vertical.3") { router.sheet = .eq }
-                Button(L("output"), systemImage: "airplay.audio") { router.sheet = .output }
-                Button(L("queue"), systemImage: "list.bullet") { router.sheet = .queue }
-            }.staysAcross(pane)
+            ToolbarItemGroup(placement: .bottomBar) { modes }
         }
     }
-    private func flip(_ m: Mode) { withAnimation(.smooth(duration: 0.3)) { mode = mode == m ? .art : m } }
-}
-
-extension ToolbarContent {
-    /// Next to the tabs of an opened iPhone Duo there is no room for five more buttons, so they stay under the page they belong to.
-    @ToolbarContentBuilder func staysAcross(_ on: Bool) -> some ToolbarContent {
-        #if OLD_SDK
-        self
-        #else
-        if #available(iOS 27.1, *), on { self.axisBehavior(.horizontalOnly) } else { self }
-        #endif
+    @ViewBuilder private func more(_ t: Track) -> some View {
+        TrackMenu(track: t)
+        Section {
+            Button(player.loop != nil ? L("loop_clear") : player.loopStart != nil ? L("loop_b") : L("loop_a"), systemImage: "repeat") { player.markLoop() }
+            Menu(L("speed"), systemImage: "gauge.with.dots.needle.67percent") { SpeedPicker() }
+            SleepMenu()
+            if !player.chapters.isEmpty { Menu(L("chapters"), systemImage: "list.bullet.indent") { ForEach(Array(player.chapters.enumerated()), id: \.offset) { i, c in Button(c.title.isEmpty ? L("track_n", i + 1) : c.title) { player.seek(c.start) } } } }
+        }
     }
+    @ViewBuilder private var modes: some View {
+        Button(L("lyrics"), systemImage: mode == .lyrics ? "quote.bubble.fill" : "quote.bubble") { flip(.lyrics) }
+        Button(L("spectrum"), systemImage: mode == .spectrum ? "waveform.circle.fill" : "waveform") { flip(.spectrum) }
+        Button(L("equalizer"), systemImage: "slider.vertical.3") { router.sheet = .eq }
+        Button(L("output"), systemImage: "airplay.audio") { router.sheet = .output }
+        Button(L("queue"), systemImage: "list.bullet") { router.sheet = .queue }
+    }
+    private func flip(_ m: Mode) { withAnimation(.smooth(duration: 0.3)) { mode = mode == m ? .art : m } }
 }
 
 /// Two equal areas: one above the other, or side by side when the space is wider than tall. On iPhone Duo the system keeps the seam on the fold.
