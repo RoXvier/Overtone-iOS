@@ -108,15 +108,22 @@ enum RepeatMode: Int, Codable { case off, all, one }
     func resume() {
         guard current != nil else { return }
         wantsPlay = true
-        if !output.running { try? output.activate() }
-        if state == .paused, currentSerial == serialOfLoaded, output.running || output.start() { ot_player_pause(output.player, false); state = .playing; tick(true); publish() }
-        else if state != .loading { start(index!, from: position) }
+        if state == .paused, currentSerial == serialOfLoaded {
+            if output.running { carryOn() } else { wake() }
+        } else if state != .loading { start(index!, from: position) }
     }
+    @ObservationIgnored private var waking = false
+    /// Starts the audio hardware again. That can take a moment, so it happens off the main thread, like every other call that touches the unit.
+    private func wake() {
+        guard !waking, index != nil else { return }; waking = true; let my = token, o = output
+        Task { let ok = await onEngine { (try? o.activate()) != nil && o.start() }; waking = false; guard my == token, wantsPlay else { return }; if ok { carryOn() } else { start(index!, from: position) } }
+    }
+    private func carryOn() { ot_player_pause(output.player, false); state = .playing; tick(true); publish() }
     @ObservationIgnored private var serialOfLoaded: Int32 = -2
     func pause() {
         wantsPlay = false; guard state == .playing else { publish(); return }
         ot_player_pause(output.player, true); state = .paused; publish(); persist(); saveResume()
-        let t = token; DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [weak self] in guard let self, self.token == t, self.state == .paused else { return }; self.output.stop(); self.tick(false) }
+        let t = token; DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [weak self] in guard let self, self.token == t, self.state == .paused else { return }; let o = self.output; self.engine.async { o.stop() }; self.tick(false) }
     }
     func next() { guard let i = index else { return }; if i + 1 < queue.count { start(i + 1) } else if repeatMode == .all { start(0) } else { finish() } }
     func previous() { guard let i = index else { return }; if position > 4 || i == 0 && repeatMode != .all { seek(0) } else { start(i > 0 ? i - 1 : queue.count - 1) } }
@@ -193,7 +200,8 @@ enum RepeatMode: Int, Codable { case off, all, one }
             guard my == token else { discard(r, n); return }
             if case .failure(let e) = r { fail(e.text, t); endBackground(); return }
             guard case .success(var o) = r else { return }
-            do { try output.activate() } catch { message = L("err_audio_session"); }
+            let sess = output; if await onEngine({ (try? sess.activate()) == nil }) { message = L("err_audio_session") }
+            guard my == token else { discard(r, n); return }
             Settings.shared.switchDevice(output.route.uid)
             var p = plan(o.info, wantDoP: dopWanted)
             let out = output, asked = p.rate; var actual = await onEngine { out.negotiate(asked) }
@@ -216,7 +224,9 @@ enum RepeatMode: Int, Codable { case off, all, one }
             prune(keep: [use]); if o.info.duration > 0, t.end <= t.start { duration = max(0, o.info.duration - t.start) }
             if t.duration <= 0 || t.sampleRate == 0 || t.codec.isEmpty { adopt(o.info, i) }
             describe(o.info, actual, dop); applyImpulse()
-            if wantsPlay { if output.start() { ot_player_pause(output.player, false); state = .playing } else { state = .paused; message = L("err_audio_session") } } else { state = .paused }
+            let want = wantsPlay, running = want ? await onEngine { out.start() } : false; guard my == token else { return }
+            state = .paused
+            if wantsPlay { if running { ot_player_pause(pl, false); state = .playing } else if want { wantsPlay = false; message = L("err_audio_session") } else { resume() } }
             tick(true); publish(art: fresh); persist(); endBackground(); if fresh { loadSide(t, my) }
         }
     }
@@ -261,6 +271,7 @@ enum RepeatMode: Int, Codable { case off, all, one }
         ticks += 1
         if let s = sleepAt, Date() >= s { sleepAt = nil; pause(); return }
         guard state == .playing else { return }
+        if !output.running { wake(); return }   // stopped underneath us
         var s = OTStatus(); ot_player_status(output.player, &s)
         if let n = nextSerial, s.serial == n { advance(n) }
         guard s.serial == currentSerial else { return }
@@ -337,8 +348,8 @@ enum RepeatMode: Int, Codable { case off, all, one }
         n.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] x in
             let type = (x.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init), opt = (x.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt).map(AVAudioSession.InterruptionOptions.init) ?? []
             MainActor.assumeIsolated { guard let self else { return }
-                if type == .began { self.interrupted = self.isPlaying; if self.isPlaying { self.pause() }; self.output.stop() }
-                else if self.interrupted { self.interrupted = false; if opt.contains(.shouldResume) { try? self.output.activate(); self.resume() } }
+                if type == .began { self.interrupted = self.isPlaying; if self.isPlaying { self.pause() }; let o = self.output; self.engine.async { o.stop() } }
+                else if self.interrupted { self.interrupted = false; if opt.contains(.shouldResume) { self.resume() } }
             }
         }
         n.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] x in
@@ -351,7 +362,7 @@ enum RepeatMode: Int, Codable { case off, all, one }
                 }
             }
         }
-        n.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { guard let self else { return }; self.output.teardown(); self.outRate = 0; if let i = self.index { self.start(i, from: self.position, play: false) } } }
+        n.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { guard let self else { return }; let o = self.output; self.engine.async { o.teardown() }; self.outRate = 0; if let i = self.index { self.start(i, from: self.position, play: false) } } }
         n.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.saveResume(); self?.persist(now: true); Settings.shared.save(); Library.shared.flushUser() } }
     }
     private func routeChanged() { Settings.shared.switchDevice(output.route.uid); path.device = output.route.name; guard index != nil, serialOfLoaded == currentSerial else { return }; start(index!, from: position, play: isPlaying) }

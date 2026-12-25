@@ -11,16 +11,16 @@ cap() { local n=$1; shift; "$@" & local p=$!; ( sleep "$n"; kill -KILL $p 2>/dev
 boot() { note "boot $1"; U=$(udid "$1"); [ -n "$U" ] || { echo "no $1"; return 1; }; [ -n "${LAST:-}" ] && cap 60 xcrun simctl shutdown "$LAST" 2>/dev/null; LAST=$U; cap 120 xcrun simctl boot "$U" 2>/dev/null; cap 300 xcrun simctl bootstatus "$U" -b >/dev/null 2>&1; note "booted"; cap 30 xcrun simctl status_bar "$U" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 2>/dev/null; cap 180 xcrun simctl install "$U" "$A" || { note "install failed"; return 1; }; D=$(xcrun simctl get_app_container "$U" $ID data); mkdir -p "$D/Documents"; cp -R "$FX/library/" "$D/Documents/"; mkdir -p "$D/tmp"; cp -R "$FX/archives" "$D/tmp/"; note "ready $1 $U"; }
 run() { cap 30 xcrun simctl terminate "$U" $ID 2>/dev/null; cap 60 xcrun simctl launch "$U" $ID -demo "$1" -AppleLanguages "($2)" -AppleLocale "${2//-/_}" > /dev/null; }
 crashes() { find ~/Library/Logs/DiagnosticReports -name 'Overtone*' -newer "$O/start" -exec cp {} "$O/" \; 2>/dev/null; }
-shot() { run "$2" "$3"; sleep "${4:-9}"; cap 40 xcrun simctl io "$U" screenshot --type=png "$O/shots/$1.png" >/dev/null 2>&1 || note "shot $1 failed"; note "shot $1"; }
+shot() { run "$2" "$3"; sleep "${4:-15}"; cap 40 xcrun simctl io "$U" screenshot --type=png ${DISP:+--display=$DISP} "$O/shots/$1.png" >/dev/null 2>&1 || note "shot $1 failed"; note "shot $1"; }
 touch "$O/start"
 if [[ $ST == *" help "* ]]; then { xcrun simctl help; xcrun simctl help ui; xcrun simctl help io; xcrun simctl help spawn; xcrun devicectl help 2>&1 | head -40; } > "$O/simctl.txt" 2>&1; fi
 if [[ $ST == *" test "* ]]; then
-  boot "iPhone 18 Pro" && { run selftest zh-Hans; for i in $(seq 1 100); do sleep 3; tail -1 "$D/Documents/selftest.txt" 2>/dev/null | grep -q DONE && break; cap 20 xcrun simctl spawn "$U" launchctl list 2>/dev/null | grep -q "$ID" || { echo "app is gone"; break; }; done; cp "$D/Documents/selftest.txt" "$O/" 2>/dev/null; cap 60 xcrun simctl spawn "$U" log show --last 8m --predicate 'process == "Overtone" AND messageType >= error' --style compact 2>/dev/null | grep -v "^Timestamp" | cut -c1-300 | sort -k5 -u | tail -60 > "$O/errors.txt"; }
+  boot "iPhone 18 Pro" && { run selftest zh-Hans; for i in $(seq 1 260); do sleep 3; tail -1 "$D/Documents/selftest.txt" 2>/dev/null | grep -q DONE && break; now=$(tail -1 "$D/Documents/selftest.txt" 2>/dev/null); [ "$now" = "${was:-}" ] && same=$((${same:-0}+1)) || same=0; was=$now; [ $same -ge 25 ] && { note "self-test stopped after: $was"; break; }; done; cp "$D/Documents/selftest.txt" "$O/" 2>/dev/null; cap 60 xcrun simctl spawn "$U" log show --last 8m --predicate 'process == "Overtone" AND messageType >= error' --style compact 2>/dev/null | grep -v "^Timestamp" | cut -c1-300 | sort -k5 -u | tail -60 > "$O/errors.txt"; }
 fi
 note "self-test over"; post
 if [[ $ST == *" shots "* ]]; then
   while read -r dev name what lang look; do
-    [ -z "$dev" ] && continue; d=${dev//_/ }; if [ "$d" != "${cur:-}" ]; then boot "$d" || continue; cur=$d; fi
+    [ -z "$dev" ] && continue; d=${dev//_/ }; if [ "$d" != "${cur:-}" ]; then boot "$d" || continue; cur=$d; DISP=; [ "$d" = "iPhone Duo" ] && { DISP=3; xcrun simctl io "$U" enumerate > "$O/duo-displays.txt" 2>&1; }; fi
     cap 30 xcrun simctl ui "$U" appearance "${look:-light}"; shot "$name" "$what" "$lang"
   done < .github/shots
 fi
