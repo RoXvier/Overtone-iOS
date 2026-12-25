@@ -1,22 +1,20 @@
-iPhone_Duo+open duo-o-art player zh-Hans dark -playerMode art
-iPhone_Duo+open duo-o-empty home zh-Hant dark -empty
-iPhone_Duo+open duo-o-meters meters zh-Hans light
-iPhone_Duo+open duo-o-lyrics lyrics zh-Hans light
-iPhone_Duo+open duo-o-waterfall-late waterfall zh-Hans dark
-iPhone_Duo+open duo-o-album album zh-Hans light
-iPhone_Duo+open duo-o-smart smart zh-Hans dark
-iPhone_Duo+open duo-o-editor editor zh-Hans light
-iPhone_Duo+open duo-o-dup duplicates zh-Hans dark
-iPhone_Duo+open duo-o-sources sources zh-Hans light
-iPhone_Duo+open duo-o-drives drives zh-Hans dark
-iPhone_Duo+open duo-o-sound sound zh-Hans dark
-iPhone_Duo+open duo-o-search search zh-Hans light
-iPhone_Duo+open duo-o-settings settings en dark
-iPhone_Duo+open duo-o-queue queue zh-Hans light
-iPhone_Duo+open duo-o-big player zh-Hans light:accessibility-large -playerMode art
-iPhone_Duo+tall duo-t-art player zh-Hans light -playerMode art
-iPhone_Duo+half duo-h-art player zh-Hans light -playerMode art
-iPhone_Duo+closed duo-c-art player zh-Hans dark -playerMode art
-iPhone_Duo+closed duo-c-smart smart zh-Hans light
-iPhone_Duo+closed duo-c-sftp sftp zh-Hans dark
-iPhone_Duo+closed duo-c-scope scope zh-Hans light
+iPhone_18_Pro 18p-meters meters zh-Hans light
+iPhone_18_Pro 18p-editor editor zh-Hans dark
+iPhone_18_Pro big-editor editor zh-Hans light:accessibility-large
+iPhone_18_Pro big-dup duplicates zh-Hans light:accessibility-large
+iPhone_18_Pro big-smart playlists zh-Hans light:accessibility-large
+iPhone_18_Pro big-sftp sftp zh-Hans light:accessibility-large
+iPhone_18_Pro big-meters meters zh-Hans light:accessibility-large
+iPhone_18_Pro big-settings settings en light:accessibility-large
+iPhone_18_Pro big-output output en light:accessibility-large
+iPhone_18_Pro 18p-output output zh-Hans light
+iPad_Pro_13-inch_(M5) wide-meters meters zh-Hans light -frame 951x669
+iPad_Pro_13-inch_(M5) wide-editor editor zh-Hans light -frame 951x669
+iPad_Pro_13-inch_(M5) land-meters meters zh-Hans light -frame 874x402
+iPad_Pro_13-inch_(M5) small-meters meters zh-Hans light -frame 375x667
+iPad_Pro_13-inch_(M5) small-dup duplicates en light -frame 375x667
+iPad_Pro_13-inch_(M5) small-editor editor en light -frame 375x667
+iPad_Pro_13-inch_(M5) pad-meters meters zh-Hans dark
+iPad_Pro_13-inch_(M5) pad-smart smart zh-Hans light
+iPad_Pro_13-inch_(M5) pad-dark-home home zh-Hant dark -empty
+iPad_Pro_13-inch_(M5) small-empty home en dark -frame 375x667 -empty
