@@ -30,7 +30,7 @@ import XCTest
     func test3Live() {
         start("player"); sleep(14); XCUIDevice.shared.press(.home); sleep(3); shot("3-island")
         let island = home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)); island.press(forDuration: 1.2); sleep(2); shot("3-island-large")
-        XCUIDevice.shared.press(.home); sleep(1); let lock = NSSelectorFromString("pressLockButton"); if XCUIDevice.shared.responds(to: lock) { XCUIDevice.shared.perform(lock); sleep(2); XCUIDevice.shared.perform(lock); sleep(3); shot("3-lock"); home.swipeUp(); sleep(1); XCUIDevice.shared.press(.home) }
+        XCUIDevice.shared.press(.home); sleep(1); let lock = NSSelectorFromString("pressLockButton"); if XCUIDevice.shared.responds(to: lock) { XCUIDevice.shared.perform(lock); sleep(2); XCUIDevice.shared.perform(lock); sleep(3); shot("3-lock"); let ok = home.buttons["Allow"].firstMatch; if ok.waitForExistence(timeout: 3) { ok.tap() }; sleep(9); shot("3-lock-later"); let n = home.buttons["Next"].firstMatch; if n.exists { n.tap(); sleep(3); shot("3-lock-next") }; home.swipeUp(); sleep(1); XCUIDevice.shared.press(.home) }
     }
     /// Puts the widget on the Home Screen, in three sizes, and presses its button.
     func test4Widget() {
@@ -44,7 +44,7 @@ import XCTest
             sleep(2); for _ in 0..<size { home.swipeLeft(); sleep(1) }; shot("4-gallery-\(size)")
             let add = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch; tap(add, "add"); sleep(2); let done = home.buttons["Done"].firstMatch; if done.exists { done.tap() } else { XCUIDevice.shared.press(.home) }; sleep(3); shot("4-home-\(size)")
         }
-        let b = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Play' OR label CONTAINS 'Pause'")).firstMatch; if b.exists { b.tap(); sleep(3); shot("4-pressed") }
+        let b = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Play' OR label CONTAINS 'Pause'")).firstMatch; if b.exists { b.tap(); sleep(6); shot("4-pressed"); let n = home.buttons.matching(NSPredicate(format: "label == 'Next'")).firstMatch; if n.exists { n.tap(); sleep(6); shot("4-next") } }
         let tree = home.debugDescription; if let o = env["OUT"] { try? tree.write(toFile: o + "/springboard.txt", atomically: true, encoding: .utf8) }
     }
 }

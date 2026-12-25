@@ -106,11 +106,11 @@ struct LockView: View {
         VStack(spacing: 10) {
             HStack(spacing: 12) {
                 Thumb(d: s.thumb, side: 50, radius: 12)
-                VStack(alignment: .leading, spacing: 1) { Text(g.title).font(.headline).lineLimit(1); Text([g.artist, g.spec].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).opacity(0.85).lineLimit(1) }.frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 1) { Text(g.title).font(.headline).lineLimit(1); Text(g.artist).font(.subheadline).opacity(0.85).lineLimit(1) }.frame(maxWidth: .infinity, alignment: .leading)
                 Controls(playing: g.playing, ink: g.ink, size: 34).fixedSize()
             }
             if !s.line.isEmpty { VStack(spacing: 2) { Text(s.line).font(.body.weight(.semibold)).lineLimit(2); if !s.next.isEmpty { Text(s.next).font(.footnote).opacity(0.7).lineLimit(1) } }.multilineTextAlignment(.center).frame(maxWidth: .infinity).id(s.line).transition(.push(from: .bottom)) }
-            if !g.live, g.length > 0 { Bar(g: g) }
+            HStack(spacing: 12) { if !g.live, g.length > 0 { Bar(g: g) }; Text(g.spec).font(.caption2.weight(.semibold)).opacity(0.85).lineLimit(1).fixedSize() }
         }.foregroundStyle(g.ink).padding(16)
     }
 }

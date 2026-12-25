@@ -1,7 +1,18 @@
-iPhone_18_Pro 18p-album album zh-Hant light
-iPhone_18_Pro 18p-songs songs zh-Hans light
-iPhone_18_Pro 18p-home home zh-Hans light
-iPad_Pro_13-inch_(M5) wide-album album zh-Hans light -frame 951x669
-iPad_Pro_13-inch_(M5) wide-home home zh-Hans light -frame 951x669
-iPad_Pro_13-inch_(M5) tall-home home zh-Hans light -frame 669x951
-iPad_Pro_13-inch_(M5) land-player player zh-Hans light -frame 874x402
+iPhone_18_Pro 18p-meters meters zh-Hans light
+iPhone_18_Pro 18p-waterfall-late waterfall zh-Hans light
+iPhone_18_Pro 18p-scope scope zh-Hans light
+iPhone_18_Pro 18p-bars bars zh-Hans light
+iPhone_18_Pro 18p-smart smart zh-Hans light
+iPhone_18_Pro 18p-editor editor zh-Hans dark
+iPhone_18_Pro 18p-editor-en editor en light
+iPhone_18_Pro 18p-dup duplicates zh-Hans light
+iPhone_18_Pro 18p-smb smb zh-Hant light
+iPhone_18_Pro 18p-sftp sftp zh-Hans light
+iPhone_18_Pro 18p-jelly jellyfin zh-HK dark
+iPhone_18_Pro 18p-settings settings zh-Hans light
+iPad_Pro_13-inch_(M5) wide-meters meters zh-Hans light -frame 951x669
+iPad_Pro_13-inch_(M5) wide-dup duplicates zh-Hans light -frame 951x669
+iPad_Pro_13-inch_(M5) tall-waterfall waterfall zh-Hans light -frame 669x951
+iPad_Pro_13-inch_(M5) land-meters meters zh-Hans light -frame 874x402
+iPad_Pro_13-inch_(M5) land-scope scope zh-Hans light -frame 874x402
+iPad_Pro_13-inch_(M5) small-meters meters zh-Hans light -frame 375x667

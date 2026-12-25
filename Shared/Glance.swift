@@ -42,8 +42,10 @@ struct PreviousIntent: AudioPlaybackIntent, LiveActivityIntent { static let titl
     static func previous() async {}
     #else
     private static func ready() async { await Library.shared.load(); Player.shared.restore() }
-    static func toggle() async { await ready(); Player.shared.toggle() }
-    static func next() async { await ready(); Player.shared.next() }
-    static func previous() async { await ready(); Player.shared.previous() }
+    // iOS redraws the widget the moment these return, so they return when the player has got there
+    private static func until(_ f: () -> Bool) async { for _ in 0..<40 where !f() { try? await Task.sleep(for: .milliseconds(50)) } }
+    static func toggle() async { await ready(); let p = Player.shared, was = p.isPlaying; p.toggle(); await until { p.isPlaying != was || p.current == nil } }
+    static func next() async { await ready(); let p = Player.shared; p.next(); await until { p.state != .loading } }
+    static func previous() async { await ready(); let p = Player.shared; p.previous(); await until { p.state != .loading } }
     #endif
 }
