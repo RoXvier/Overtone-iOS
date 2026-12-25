@@ -18,7 +18,7 @@ list(APPEND MPT ${SRC}/openmpt/libopenmpt/libopenmpt_c.cpp ${SRC}/openmpt/libope
   ${SRC}/openmpt/include/miniz/miniz.c ${SRC}/openmpt/include/minimp3/minimp3.c ${SRC}/openmpt/include/stb_vorbis/stb_vorbis.c)
 add_library(openmpt STATIC ${MPT})
 target_include_directories(openmpt PRIVATE ${SRC}/openmpt ${SRC}/openmpt/src ${SRC}/openmpt/common ${SRC}/openmpt/include)
-target_compile_definitions(openmpt PRIVATE LIBOPENMPT_BUILD MPT_WITH_MINIZ MPT_WITH_MINIMP3 MPT_WITH_STBVORBIS STB_VORBIS_NO_PULLDATA_API STB_VORBIS_NO_STDIO)
+target_compile_definitions(openmpt PRIVATE mp3dec_init=ompt_mp3dec_init mp3dec_decode_frame=ompt_mp3dec_decode_frame LIBOPENMPT_BUILD MPT_WITH_MINIZ MPT_WITH_MINIMP3 MPT_WITH_STBVORBIS STB_VORBIS_NO_PULLDATA_API STB_VORBIS_NO_STDIO)
 
 # ---- game-music-emu (NSF, SPC, GBS, VGM, HES, KSS, AY, SAP, GYM)
 file(GLOB GME ${SRC}/gme/gme/*.cpp ${SRC}/gme/gme/ext/*.c)

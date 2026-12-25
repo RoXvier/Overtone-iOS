@@ -5,7 +5,9 @@
 #include <sstream>
 #include <libopenmpt/libopenmpt.h>
 #include "gme.h"
+extern "C" {
 #include "libvgmstream.h"
+}
 #include <sidplayfp/sidplayfp.h>
 #include <sidplayfp/SidTune.h>
 #include <sidplayfp/SidTuneInfo.h>
