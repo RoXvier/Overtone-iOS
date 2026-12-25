@@ -6,6 +6,10 @@
 #include <sys/stat.h>
 #include <errno.h>
 #include <limits.h>
+#include <locale.h>
+#ifdef __APPLE__
+#include <xlocale.h>
+#endif
 struct archive; struct archive_entry;
 struct archive *archive_read_new(void);
 int archive_read_free(struct archive *);
@@ -26,7 +30,7 @@ const char *archive_error_string(struct archive *);
 
 static void make_parents(char *path, size_t from) { for (char *p = path + from; *p; p++) if (*p == '/') { *p = 0; mkdir(path, 0755); *p = '/'; } }
 
-int ot_extract(const char *file, const char *dest, void *ctx, OTNameFn name, OTProgressFn progress, char *err, int errlen) {
+static int extract(const char *file, const char *dest, void *ctx, OTNameFn name, OTProgressFn progress, char *err, int errlen) {
     struct archive *a = archive_read_new(); if (!a) return -1;
     archive_read_support_filter_all(a); archive_read_support_format_all(a);
     int count = 0; struct stat st; double total = stat(file, &st) == 0 && st.st_size > 0 ? (double)st.st_size : 1;
@@ -39,10 +43,16 @@ int ot_extract(const char *file, const char *dest, void *ctx, OTNameFn name, OTP
         char path[PATH_MAX]; if (snprintf(path, sizeof path, "%s/%s", dest, rel) >= (int)sizeof path) continue; make_parents(path, strlen(dest) + 1);
         FILE *o = fopen(path, "wb"); if (!o) continue;
         const void *b; size_t n; int64_t off; int64_t at = 0; int bad = 0;
-        while ((r = archive_read_data_block(a, &b, &n, &off)) == 0) { if (off != at && fseeko(o, off, SEEK_SET)) { bad = 1; break; } if (fwrite(b, 1, n, o) != n) { bad = 1; break; } at = off + (int64_t)n; if (progress && !progress(ctx, (double)archive_filter_bytes(a, -1) / total)) { bad = 2; break; } }
+        while ((r = archive_read_data_block(a, &b, &n, &off)) == 0) { if (!n) continue; if (off != at && fseeko(o, off, SEEK_SET)) { bad = 1; break; } if (fwrite(b, 1, n, o) != n) { bad = 1; break; } at = off + (int64_t)n; if (progress && !progress(ctx, (double)archive_filter_bytes(a, -1) / total)) { bad = 2; break; } }
         fclose(o); if (r != 1) bad = bad ? bad : 1;
         if (bad) { remove(path); if (bad == 2 || r < -20) { if (err) snprintf(err, errlen, "%s", bad == 2 ? "cancelled" : archive_error_string(a) ? archive_error_string(a) : "damaged archive"); archive_read_free(a); return bad == 2 ? count : count ? count : -1; } } else count++;
     }
     if (r < -20 && !count) { if (err) snprintf(err, errlen, "%s", archive_error_string(a) ? archive_error_string(a) : "damaged archive"); count = -1; }
     archive_read_free(a); return count;
+}
+
+// libarchive converts names to the thread's character set and drops those that don't fit, so give it UTF-8 while it works.
+int ot_extract(const char *file, const char *dest, void *ctx, OTNameFn name, OTProgressFn progress, char *err, int errlen) {
+    static const char *names[] = {"UTF-8", "en_US.UTF-8", "C.UTF-8"}; locale_t l = 0; for (int i = 0; i < 3 && !l; i++) l = newlocale(LC_CTYPE_MASK, names[i], 0);
+    locale_t old = l ? uselocale(l) : 0; int n = extract(file, dest, ctx, name, progress, err, errlen); if (l) { uselocale(old); freelocale(l); } return n;
 }

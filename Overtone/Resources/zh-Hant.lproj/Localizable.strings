@@ -72,6 +72,7 @@
 "eq_curve" = "均衡曲線";
 "equalizer" = "參量均衡";
 "err_address" = "這個位址無效";
+"err_archive" = "這個壓縮檔解不開，可能已損壞、有密碼或分了卷";
 "err_archive_empty" = "這個壓縮檔裡沒有可用的檔案";
 "err_audio_session" = "音訊裝置暫時無法使用";
 "err_empty_audio" = "檔案裡沒有聲音資料";

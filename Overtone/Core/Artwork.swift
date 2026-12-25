@@ -24,7 +24,7 @@ struct Cover: @unchecked Sendable { var image: UIImage; var tone: Tone; var gene
 
 /// Standing-wave figures for music without a cover. The same name always gives the same figure.
 enum Chladni {
-    private struct RNG { var s: UInt64; mutating func next() -> Double { s ^= s << 13; s ^= s >> 7; s ^= s << 17; return Double(s % 1_000_003) / 1_000_003 } mutating func pick<T>(_ a: [T]) -> T { a[min(a.count - 1, Int(next() * Double(a.count)))] } }
+    private struct RNG { var s: UInt64; mutating func next() -> Double { s ^= s << 13; s ^= s >> 7; s ^= s << 17; return Double(s % 1_000_003) / 1_000_003 }; mutating func pick<T>(_ a: [T]) -> T { a[min(a.count - 1, Int(next() * Double(a.count)))] } }
     private typealias RGB = (Double, Double, Double)
     private static func hex(_ v: Int) -> RGB { (Double(v >> 16 & 255) / 255, Double(v >> 8 & 255) / 255, Double(v & 255) / 255) }
     private static let pairs: [[Int]] = [[0xE6E9EE, 0xCB3210], [0xEDEFF2, 0x1D2FD0], [0xF2B8C6, 0x23242A], [0xD9C36A, 0x0F2A22], [0xDCE3E8, 0x0B4A45], [0xF1E9D6, 0x7A1430], [0xBFD0E8, 0x1A1F3D], [0xE8E4DA, 0x16181C], [0xF3C14B, 0x2A1740], [0xCFE3D4, 0xA2342A]]

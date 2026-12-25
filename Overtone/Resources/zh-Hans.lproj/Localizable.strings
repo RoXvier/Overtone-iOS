@@ -72,6 +72,7 @@
 "eq_curve" = "均衡曲线";
 "equalizer" = "参量均衡";
 "err_address" = "这个地址无效";
+"err_archive" = "这个压缩包解不开，可能已损坏、有密码或分了卷";
 "err_archive_empty" = "这个压缩包里没有可用的文件";
 "err_audio_session" = "音频设备暂时用不了";
 "err_empty_audio" = "文件里没有声音数据";

@@ -14,7 +14,7 @@ for i,lang in enumerate(['en','zh-Hans','zh-HK','zh-Hant'],1):
     d=out/f'{lang}.lproj'; d.mkdir(parents=True,exist_ok=True)
     (d/'Localizable.strings').write_text(''.join(f'"{r[0]}" = "{esc(r[i])}";\n' for r in rows),'utf-8')
 src=''.join(p.read_text('utf-8') for p in (root/'Overtone').rglob('*.swift'))
-used=set(re.findall(r'\bL\("([a-z0-9_]+)"\s*[,)]',src))|set(re.findall(r'(?:field|number|info)\("([a-z_]+)"',src))|set(re.findall(r'row\("([a-z_]+)", "',src))|{'sort_'+x for x in ('title','artist','year','added')}|{f'filter_{i}' for i in range(6)}|{'loudness_'+x for x in ('off','track','album','auto')}|set(re.findall(r'p\("(preset_[a-z]+)"',src))|{'repeat_all','repeat_one','off'}
+used=set(re.findall(r'\bL\("([a-z0-9_]+)"\s*[,)]',src))|{x for m in re.findall(r'\bL\(([^()"]*\? "[^()]*")\)',src) for x in re.findall(r'"([a-z0-9_]+)"',m)}|set(re.findall(r'(?:field|number|info)\("([a-z_]+)"',src))|set(re.findall(r'row\("([a-z_]+)", "',src))|{'sort_'+x for x in ('title','artist','year','added')}|{f'filter_{i}' for i in range(6)}|{'loudness_'+x for x in ('off','track','album','auto')}|set(re.findall(r'p\("(preset_[a-z]+)"',src))|{'repeat_all','repeat_one','off'}
 used.discard('_')
 missing=used-keys; assert not missing, f'missing: {sorted(missing)}'
 print(len(rows),'strings; unused:',sorted(keys-used))

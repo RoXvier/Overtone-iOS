@@ -285,7 +285,7 @@ struct SleepMenu: View {
     }
 }
 
-struct RoutePicker: UIViewRepresentable { func makeUIView(context: Context) -> AVRoutePickerView { let v = AVRoutePickerView(); v.prioritizesVideoDevices = false; v.tintColor = .label; v.activeTintColor = .label; return v } func updateUIView(_ v: AVRoutePickerView, context: Context) {} }
+struct RoutePicker: UIViewRepresentable { func makeUIView(context: Context) -> AVRoutePickerView { let v = AVRoutePickerView(); v.prioritizesVideoDevices = false; v.tintColor = .label; v.activeTintColor = .label; return v }; func updateUIView(_ v: AVRoutePickerView, context: Context) {} }
 
 struct OutputView: View {
     @Environment(Player.self) private var player; @Environment(Settings.self) private var settings; @Environment(\.dismiss) private var dismiss

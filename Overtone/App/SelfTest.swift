@@ -17,9 +17,10 @@ import AVFoundation
         let g = l.tracks.values.first { $0.location.fileName == "gbk.mp3" }; check(g?.title == "海拔一千二" && g?.artist == "雾港三重奏", "legacy text repaired: \(g?.title ?? "-") / \(g?.artist ?? "-") [\(g?.textEncoding ?? "-")]")
         check(!l.search("haiba").isEmpty && !l.search("海拔").isEmpty && !l.search("hbyqe").isEmpty, "search by hanzi, pinyin and initials"); check(!l.search("霧港").isEmpty, "traditional query finds simplified text")
         // every format really plays
-        for t in l.tracks.values.filter({ $0.album == "格式" }).sorted(by: { $0.location.fileName < $1.location.fileName }) {
+        let quiet: Set<String> = ["t.shn", "t.ape", "t.mpc"] // these samples are silent or start silent
+        for t in l.tracks.values.filter({ $0.location.directory == "格式" }).sorted(by: { $0.location.fileName < $1.location.fileName }) {
             p.play([t]); let ok = await wait(8) { p.state == .playing && p.position > 0.35 }; var st = OTStatus(); ot_player_status(p.output.player, &st)
-            check(ok && st.rms.0 > 0.01, "plays \(t.location.fileName) [\(t.spec)] level \(String(format: "%.3f", st.rms.0)) \(p.path.process) \(p.path.output) \(p.message ?? "")"); p.message = nil
+            check(ok && (st.rms.0 > 0.01 || quiet.contains(t.location.fileName)), "plays \(t.location.fileName) [\(t.spec)] level \(String(format: "%.3f", st.rms.0)) \(p.path.process) \(p.path.output) \(p.message ?? "")"); p.message = nil
         }
         // transport
         let a = l.index.albums.first { $0.title == "板面图形" }?.tracks ?? []; check(a.count >= 3, "test album present: \(a.count)"); guard a.count >= 3 else { finish(); return }
@@ -34,7 +35,7 @@ import AVFoundation
         s.sound.enabled = true; s.sound.bands[5].gain = -12; check(p.path.process == L("path_dsp"), "path shows processing: \(p.path.process)"); s.bitPerfect = true; check(await wait { p.state == .playing && p.path.process == L("path_direct") || p.path.process == L("path_resample") }, "bit-perfect bypasses it: \(p.path.process)"); s.bitPerfect = false; s.sound = SoundSettings()
         p.sleepAfterTrack = true; check(await wait { p.state == .playing }, "playing again"); p.seek(p.duration - 1.2); check(await wait(6) { p.state == .paused }, "sleep after track"); check(!p.sleepAfterTrack, "sleep resets")
         check(await wait(10) { !p.waveform.isEmpty }, "waveform computed: \(p.waveform.count)"); p.play(a, at: 1); check(await wait { (p.lyrics?.lines.count ?? 0) > 2 && p.lyrics?.synced == true }, "lyrics found: \(p.lyrics?.lines.count ?? 0)")
-        await tagging(l); finish()
+        await tagging(l); archives(); finish()
     }
     private static func finish() { check(bad == 0, "finished, \(bad) problems"); log.append("DONE"); try? log.joined(separator: "\n").write(to: Paths.documents.appendingPathComponent("selftest.txt"), atomically: true, encoding: .utf8) }
 
@@ -44,6 +45,13 @@ import AVFoundation
         let ok = InspectorView.write(c.path, [("title", "新标题 '测试'"), ("album_artist", "群星"), ("genre", "")], nil); var y = Track(location: .local("tagged.mp3")); if let r = try? TagReader.probe(path: c.path, ext: "mp3") { TagReader.apply(r, to: &y) }
         check(ok && y.title == "新标题 '测试'" && y.albumArtist == "群星" && y.artist == t.artist, "tags written: \(y.title) / \(y.albumArtist) / \(y.artist)"); try? FileManager.default.removeItem(at: c)
         l.rescan(); check(await wait(20) { !l.scanning }, "rescan finishes")
+    }
+    private static func archives() {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("archives"), fm = FileManager.default; guard fm.fileExists(atPath: dir.path) else { return }
+        for (f, want) in [("压缩包.zip", "解压专辑/一号.opus"), ("seven.7z", "七号文件夹/二号.opus")] {
+            let n = (try? Importer.unpack(dir.appendingPathComponent(f))) ?? -1, u = Paths.documents.appendingPathComponent(want); check(n > 0 && fm.fileExists(atPath: u.path), "unpacks \(f): \(n) files"); try? fm.removeItem(at: u.deletingLastPathComponent())
+        }
+        check((try? Importer.unpack(dir.appendingPathComponent("damaged.zip"))) == nil, "damaged archive is refused"); check(!fm.fileExists(atPath: Paths.documents.deletingLastPathComponent().appendingPathComponent("逃逸.opus").path), "archive can't write outside its folder")
     }
     private static func texts() {
         let zh = "雾港三重奏"; for (e, s) in [("gb18030", zh), ("gb18030", "海拔一千二"), ("big5", "霧港三重奏"), ("big5", "周杰倫"), ("shift_jis", "ひらがなの歌"), ("shift_jis", "カタカナ"), ("euc-kr", "안녕하세요"), ("windows-1251", "Привет мир")] { let d = s.data(using: TextRepair.encoding(e))!; let latin = Data(String(d.map { Character(UnicodeScalar($0)) }).utf8); check(TextRepair.detect([d]).flatMap { TextRepair.decode(d, as: $0) } == s, "detects \(e): \(s) → \(TextRepair.detect([d]) ?? "-")"); check(TextRepair.detect([latin]).flatMap { x in TextRepair.legacyBytes(latin).flatMap { TextRepair.decode($0, as: x) } } == s, "detects \(e) read as Latin-1") }

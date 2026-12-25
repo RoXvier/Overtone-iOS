@@ -47,7 +47,7 @@ import Foundation
             let parts = s.replacingOccurrences(of: "\\", with: "/").components(separatedBy: "/").filter { !$0.isEmpty && $0 != "." && $0 != ".." && $0 != "__MACOSX" && !$0.hasPrefix("._") }; guard !parts.isEmpty, !s.contains("__MACOSX") else { return false }
             let p = parts.joined(separator: "/"); guard p.utf8.count < Int(cap) - 1 else { return false }; _ = p.withCString { strlcpy(out, $0, Int(cap)) }; return true
         }, nil, &err, 256)
-        guard n > 0 else { throw Bad(text: n == 0 ? L("err_archive_empty") : String(cString: err)) }
+        guard n > 0 else { throw Bad(text: L(n == 0 ? "err_archive_empty" : "err_archive")) }
         // an archive holding one folder needs no second one around it
         let top = (try? FileManager.default.contentsOfDirectory(at: tmp, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
         if top.count == 1, (try? top[0].resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true, let d = free(Paths.documents.appendingPathComponent(top[0].lastPathComponent, isDirectory: true), like: nil) { try FileManager.default.moveItem(at: top[0], to: d) } else { try FileManager.default.moveItem(at: tmp, to: dest) }
