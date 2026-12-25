@@ -62,7 +62,7 @@ import Foundation
             check(songs.map(\.name) == names && names.count == 7, "\(k) album in order: \(songs.count) songs"); check(album.contains { $0.kind == .beside && $0.name.hasSuffix(".lrc") }, "\(k) keeps the lyrics file in sight")
             guard let t = songs.dropFirst().first?.track, case .remote(_, let p) = t.location else { return }; check(t.location.ext == "flac" && t.displayTitle == "02 七分之一处", "\(k) song named \(t.displayTitle)")
             // streaming, at any position
-            let want = try Data(contentsOf: local.appendingPathComponent(names[1])), f = try await r.feed(p)
+            let want = try Data(contentsOf: local.appendingPathComponent(names[1])); if s.kind.isCloud, s.kind != .mega { _ = try await CloudKeys.shared.access(s, renew: true) }; let f = try await r.feed(p)
             let bad = await Task.detached { () -> String? in
                 let b = ByteStream(f); defer { b.cancel() }; guard b.open() else { return "open: \(b.failure ?? "-")" }; guard b.length == Int64(want.count), !b.isLive else { return "length \(b.length)" }
                 var buf = [UInt8](repeating: 0, count: 70000); let io = b.pointer.pointee

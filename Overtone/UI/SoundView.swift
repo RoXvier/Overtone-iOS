@@ -13,7 +13,7 @@ struct SoundView: View {
                 Button { router.sheet = .output } label: { PathStrip() }.buttonStyle(.plain)
                 card { Toggle(isOn: $s.bitPerfect) { title(L("bit_perfect"), L("bit_perfect_short")) } }
                 VStack(alignment: .leading, spacing: 14) {
-                    HStack { Text(L("equalizer")).font(.title2.weight(.semibold)); Spacer(); Toggle(L("equalizer"), isOn: $s.sound.enabled).labelsHidden() }
+                    HStack { Text(L("equalizer")).font(.title2.weight(.semibold)); Spacer(); Toggle(L("equalizer"), isOn: $s.sound.enabled).labelsHidden().fixedSize().padding(.trailing, 4) }
                     EQGraph(bands: $s.sound.bands, pick: $pick, on: settings.sound.enabled).frame(height: 210)
                     HStack { Text(L("preamp_db", settings.sound.effectivePreamp)).font(.footnote.weight(.semibold).monospacedDigit()).foregroundStyle(Color.quiet); Spacer(); if let i = pick, settings.sound.bands.indices.contains(i) { let b = settings.sound.bands[i]; Text("\(hz(b.freq)) · \(String(format: "%+.1f dB", b.gain)) · Q \(String(format: "%.2f", b.q))").font(.footnote.weight(.semibold).monospacedDigit()) } }
                     if let i = pick, settings.sound.bands.indices.contains(i) { BandEditor(band: $s.sound.bands[i]) { settings.sound.bands.remove(at: i); pick = nil } }
