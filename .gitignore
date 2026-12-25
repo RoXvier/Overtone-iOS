@@ -1,0 +1,6 @@
+Native/.src
+Native/out
+.DS_Store
+build/
+DerivedData/
+xcuserdata/

@@ -1,0 +1,39 @@
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          xcodebuild -version; swift --version; xcrun --sdk iphoneos --show-sdk-version
+          mkdir -p report
+          xcrun simctl list devices available > report/devices.txt
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          for m in SwiftUI SwiftUICore; do
+            f=$(ls "$SDK/System/Library/Frameworks/$m.framework/Modules/$m.swiftmodule/arm64e-apple-ios.swiftinterface" "$SDK/System/Library/Frameworks/$m.framework/Modules/$m.swiftmodule/arm64-apple-ios.swiftinterface" 2>/dev/null | head -1)
+            grep -n -A14 -E 'ArrangementView|ReservedRegion|reservedRegions|HingeContext|onHingeChange|toolbarVerticalBehavior|toolbarVerticalEdge|splitArrangement|func glassEffect|struct Glass|tabViewBottomAccessory|TabViewBottomAccessory|ToolbarOverflowMenu|defaultTabBarPlacement' "$f" > report/$m.txt || true
+          done
+      - id: native
+        uses: actions/cache@v4
+        with:
+          path: Native/out
+          key: native-${{ hashFiles('Native/**') }}
+      - name: Native libraries
+        if: steps.native.outputs.cache-hit != 'true'
+        run: |
+          Native/build-all.sh iphoneos
+          Native/build-all.sh iphonesimulator
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report
+          path: report
