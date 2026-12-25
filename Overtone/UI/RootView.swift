@@ -9,19 +9,24 @@ struct RootView: View {
         @Bindable var router = router
         GeometryReader { g in
             // three arrangements, chosen by the room there is, never by the model
-            let regular = hSize == .regular, halves = regular && g.size.width >= 820 && g.size.width < 1000 && g.size.width > g.size.height, side = regular && g.size.width >= 1000
-            TabView(selection: $router.pane) {
-                Tab(L("library"), systemImage: "books.vertical", value: Pane.library) { Shell(path: $router.library, halves: halves) { LibraryHome() } }
-                Tab(L("sources"), systemImage: "externaldrive.connected.to.line.below", value: Pane.sources) { Shell(path: $router.sources, halves: halves) { SourcesView() } }
-                Tab(L("sound"), systemImage: "slider.vertical.3", value: Pane.sound) { Shell(path: .constant(NavigationPath()), halves: halves) { SoundView() } }
-                Tab(value: Pane.search, role: .search) { Shell(path: $router.search, halves: halves) { SearchView() } }
+            let regular = hSize == .regular, halves = regular && g.size.width >= 820 && g.size.width < 1000 && g.size.width > g.size.height && g.size.height >= 520, side = regular && g.size.width >= 1000
+            HStack(spacing: 0) {
+                TabView(selection: $router.pane) {
+                    Tab(L("library"), systemImage: "books.vertical", value: Pane.library) { Shell(path: $router.library) { LibraryHome() } }
+                    Tab(L("sources"), systemImage: "externaldrive.connected.to.line.below", value: Pane.sources) { Shell(path: $router.sources) { SourcesView() } }
+                    Tab(L("sound"), systemImage: "slider.vertical.3", value: Pane.sound) { Shell(path: .constant(NavigationPath())) { SoundView() } }
+                    Tab(value: Pane.search, role: .search) { Shell(path: $router.search) { SearchView() } }
+                }
+                .tabViewStyle(.sidebarAdaptable).tabBarMinimizeBehavior(.onScrollDown)
+                .modifier(Accessory(on: !(halves || side) && player.current != nil, zoom: zoom))
+                .environment(\.horizontalSizeClass, halves ? .compact : hSize)
+                .inspector(isPresented: .constant(side)) { NowPlayingView(pane: true).inspectorColumnWidth(min: 320, ideal: 366, max: 420) }
+                // two pages like an open book: exactly half each, so the seam of iPhone Duo falls between them
+                if halves { NowPlayingView(pane: true).frame(width: (g.size.width + g.safeAreaInsets.leading + g.safeAreaInsets.trailing) / 2 - g.safeAreaInsets.trailing) }
             }
-            .tabViewStyle(.sidebarAdaptable).tabBarMinimizeBehavior(.onScrollDown)
-            .modifier(Accessory(on: !(halves || side) && player.current != nil, zoom: zoom))
-            .inspector(isPresented: .constant(side)) { NowPlayingView(pane: true).inspectorColumnWidth(min: 320, ideal: 366, max: 420) }
             .onChange(of: halves || side, initial: true) { _, w in router.wide = w; if w { router.playing = false } }
         }
-        .fullScreenCover(isPresented: $router.playing) { NowPlayingView(pane: false).navigationTransition(.zoom(sourceID: "player", in: zoom)).sheet(item: $router.sheet) { SheetView(kind: $0) }.modifier(Message()) }
+        .fullScreenCover(isPresented: $router.playing) { NowPlayingView(pane: false).frame(width: Demo.size?.width, height: Demo.size?.height).navigationTransition(.zoom(sourceID: "player", in: zoom)).sheet(item: $router.sheet) { SheetView(kind: $0) }.modifier(Message()) }
         .sheet(item: Binding(get: { router.playing ? nil : router.sheet }, set: { router.sheet = $0 })) { SheetView(kind: $0) }
         .alert(L("new_playlist"), isPresented: Binding(get: { router.newPlaylist != nil }, set: { if !$0 { router.newPlaylist = nil } })) {
             TextField(L("name"), text: $name)
@@ -55,15 +60,10 @@ struct Message: ViewModifier {
     }
 }
 
-/// One tab. When there is room for two halves the player keeps the trailing one and the system aligns both to the fold.
+/// One tab.
 struct Shell<Content: View>: View {
-    @Binding var path: NavigationPath; let halves: Bool; @ViewBuilder var content: () -> Content
-    var body: some View {
-        if halves {
-            NavigationSplitView(columnVisibility: .constant(.all)) { stack.navigationSplitViewColumnWidth(min: 380, ideal: 460, max: 520).toolbar(removing: .sidebarToggle) } detail: { NowPlayingView(pane: true) }.navigationSplitViewStyle(.balanced)
-        } else { stack }
-    }
-    private var stack: some View { NavigationStack(path: $path) { content().navigationDestination(for: Route.self) { Destination(route: $0) } } }
+    @Binding var path: NavigationPath; @ViewBuilder var content: () -> Content
+    var body: some View { NavigationStack(path: $path) { content().navigationDestination(for: Route.self) { Destination(route: $0) } } }
 }
 
 struct Destination: View {

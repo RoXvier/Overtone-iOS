@@ -22,7 +22,7 @@ struct InspectorView: View {
             if garbled || track.textEncoding != nil || !encoding.isEmpty { Section { LazyVGrid(columns: [GridItem(.adaptive(minimum: 118), spacing: 8)], spacing: 8) { ForEach(TextRepair.choices, id: \.id) { c in Button { choose(c.id) } label: { Text(c.name).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).frame(height: 44).background(encoding == c.id ? Color.primary : Color.quiet.opacity(0.14), in: Capsule()).foregroundStyle(encoding == c.id ? Color.ground : Color.primary) }.buttonStyle(.plain).accessibilityAddTraits(encoding == c.id ? .isSelected : []) } }.padding(.vertical, 4) } header: { Text(L("text_encoding")) } footer: { Text(L("text_encoding_text")) } }
             Section(L("tags")) {
                 field("title", $t.title); field("artist", $t.artist); field("album", $t.album); field("album_artist", $t.albumArtist); field("composer", $t.composer); field("genre", $t.genre); field("date", $t.date); number("track_no", $t.trackNo); number("disc_no", $t.discNo); field("comment", $t.comment)
-                if editable, peers.count > 1 { Toggle(L("apply_album", peers.count), isOn: $whole) }
+                if editable, peers.count > 1 { Toggle(L("apply_album", peers.count), isOn: $whole).tint(Color.signal) }
                 if !editable { Text(track.cue != nil ? L("no_edit_cue") : L("no_edit")).font(.footnote).foregroundStyle(.secondary) }
             }
             if editable { Section(L("lyrics")) { TextField(L("lyrics_prompt"), text: $lyric, axis: .vertical).lineLimit(3...8).font(.callout) } }

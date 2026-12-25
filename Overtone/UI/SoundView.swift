@@ -11,9 +11,9 @@ struct SoundView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 Button { router.sheet = .output } label: { PathStrip() }.buttonStyle(.plain)
-                card { Toggle(isOn: $s.bitPerfect) { title(L("bit_perfect"), L("bit_perfect_short")) } }
+                card { Toggle(isOn: $s.bitPerfect) { title(L("bit_perfect"), L("bit_perfect_short")) }.tint(Color.signal) }
                 VStack(alignment: .leading, spacing: 14) {
-                    HStack { Text(L("equalizer")).font(.title2.weight(.semibold)); Spacer(); Toggle(L("equalizer"), isOn: $s.sound.enabled).labelsHidden().fixedSize().padding(.trailing, 4) }
+                    HStack { Text(L("equalizer")).font(.title2.weight(.semibold)); Spacer(); Toggle(L("equalizer"), isOn: $s.sound.enabled).labelsHidden().fixedSize().tint(Color.signal).padding(.trailing, 4) }
                     EQGraph(bands: $s.sound.bands, pick: $pick, on: settings.sound.enabled).frame(height: 210)
                     HStack { Text(L("preamp_db", settings.sound.effectivePreamp)).font(.footnote.weight(.semibold).monospacedDigit()).foregroundStyle(Color.quiet); Spacer(); if let i = pick, settings.sound.bands.indices.contains(i) { let b = settings.sound.bands[i]; Text("\(hz(b.freq)) · \(String(format: "%+.1f dB", b.gain)) · Q \(String(format: "%.2f", b.q))").font(.footnote.weight(.semibold).monospacedDigit()) } }
                     if let i = pick, settings.sound.bands.indices.contains(i) { BandEditor(band: $s.sound.bands[i]) { settings.sound.bands.remove(at: i); pick = nil } }
@@ -29,7 +29,7 @@ struct SoundView: View {
                     line { Toggle(isOn: $s.usePerDevice) { title(L("per_device"), player.output.route.name) } }
                 }.opacity(settings.bitPerfect ? 0.45 : 1).disabled(settings.bitPerfect)
                 VStack(spacing: 0) {
-                    line { Picker(selection: $s.loudness) { ForEach(LoudnessMode.allCases, id: \.self) { Text(L("loudness_" + $0.rawValue)).tag($0) } } label: { title(L("loudness"), L("loudness_text")) } }
+                    line { HStack { title(L("loudness"), L("loudness_text")); Spacer(minLength: 8); Picker(L("loudness"), selection: $s.loudness) { ForEach(LoudnessMode.allCases, id: \.self) { Text(L("loudness_" + $0.rawValue)).tag($0) } }.labelsHidden().fixedSize().tint(.primary) } }
                     line { VStack(alignment: .leading, spacing: 6) { HStack { Text(L("crossfade")); Spacer(); Text(settings.crossfade == 0 ? L("gapless") : String(format: "%.0f s", settings.crossfade)).foregroundStyle(Color.quiet).monospacedDigit() }; Slider(value: $s.crossfade, in: 0...12, step: 1).tint(.primary).accessibilityLabel(L("crossfade")) } }
                     line { HStack { Text(L("speed")); Spacer(); Menu(times(settings.speed)) { SpeedPicker() }.tint(.primary) } }
                 }.font(.body.weight(.medium)).opacity(settings.bitPerfect ? 0.45 : 1).disabled(settings.bitPerfect)
@@ -115,7 +115,7 @@ struct BandEditor: View {
     @Binding var band: EQBand; let remove: () -> Void
     var body: some View {
         VStack(spacing: 8) {
-            HStack { Picker(L("filter_type"), selection: $band.type) { ForEach(0..<6, id: \.self) { Text(L("filter_\($0)")).tag(Int32($0)) } }.labelsHidden().tint(.primary); Spacer(); Toggle(L("on"), isOn: $band.on).labelsHidden(); Button(L("delete"), systemImage: "trash", action: remove).labelStyle(.iconOnly).frame(width: 44, height: 44) }
+            HStack { Picker(L("filter_type"), selection: $band.type) { ForEach(0..<6, id: \.self) { Text(L("filter_\($0)")).tag(Int32($0)) } }.labelsHidden().tint(.primary); Spacer(); Toggle(L("on"), isOn: $band.on).labelsHidden().tint(Color.signal); Button(L("delete"), systemImage: "trash", action: remove).labelStyle(.iconOnly).frame(width: 44, height: 44) }
             row(L("frequency"), Binding(get: { log10(band.freq) }, set: { band.freq = pow(10, $0).rounded() }), log10(20)...log10(20000), hz(band.freq))
             if band.type < 3 { row(L("gain"), $band.gain, -15...15, String(format: "%+.1f dB", band.gain)) }
             row("Q", Binding(get: { log10(band.q) }, set: { band.q = pow(10, $0) }), log10(0.1)...log10(12), String(format: "%.2f", band.q))

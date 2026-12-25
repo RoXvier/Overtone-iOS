@@ -33,7 +33,7 @@ import AVFoundation
         p.playNext([a[0]]); check(p.queue[2].track.id == a[0].id, "play next"); p.removeUpNext(at: IndexSet(integer: 0)); check(p.queue.map(\.track.id) == a.map(\.id), "remove from queue")
         for v in [1.5, 0.75, 1.0] { s.speed = v; let q = p.position, t0 = Date(); try? await Task.sleep(for: .seconds(1.6)); let r = (p.position - q) / Date().timeIntervalSince(t0); check(abs(r - v) < 0.35, "speed \(v): ran at \(String(format: "%.2f", r))") }
         s.sound.enabled = true; s.sound.bands[5].gain = -12; check(p.path.process == L("path_dsp"), "path shows processing: \(p.path.process)"); s.bitPerfect = true; check(await wait { p.state == .playing && p.path.process == L("path_direct") || p.path.process == L("path_resample") }, "bit-perfect bypasses it: \(p.path.process)"); s.bitPerfect = false; s.sound = SoundSettings()
-        p.sleepAfterTrack = true; check(await wait { p.state == .playing }, "playing again"); p.seek(p.duration - 1.2); check(await wait(6) { p.state == .paused }, "sleep after track"); check(!p.sleepAfterTrack, "sleep resets")
+        p.sleepAfterTrack = true; check(await wait { p.state == .playing }, "playing again"); p.seek(p.duration - 1.2); check(await wait(6) { p.state == .paused }, "sleep after track"); check(!p.sleepAfterTrack, "sleep resets"); check(p.current?.id != nil && p.position < 0.5, "waits at the start of the next track: \(p.current?.title ?? "-") \(p.position)")
         check(await wait(10) { !p.waveform.isEmpty }, "waveform computed: \(p.waveform.count)"); p.play(a, at: 1); check(await wait { (p.lyrics?.lines.count ?? 0) > 2 && p.lyrics?.synced == true }, "lyrics found: \(p.lyrics?.lines.count ?? 0)")
         await tagging(l); archives(); await drives(); finish()
     }
@@ -52,8 +52,8 @@ import AVFoundation
     }
     private static func archives() {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("archives"), fm = FileManager.default; guard fm.fileExists(atPath: dir.path) else { return }
-        for (f, want) in [("压缩包.zip", "解压专辑/一号.opus"), ("seven.7z", "七号文件夹/二号.opus")] {
-            let n = (try? Importer.unpack(dir.appendingPathComponent(f))) ?? -1, u = Paths.documents.appendingPathComponent(want); check(n > 0 && fm.fileExists(atPath: u.path), "unpacks \(f): \(n) files"); try? fm.removeItem(at: u.deletingLastPathComponent())
+        for (f, want) in [("压缩包.zip", "压缩包/解压专辑/一号.opus"), ("seven.7z", "七号文件夹/二号.opus")] {
+            let n = (try? Importer.unpack(dir.appendingPathComponent(f))) ?? -1, u = Paths.documents.appendingPathComponent(want); check(n > 0 && fm.fileExists(atPath: u.path), "unpacks \(f): \(n) files"); try? fm.removeItem(at: Paths.documents.appendingPathComponent(String(want.split(separator: "/")[0])))
         }
         check((try? Importer.unpack(dir.appendingPathComponent("damaged.zip"))) == nil, "damaged archive is refused"); check(!fm.fileExists(atPath: Paths.documents.deletingLastPathComponent().appendingPathComponent("逃逸.opus").path), "archive can't write outside its folder")
     }

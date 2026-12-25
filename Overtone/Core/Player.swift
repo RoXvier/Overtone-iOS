@@ -300,7 +300,7 @@ enum RepeatMode: Int, Codable { case off, all, one }
         // a dropped connection looks like an early end
         if let t = current, t.location.isRemote, !live, duration > 10, position < duration - 6, retries < 3 { retries += 1; start(index!, from: position); return }
         saveResume(finished: true)
-        if sleepAfterTrack { sleepAfterTrack = false; if let i = index, i + 1 < queue.count { start(i + 1, play: false) }; stopAtEnd(); return }
+        if sleepAfterTrack { sleepAfterTrack = false; stopAtEnd(); if let i = nextIndex() { start(i, play: false) } else { finish() }; return }
         if let i = nextIndex() { start(i, from: 0) } else { finish() }
     }
     private func finish() { stopAtEnd(); position = 0; if !queue.isEmpty { index = 0; duration = queue[0].track.duration; waveform = []; lyrics = nil; chapters = []; loadSide(queue[0].track, token) }; publish(art: true); persist() }

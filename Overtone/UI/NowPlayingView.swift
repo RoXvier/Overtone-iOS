@@ -33,7 +33,7 @@ struct NowPlayingView: View {
     private func content(_ t: Track) -> some View {
         ZStack {
             Backdrop(track: t, cover: cover, tone: tone, hidden: mode != .art).ignoresSafeArea()
-            Halves { upper(t) } lower: { Controls(track: t, tone: tone) }
+            Halves(pane: pane) { upper(t) } lower: { Controls(track: t, tone: tone) }
         }
         .foregroundStyle(tone.ink).tint(tone.ink)
     }
@@ -74,17 +74,19 @@ struct NowPlayingView: View {
 
 /// Two equal areas: one above the other, or side by side when the space is wider than tall. On iPhone Duo the system keeps the seam on the fold.
 struct Halves<A: View, B: View>: View {
-    @ViewBuilder var upper: () -> A; @ViewBuilder var lower: () -> B
+    var pane = false; @ViewBuilder var upper: () -> A; @ViewBuilder var lower: () -> B
     var body: some View {
         #if OLD_SDK
         plain
         #else
-        if #available(iOS 27.1, *) { ArrangementView { upper().frame(maxWidth: .infinity, maxHeight: .infinity) } secondary: { lower().frame(maxWidth: .infinity, maxHeight: .infinity) }.arrangementViewStyle(.split) }
+        if #available(iOS 27.1, *), !pane { ArrangementView { upper().frame(maxWidth: .infinity, maxHeight: .infinity) } secondary: { lower().frame(maxWidth: .infinity, maxHeight: .infinity) }.arrangementViewStyle(.split) }
         else { plain }
         #endif
     }
+    /// Side by side only when both parts get the width the controls need.
+    static func across(_ s: CGSize) -> Bool { s.width > s.height && s.width >= 640 }
     private var plain: some View {
-        GeometryReader { g in let l = g.size.width > g.size.height ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0)); l { upper().frame(maxWidth: .infinity, maxHeight: .infinity); lower().frame(maxWidth: .infinity, maxHeight: .infinity) } }
+        GeometryReader { g in let l = Self.across(g.size) ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0)); l { upper().frame(maxWidth: .infinity, maxHeight: .infinity); lower().frame(maxWidth: .infinity, maxHeight: .infinity) } }
     }
 }
 
@@ -94,7 +96,7 @@ struct Backdrop: View {
     @State private var tall: UIImage? = nil; @State private var tallFor = ""
     var body: some View {
         GeometryReader { g in
-            let wide = g.size.width > g.size.height
+            let wide = g.size.width > g.size.height && g.size.width >= 640
             ZStack(alignment: .topLeading) {
                 tone.color
                 if let c = cover {
@@ -227,6 +229,8 @@ struct LyricsView: View {
                         }
                     }.padding(.horizontal, 24).padding(.vertical, 40)
                 }.scrollIndicators(.hidden)
+                    // lines fade out before they reach the buttons at the top
+                    .mask { VStack(spacing: 0) { LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 36); Color.black; LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 24) } }
                     .onChange(of: now, initial: true) { _, n in if let n { withAnimation(.smooth(duration: 0.45)) { r.scrollTo(n, anchor: .init(x: 0, y: 0.38)) } } }
             }
         }
@@ -301,8 +305,8 @@ struct OutputView: View {
         Form {
             Section { HStack(spacing: 14) { Image(systemName: r.isUSB ? "cable.connector" : r.isWireless ? "wave.3.right" : r.type == "Speaker" ? "speaker.wave.2" : "headphones").font(.title2).frame(width: 34); VStack(alignment: .leading) { Text(r.name.isEmpty ? L("no_device") : r.name).font(.headline); Text(player.path.output.isEmpty ? L("ready") : player.path.output).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary) }; Spacer(); RoutePicker().frame(width: 44, height: 44).accessibilityLabel(L("choose_device")) } }
             Section(L("signal_path")) { LabeledContent(L("path_source"), value: player.path.source.isEmpty ? "–" : player.path.source); LabeledContent(L("path_process"), value: player.path.process.isEmpty ? "–" : player.path.process); LabeledContent(L("output"), value: player.path.output.isEmpty ? "–" : player.path.output) }
-            Section { Toggle(L("bit_perfect"), isOn: $s.bitPerfect); Toggle(L("follow_rate"), isOn: $s.followRate) } footer: { Text(L("bit_perfect_text")) }
-            Section { Toggle(L("dop"), isOn: $s.dop); Picker(L("dsd_rate"), selection: $s.dsdRate) { Text("88.2 kHz").tag(88200); Text("176.4 kHz").tag(176400); Text("352.8 kHz").tag(352800) } } header: { Text("DSD") } footer: { Text(L("dop_text")) }
+            Section { Toggle(L("bit_perfect"), isOn: $s.bitPerfect).tint(Color.signal); Toggle(L("follow_rate"), isOn: $s.followRate).tint(Color.signal) } footer: { Text(L("bit_perfect_text")) }
+            Section { Toggle(L("dop"), isOn: $s.dop).tint(Color.signal); Picker(L("dsd_rate"), selection: $s.dsdRate) { Text("88.2 kHz").tag(88200); Text("176.4 kHz").tag(176400); Text("352.8 kHz").tag(352800) } } header: { Text("DSD") } footer: { Text(L("dop_text")) }
         }.navigationTitle(L("output")).toolbarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("done"), systemImage: "checkmark") { dismiss() } } }
     }
 }
