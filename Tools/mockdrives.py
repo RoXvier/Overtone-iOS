@@ -66,6 +66,7 @@ class H(BaseHTTPRequestHandler):
         except Exception as e: import traceback; traceback.print_exc(); self.out(500,{'mock':str(e)})
     def route(self,host,path,q,body):
         form=dict(parse_qsl(body.decode(errors='replace'))) if b'grant_type' in body else {}
+        if host=='mock' and path=='/cut': return self.out(200,{'r':os.system(os.environ.get('CUT','true'))})
         if host=='mock': return self.out(200,dict(state,keys={k:v for k,v in keys.items()},log=len(LOG),cross=state.get('cross',0))) if path=='/state' else self.out(200,(mfa.update(on=q.get('on')=='1'),{})[1]) if path=='/mfa' else self.out(200,([k.update(left=0) for k in keys.values()],{})[1])
         for h,p,who in (('oauth2.googleapis.com','/token','google'),('api.dropboxapi.com','/oauth2/token','dropbox'),('login.microsoftonline.com','/common/oauth2/v2.0/token','microsoft'),('openapi.baidu.com','/oauth/2.0/token','baidu')):
             if host==h and path==p:
@@ -176,6 +177,24 @@ class H(BaseHTTPRequestHandler):
             if m=='getArtist': return ok({'artist':{'album':[{'id':n['id'],'name':n['name']} for n in al if nodes[n['parent']]['name']=='雾港三重奏']}})
             if m=='getAlbum': n=nodes[q['id']]; return ok({'album':{'id':n['id'],'name':n['name'],'artist':'雾港三重奏','song':[{'id':k['id'],'title':k['name'][3:-5],'artist':'雾港三重奏','album':n['name'],'track':int(k['name'][:2]),'duration':10,'bitRate':900,'size':k['size'],'suffix':k['name'].rsplit('.',1)[1],'samplingRate':44100,'bitDepth':16,'coverArt':n['id']} for k in kids(n['id']) if k['name'][:2].isdigit() and not k['name'].endswith('.lrc')]}})
             if m=='stream': assert q['format']=='raw'; return self.file(nodes[q['id']])
+        if host=='jelly.example.com':
+            path=path.removeprefix('/base'); tok=re.search(r'Token="([^"]*)"',self.headers.get('Authorization') or ''); al=[n for n in nodes.values() if n['dir'] and any(not k['dir'] and k['name'].endswith(('.flac','.mp3','.opus')) for k in kids(n['id'])) and n['id']!=root]
+            if path=='/Users/AuthenticateByName':
+                b=json.loads(body); assert 'DeviceId=' in self.headers['Authorization']
+                if b['Username']!='me' or b['Pw']!='jelly pw': return self.out(401,b'')
+                return self.out(200,{'AccessToken':grant('jelly'),'User':{'Id':'u1','Name':'me'}})
+            if not tok or not self.auth('jelly',tok[1]): return self.out(401,b'')
+            page=lambda l:self.out(200,{'Items':l[int(q.get('startIndex',0)):][:min(3,int(q.get('limit',99)))] if False else l[int(q.get('startIndex',0)):][:int(q.get('limit',99))],'TotalRecordCount':len(l)})
+            alb=lambda n:{'Id':n['id'],'Name':n['name'],'Type':'MusicAlbum','AlbumArtist':nodes[n['parent']]['name'],'ProductionYear':2024}
+            song=lambda k,n:{'Id':k['id'],'Name':k['name'][3:].rsplit('.',1)[0],'Type':'Audio','Artists':['雾港三重奏'],'Album':n['name'],'AlbumId':n['id'],'AlbumPrimaryImageTag':'x','AlbumArtist':'雾港三重奏','IndexNumber':int(k['name'][:2]),'ParentIndexNumber':1,'RunTimeTicks':100000000,'NormalizationGain':-3.5,'MediaSources':[{'Container':k['name'].rsplit('.',1)[1],'Size':k['size'],'Bitrate':900000,'MediaStreams':[{'Type':'EmbeddedImage','Codec':'mjpeg'},{'Type':'Audio','Codec':'flac','SampleRate':44100,'BitDepth':16,'Channels':2}]}]}
+            songs=lambda n:[song(k,n) for k in kids(n['id']) if k['name'][:2].isdigit() and not k['name'].endswith('.lrc')]
+            if path=='/Items' and q.get('includeItemTypes')=='MusicAlbum': return page([alb(n) for n in al if q.get('albumArtistIds','')in('','a1' if nodes[n['parent']]['name']=='雾港三重奏' else '')])
+            if path=='/Items' and q.get('includeItemTypes')=='Playlist': return page([{'Id':'p1','Name':'夜里','Type':'Playlist'}])
+            if path=='/Items' and 'parentId' in q: return page(songs(nodes[q['parentId']]))
+            if path=='/Artists/AlbumArtists': return page([{'Id':'a1','Name':'雾港三重奏','Type':'MusicArtist'}])
+            if path=='/Playlists/p1/Items': n=next(n for n in al if n['name']=='板面图形'); return page([dict(s,PlaylistItemId='z') for s in songs(n)[::-1]])
+            m=re.match(r'/Audio/(n\d+)/stream$',path)
+            if m and q.get('static')=='true': return self.file(nodes[m[1]])
         print('unknown',host,path); self.out(404,{})
 print('PASSWORD',PASS); print('SHARE',b64(share),flush=True)
 ThreadingHTTPServer(('0.0.0.0',PORT),H).serve_forever()

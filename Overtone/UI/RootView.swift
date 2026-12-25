@@ -83,6 +83,8 @@ struct Destination: View {
         case .album(let id): AlbumView(id: id)
         case .group(let k, let n): GroupView(kind: k, name: n)
         case .playlist(let id): PlaylistView(id: id)
+        case .smart(let id): SmartListView(id: id)
+        case .duplicates: DuplicatesView()
         case .folder(let p): FolderView(path: p)
         case .settings: SettingsView()
         case .remote(let s, let p, let n): RemoteView(server: s, path: p, name: n)
@@ -99,6 +101,7 @@ struct SheetView: View {
         case .queue: NavigationStack { QueueView() }.presentationDetents([.medium, .large])
         case .eq: NavigationStack { SoundView(sheet: true) }
         case .server(let s): NavigationStack { if let s { ServerForm(kind: s.kind, server: s) } else { ServerPicker() } }
+        case .smart(let s): NavigationStack { SmartEditor(list: s ?? SmartList(), isNew: s == nil || !Library.shared.smart.contains { $0.id == s?.id }) }
         case .output: NavigationStack { OutputView() }.presentationDetents([.medium, .large])
         }
     }

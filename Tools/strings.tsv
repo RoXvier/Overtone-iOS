@@ -135,7 +135,7 @@ line_format	Second Line of a Song	歌曲第二行	歌曲第二行	歌曲第二�
 line_format_text	Leave empty for artist and album. Uses foobar2000 and Mp3tag syntax: %field%, [optional], $function().	留空则显示艺人和专辑。使用 foobar2000 和 Mp3tag 语法：%field%、[可选]、$function()。	留空就顯示歌手同專輯。使用 foobar2000 同 Mp3tag 語法：%field%、[可選]、$function()。	留空則顯示藝人和專輯。使用 foobar2000 和 Mp3tag 語法：%field%、[可選]、$function()。
 link_folder	Link a Folder	连接文件夹	連接資料夾	連接資料夾
 linked_folders	Linked Folders	已连接的文件夹	已連接嘅資料夾	已連接的資料夾
-linked_text	Folders from iCloud Drive, a USB drive or an SMB share play in place, without copying. Add the share in the Files app first.	iCloud 云盘、U 盘和 SMB 共享里的文件夹可直接播放，不必复制。SMB 请先在“文件”App 里连接。	iCloud 雲碟、USB 手指同 SMB 共享入面嘅資料夾可以直接播放，唔使複製。SMB 請先喺「檔案」App 連接。	iCloud 雲碟、隨身碟和 SMB 共享裡的資料夾可直接播放，不必複製。SMB 請先在「檔案」App 裡連線。
+linked_text	Folders from iCloud Drive or a USB drive play in place, without copying. Shares connected in the Files app work too.	iCloud 云盘和 U 盘里的文件夹可直接播放，不必复制。在“文件”App 里连接的共享也可以。	iCloud 雲碟同 USB 手指入面嘅資料夾可以直接播放，唔使複製。喺「檔案」App 連接咗嘅共享都得。	iCloud 雲碟和隨身碟裡的資料夾可直接播放，不必複製。在「檔案」App 裡連線的共用也可以。
 live	Live	直播	直播	直播
 loop_a	Set Loop Start	设定循环起点	設定循環起點	設定循環起點
 loop_b	Set Loop End	设定循环终点	設定循環終點	設定循環終點
@@ -245,7 +245,7 @@ search_empty	Search Your Library	搜索资料库	搜尋資料庫	搜尋資料庫
 search_hint	Pinyin, initials and either Chinese script all work.	可用拼音、首字母，简繁体都行。	用拼音、首字母都得，簡繁體都得。	可用拼音、首字母，簡繁體都行。
 search_prompt	Songs, artists, albums	歌曲、艺人、专辑	歌曲、歌手、專輯	歌曲、藝人、專輯
 servers	Drives and Servers	网盘与服务器	網盤同伺服器	雲端硬碟與伺服器
-servers_text	Google Drive, Dropbox, OneDrive, MEGA, Baidu Netdisk, WebDAV and Subsonic. Songs stream from there or download into the app.	Google Drive、Dropbox、OneDrive、MEGA、百度网盘、WebDAV 和 Subsonic。歌曲可直接串流，也能下载到本机。	Google Drive、Dropbox、OneDrive、MEGA、百度網盤、WebDAV 同 Subsonic。歌曲可以直接串流，亦可以下載到本機。	Google Drive、Dropbox、OneDrive、MEGA、百度網盤、WebDAV 和 Subsonic。歌曲可直接串流，也能下載到本機。
+servers_text	Google Drive, Dropbox, OneDrive, MEGA, Baidu Netdisk, WebDAV, Windows shares (SMB), SFTP, Jellyfin and Subsonic. Songs stream from there or download into the app.	Google Drive、Dropbox、OneDrive、MEGA、百度网盘、WebDAV、Windows 共享（SMB）、SFTP、Jellyfin 和 Subsonic。歌曲可直接串流，也能下载到本机。	Google Drive、Dropbox、OneDrive、MEGA、百度網盤、WebDAV、Windows 共享（SMB）、SFTP、Jellyfin 同 Subsonic。歌曲可以直接串流，亦可以下載到本機。	Google Drive、Dropbox、OneDrive、MEGA、百度網盤、WebDAV、Windows 共用（SMB）、SFTP、Jellyfin 和 Subsonic。歌曲可直接串流，也能下載到本機。
 settings	Settings	设置	設定	設定
 shuffle	Shuffle	随机播放	隨機播放	隨機播放
 shuffle_all	Shuffle All	全部随机播放	全部隨機播放	全部隨機播放
@@ -338,3 +338,114 @@ err_blocked	This account is blocked	这个账号已被停用	呢個帳號已經�
 err_code	Enter the code from your authenticator app	请输入验证器 App 里的两步验证码	請輸入驗證器 App 嘅兩步驗證碼	請輸入驗證器 App 裡的兩步驟驗證碼
 err_code_wrong	That code isn't right	两步验证码不对	兩步驗證碼唔啱	兩步驟驗證碼不對
 err_mega	MEGA answered with error %ld	MEGA 返回错误 %ld	MEGA 回傳錯誤 %ld	MEGA 回傳錯誤 %ld
+err_unreachable	Nobody answers at that address: %@	那个地址没有回应：%@	嗰個地址冇回應：%@	那個位址沒有回應：%@
+err_hostkey	The server shows a different host key than before (%@). If you reinstalled it, edit the server and connect again to accept the new key. Otherwise someone may be listening in.	服务器的主机密钥和以前不同（%@）。如果你重装过它，请编辑这个服务器并重新连接来接受新密钥；否则可能有人在窃听。	伺服器嘅主機密鑰同以前唔同（%@）。如果你重裝過佢，請編輯呢個伺服器再連一次嚟接受新密鑰；唔係嘅話可能有人偷聽。	伺服器的主機金鑰和以前不同（%@）。如果你重裝過它，請編輯這個伺服器並重新連線來接受新金鑰；否則可能有人在竊聽。
+err_not_jellyfin	That address isn't a Jellyfin server	那个地址不是 Jellyfin 服务器	嗰個地址唔係 Jellyfin 伺服器	那個位址不是 Jellyfin 伺服器
+err_ssh_key	That file isn't a private key	那个文件不是私钥	嗰個檔案唔係私鑰	那個檔案不是私密金鑰
+shares	Computers and NAS	电脑和 NAS	電腦同 NAS	電腦和 NAS
+smb_name	Windows Share (SMB)	Windows 共享（SMB）	Windows 共享（SMB）	Windows 共用（SMB）
+nearby	Nearby	附近	附近	附近
+smb_text	A Windows PC, Mac or NAS. Add the share after a slash, or leave it out to see all shares. Leave the user empty for guest access.	Windows 电脑、Mac 或 NAS。斜杠后面可以写共享名，不写会列出全部共享。用户名留空就以访客身份连接。	Windows 電腦、Mac 或者 NAS。斜線後面可以寫共享名，唔寫會列出全部共享。用戶名留空就用訪客身分連接。	Windows 電腦、Mac 或 NAS。斜線後面可以寫共用名稱，不寫會列出全部共用。使用者名稱留空就以訪客身分連線。
+sftp_text	Any computer or server with SSH. Starts in the home folder, or in the path you add after a slash.	任何开了 SSH 的电脑或服务器。默认从主目录开始，也可以在斜杠后面写路径。	任何開咗 SSH 嘅電腦或者伺服器。預設由主目錄開始，亦可以喺斜線後面寫路徑。	任何開了 SSH 的電腦或伺服器。預設從家目錄開始，也可以在斜線後面寫路徑。
+jellyfin_text	The address of your Jellyfin server with its port, and your account there.	你的 Jellyfin 服务器地址（含端口），以及那里的账号。	你嘅 Jellyfin 伺服器地址（連埠號），同嗰度嘅帳號。	你的 Jellyfin 伺服器位址（含連接埠），以及那裡的帳號。
+ssh_key	Use a Private Key	使用私钥	使用私鑰	使用私密金鑰
+ssh_key_set	Private key added	已添加私钥	已加入私鑰	已加入私密金鑰
+ssh_key_text	Optional. If the key has a passphrase, enter it as the password.	可选。私钥有口令的话，填在密码栏。	可選。私鑰有口令嘅話，填喺密碼欄。	選填。金鑰有密語的話，填在密碼欄。
+smart_lists	Smart Playlists	智能播放列表	智能播放清單	智慧播放清單
+new_smart	New Smart Playlist	新建智能播放列表	新增智能播放清單	新增智慧播放清單
+smart_ready	Ready-Made	现成的	現成嘅	現成的
+smart_recent	Added This Month	这个月新加的	呢個月新加嘅	這個月新加的
+smart_unplayed	Never Played	从没播放过	從未播過	從沒播過
+smart_forgotten	Forgotten Favourites	久违的常听	好耐冇聽嘅常聽	久違的常聽
+smart_hires	Hi-Res and DSD	高解析与 DSD	高解析同 DSD	高解析與 DSD
+smart_mix	Daily Star Mix	每日收藏混播	每日收藏混播	每日收藏混播
+smart_freeze	Save as Normal Playlist	存为普通播放列表	存做普通播放清單	存成一般播放清單
+smart_frozen	Saved "%@" as a normal playlist	已把“%@”存为普通播放列表	已將「%@」存做普通播放清單	已把「%@」存成一般播放清單
+smart_match	Match	满足	符合	符合
+smart_all	All Rules	全部条件	全部條件	全部條件
+smart_any	Any Rule	任一条件	任何一個條件	任一條件
+smart_rules	Rules	条件	條件	條件
+smart_add	Add Rule	添加条件	加入條件	加入條件
+smart_hits	%ld songs match right now. The list keeps itself up to date.	现在有 %ld 首符合，列表会自动更新。	而家有 %ld 首符合，清單會自動更新。	現在有 %ld 首符合，清單會自動更新。
+smart_limit	Limit	数量上限	數量上限	數量上限
+smart_no_limit	No Limit	不限	不限	不限
+smart_field	Field	字段	欄位	欄位
+smart_condition	Condition	条件	條件	條件
+smart_text	Text	文字	文字	文字
+direction	Direction	方向	方向	方向
+ascending	Ascending	升序	由細到大	遞增
+descending	Descending	降序	由大到細	遞減
+unit_days	days	天	日	天
+unit_minutes	minutes	分钟	分鐘	分鐘
+order_title	Title	标题	標題	標題
+order_artist	Artist	艺人	歌手	藝人
+order_album	Album	专辑	專輯	專輯
+order_year	Year	年份	年份	年份
+order_added	Date Added	添加日期	加入日期	加入日期
+order_played	Last Played	上次播放	上次播放	上次播放
+order_plays	Play Count	播放次数	播放次數	播放次數
+order_duration	Length	时长	長度	長度
+order_random	Random, New Every Day	随机，每天更换	隨機，每日更換	隨機，每天更換
+field_title	Title	标题	標題	標題
+field_artist	Artist	艺人	歌手	藝人
+field_album	Album	专辑	專輯	專輯
+field_albumartist	Album Artist	专辑艺人	專輯歌手	專輯藝人
+field_composer	Composer	作曲	作曲	作曲
+field_genre	Genre	流派	類型	類型
+field_comment	Comment	注释	註解	註解
+field_folder	Folder	文件夹	資料夾	資料夾
+field_codec	Format	格式	格式	格式
+field_year	Year	年份	年份	年份
+field_duration	Length	时长	長度	長度
+field_bitrate	Bit Rate	码率	位元率	位元率
+field_samplerate	Sample Rate	采样率	取樣率	取樣率
+field_bits	Bit Depth	位深	位元深度	位元深度
+field_plays	Play Count	播放次数	播放次數	播放次數
+field_added	Date Added	添加日期	加入日期	加入日期
+field_played	Last Played	上次播放	上次播放	上次播放
+field_favourite	Starred	已收藏	已收藏	已收藏
+field_lossless	Lossless	无损	無損	無損
+field_hires	Hi-Res	高解析	高解析	高解析
+field_dsd	DSD	DSD	DSD	DSD
+field_ondevice	Stored on Device	存在本机	存喺本機	存在本機
+op_contains	contains	包含	包含	包含
+op_lacks	does not contain	不包含	唔包含	不包含
+op_equals	is	是	係	是
+op_differs	is not	不是	唔係	不是
+op_starts	starts with	开头是	開頭係	開頭是
+op_ends	ends with	结尾是	結尾係	結尾是
+op_least	is at least	至少	至少	至少
+op_most	is at most	至多	最多	至多
+op_within	in the last	在最近	喺最近	在最近
+op_before	not in the last	早于最近	早過最近	早於最近
+op_yes	is on	是	係	是
+op_no	is off	否	唔係	否
+duplicates	Duplicates	重复歌曲	重複歌曲	重複歌曲
+dup_text	Same title and artist, and nearly the same length. The best copy comes first. Live or remastered versions can look alike, so listen before you delete: tap a cover to play.	标题和艺人相同、时长几乎一样的歌。质量最好的排在最前。现场版或重制版也可能看起来一样，删除前请先听一下：点封面播放。	標題同歌手一樣、長度幾乎一樣嘅歌。質素最好嘅排最前。現場版或者重製版都可能睇落一樣，刪除之前請先聽下：撳封面播放。	標題和藝人相同、長度幾乎一樣的歌。品質最好的排在最前。現場版或重製版也可能看起來一樣，刪除前請先聽一下：點封面播放。
+dup_mark	Mark All but the Best	除最好的外全部标记	除咗最好嘅全部標記	除最好的外全部標記
+dup_unmark	Unmark All	全部取消标记	全部取消標記	全部取消標記
+dup_exact	Identical files	文件完全相同	檔案完全一樣	檔案完全相同
+dup_none	No Duplicates	没有重复歌曲	冇重複歌曲	沒有重複歌曲
+dup_none_text	Songs with the same title, artist and length would show up here.	标题、艺人和时长都相同的歌会出现在这里。	標題、歌手同長度都一樣嘅歌會喺呢度出現。	標題、藝人和長度都相同的歌會出現在這裡。
+dup_keep_one	One copy has to stay	至少要留一份	至少要留一份	至少要留一份
+dup_delete_copy	Delete this copy	删除这一份	刪除呢一份	刪除這一份
+dup_delete_n	Delete %ld (%@)	删除 %ld 首（%@）	刪除 %ld 首（%@）	刪除 %ld 首（%@）
+dup_ask	Delete %ld files?	删除 %ld 个文件？	刪除 %ld 個檔案？	刪除 %ld 個檔案？
+dup_ask_text	The files are deleted for good. Playlists, play counts and stars move to the copy that stays.	文件会被永久删除。播放列表、播放次数和收藏会转到留下的那一份。	檔案會永久刪除。播放清單、播放次數同收藏會轉去留低嗰份。	檔案會被永久刪除。播放清單、播放次數和收藏會轉到留下的那一份。
+dup_deleted	Deleted %ld files	已删除 %ld 个文件	已刪除 %ld 個檔案	已刪除 %ld 個檔案
+dup_failed	%ld files could not be deleted	有 %ld 个文件删除不了	有 %ld 個檔案刪除唔到	有 %ld 個檔案無法刪除
+visual_bars	Spectrum	频谱	頻譜	頻譜
+visual_waterfall	Spectrogram	频谱瀑布图	頻譜瀑布圖	頻譜瀑布圖
+visual_scope	Oscilloscope	示波器	示波器	示波器
+visual_meters	VU Meters	VU 表	VU 錶	VU 表
+pcm_dsd	Convert PCM to DSD	PCM 转 DSD	PCM 轉 DSD	PCM 轉 DSD
+pcm_dsd_text	Turns every song into DSD before it goes to a USB DAC that takes DoP. Needs the volume at maximum, and works only without equalizer, speed change or bit-perfect mode.	把所有歌曲转成 DSD，再送给支持 DoP 的 USB DAC。音量要开到最大；开着均衡器、变速或位完美时不会转换。	將所有歌曲轉成 DSD，再送去支援 DoP 嘅 USB DAC。音量要開到最大；開咗均衡器、變速或者位元完美就唔會轉換。	把所有歌曲轉成 DSD，再送給支援 DoP 的 USB DAC。音量要開到最大；開著等化器、變速或位元完美時不會轉換。
+path_to_dsd	PCM to DSD%ld	PCM 转 DSD%ld	PCM 轉 DSD%ld	PCM 轉 DSD%ld
+activity	Live Activity	实时活动	即時動態	即時動態
+activity_text	Shows the song, its lyrics and the signal path on the Lock Screen and in the Dynamic Island while music plays.	播放时在锁屏和灵动岛显示歌曲、歌词和信号路径。	播放嗰陣喺鎖定畫面同動態島顯示歌曲、歌詞同訊號路徑。	播放時在鎖定畫面和動態島顯示歌曲、歌詞和訊號路徑。
+w_now	Now Playing	正在播放	正在播放	正在播放
+w_now_text	The current song with playback buttons.	当前歌曲和播放按钮。	而家播緊嘅歌同播放按鈕。	目前的歌曲和播放按鈕。
+w_idle	Nothing playing	没有在播放	冇播緊	沒有在播放
+w_play	Play or Pause	播放或暂停	播放或者暫停	播放或暫停
+w_control_text	Starts and pauses Overtone.	播放或暂停 Overtone。	播放或者暫停 Overtone。	播放或暫停 Overtone。
+no_group_text	This copy was signed without a shared App Group, so Home Screen widgets can't show the song. Their buttons and the Live Activity still work.	这个安装包签名时没有带上共享的 App Group，所以主屏幕小组件显示不了歌曲；它的按钮和实时活动照常可用。	呢個安裝包簽名嗰陣冇帶共享嘅 App Group，所以主畫面小工具顯示唔到歌曲；佢嘅按鈕同即時動態照用得。	這個安裝檔簽名時沒有帶上共用的 App Group，所以主畫面小工具無法顯示歌曲；它的按鈕和即時動態照常可用。

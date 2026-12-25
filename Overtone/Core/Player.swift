@@ -60,7 +60,7 @@ enum RepeatMode: Int, Codable { case off, all, one }
 
     private init() {
         let s = Settings.shared
-        s.onSound = { [weak self] in self?.applySound() }
+        s.onSound = { [weak self] in guard let self else { return }; self.applySound(); if self.outDoP, !self.dopWanted, !self.sdmWanted { self.reopen() } }   // effects need PCM
         s.onSpeed = { [weak self] in self?.applySpeed() }
         s.onOutput = { [weak self] in self?.reopen() }
         remoteCommands(); observe(); applySound()
@@ -152,12 +152,16 @@ enum RepeatMode: Int, Codable { case off, all, one }
         return Float(max(-30, min(15, v)))
     }
     private struct Plan: Sendable, Equatable { var rate: Double; var dop: Bool }
-    private func plan(_ info: OTInfo, wantDoP: Bool) -> Plan {
+    private func plan(_ info: OTInfo, wantDoP: Bool, wantSDM: Bool) -> Plan {
         let s = Settings.shared; if !s.followRate { return Plan(rate: 48000, dop: false) }
         if info.is_dsd { return wantDoP && info.dop_capable ? Plan(rate: Double(info.dsd_rate) / 16, dop: true) : Plan(rate: Double(s.dsdRate), dop: false) }
+        if wantSDM { return Plan(rate: Double(176400 * s.pcmDSD / 64), dop: true) }
         return Plan(rate: Double(min(max(info.sample_rate, 8000), 768000)), dop: false)
     }
     private var dopWanted: Bool { Settings.shared.dop && output.route.isUSB && !(Settings.shared.sound.touchesSignal && !Settings.shared.bitPerfect) && Settings.shared.speed == 1 }
+    /// Turning PCM into DSD changes the signal, so it stays off in bit-perfect mode.
+    private var sdmWanted: Bool { let s = Settings.shared; return s.pcmDSD > 0 && !s.bitPerfect && s.followRate && !s.sound.touchesSignal && s.speed == 1 && (output.route.isUSB || Self.pretendUSB) }
+    static let pretendUSB = ProcessInfo.processInfo.arguments.contains("-pretend-usb")   // the checks have no DAC
 
     private struct Opened: @unchecked Sendable { var voice: OpaquePointer; var info: OTInfo; var stream: ByteStream? }
     private struct OpenError: Error { var text: String; var refused = false }
@@ -181,13 +185,13 @@ enum RepeatMode: Int, Codable { case off, all, one }
     }
     private func open(_ t: Track, raw: Bool, serial n: Int32, again: Bool = false) async -> Result<Opened, OpenError> {
         var what = Sources.shared.playable(t.location); let g = gain(t)
-        if case .cloud(let s, let p) = what { do { what = .feed(try await Cloud(s).feed(p)) } catch { return .failure(OpenError(text: error.localizedDescription)) } }
+        if case .cloud(let s, let p) = what { do { what = .feed(try await Remote(s).feed(p)) } catch { return .failure(OpenError(text: error.localizedDescription)) } }
         let how = what
         var cloud: Server? = nil; if case .cloud(let s, _) = Sources.shared.playable(t.location) { cloud = s }
         let reg: @Sendable (ByteStream) -> Void = { b in Task { @MainActor in Player.shared.streams[n] = b } }
         let r = await Task.detached(priority: .userInitiated) { Self.openVoice(how, t, serial: n, gain: g, raw: raw, register: reg) }.value
-        guard !again, let s = cloud, s.clientID != nil, case .failure(let e) = r, e.refused else { return r }
-        _ = try? await CloudKeys.shared.access(s, renew: true); return await open(t, raw: raw, serial: n, again: true)   // the key was withdrawn early: one more try with a fresh one
+        guard !again, let s = cloud, Remote(s).canRenew, case .failure(let e) = r, e.refused else { return r }
+        try? await Remote(s).renew(); return await open(t, raw: raw, serial: n, again: true)   // the key was withdrawn early: one more try with a fresh one
     }
 
     private func start(_ i: Int, from pos: Double? = nil, play: Bool = true) {
@@ -209,13 +213,13 @@ enum RepeatMode: Int, Codable { case off, all, one }
             let sess = output; if await onEngine({ (try? sess.activate()) == nil }) { message = L("err_audio_session") }
             guard my == token else { discard(r, n); return }
             Settings.shared.switchDevice(output.route.uid)
-            var p = plan(o.info, wantDoP: dopWanted)
-            let out = output, asked = p.rate; var actual = await onEngine { out.negotiate(asked) }
+            var p = plan(o.info, wantDoP: dopWanted, wantSDM: sdmWanted)
+            let out = output, asked = p.rate; var actual = await onEngine { out.negotiate(asked) }; if Self.pretendUSB { actual = asked }
             if p.dop && abs(actual - p.rate) > 1 { // the DAC refused: decode to PCM instead
                 discard(r, n); serial += 1; let m = serial; r = await open(t, raw: false, serial: m)
                 guard my == token else { discard(r, m); return }
                 guard case .success(let o2) = r else { fail(L("err_open"), t); endBackground(); return }
-                o = o2; p = plan(o.info, wantDoP: false); let rate = p.rate; actual = await onEngine { out.negotiate(rate) }
+                o = o2; p = plan(o.info, wantDoP: false, wantSDM: false); let rate = p.rate; actual = await onEngine { out.negotiate(rate) }
             }
             guard my == token else { discard(r, serial); return }
             learned["\(output.route.uid)|\(Int(p.rate))"] = actual
@@ -255,13 +259,13 @@ enum RepeatMode: Int, Codable { case off, all, one }
     }
     private func prepareNext() {
         guard !preparing, nextSerial == nil, !nextBlocked, let i = nextIndex(), !live else { return }
-        let t = queue[i].track, id = queue[i].id, my = token; preparing = true; serial += 1; let n = serial, raw = outDoP
+        let t = queue[i].track, id = queue[i].id, my = token; preparing = true; serial += 1; let n = serial, raw = outDoP && dopWanted, sdm = outDoP && sdmWanted
         Task {
             let r = await open(t, raw: raw, serial: n)
             guard my == token, preparing, let k = nextIndex(), queue[k].id == id else { discard(r, n); if my == token { preparing = false }; return }
             preparing = false
             guard case .success(let o) = r else { nextBlocked = true; return }
-            let p = plan(o.info, wantDoP: raw); let rate = p.rate == outRate ? outRate : learned["\(output.route.uid)|\(Int(p.rate))"] ?? -1
+            let p = plan(o.info, wantDoP: raw, wantSDM: sdm); let rate = p.rate == outRate ? outRate : learned["\(output.route.uid)|\(Int(p.rate))"] ?? -1
             guard abs(rate - outRate) < 1, p.dop == outDoP else { discard(r, n); nextBlocked = true; return }
             nextSerial = n; nextItem = id; let v = o.voice, pl = output.player, hz = Int32(outRate), dop = p.dop
             engine.async { ot_voice_set_output(v, hz, 2, dop); ot_player_set_next(pl, v) }
@@ -284,6 +288,7 @@ enum RepeatMode: Int, Codable { case off, all, one }
         if abs(position - s.position) > 0.04 { position = live ? s.position : min(s.position, max(duration, s.position - 0.5)) }
         if !counted, position > min(30, max(2, duration * 0.5)), let t = current { counted = true; Library.shared.played(t) }
         if ticks % 50 == 0 { saveResume(); persist() }
+        if ticks % 3 == 0 { Outside.shared.beat(self) }
         if ticks % 100 == 0 { publish() }
         if position > 1.5 || duration < 4 { prepareNext() }
         if Int(s.state) == OT_ENDED { ended() }
@@ -319,12 +324,12 @@ enum RepeatMode: Int, Codable { case off, all, one }
     }
     private func applySpeed() { ot_player_set_speed(output.player, Settings.shared.bitPerfect ? 1 : Settings.shared.speed); if outDoP && Settings.shared.speed != 1 { reopen() }; publish() }
     private var processText: String {
-        let s = Settings.shared; if outDoP { return L("path_dop") }; if s.bitPerfect { return L("path_direct") }
+        let s = Settings.shared; if outDoP { return current?.isDSD == false ? L("path_to_dsd", s.pcmDSD) : L("path_dop") }; if s.bitPerfect { return L("path_direct") }
         var a: [String] = []; if let t = current, t.isDSD { a.append("PCM") }; if s.sound.touchesSignal { a.append(L("path_dsp")) }; if s.speed != 1 { a.append(times(s.speed)) }
         return a.isEmpty ? L("path_direct") : a.joined(separator: " · ")
     }
     private func describe(_ i: OTInfo, _ rate: Double, _ dop: Bool) {
-        let r = output.route; path = Path(source: current?.spec ?? "", process: processText, output: "\(Track.khz(Int(rate))) kHz", device: r.name, direct: dop || Settings.shared.bitPerfect || !Settings.shared.sound.touchesSignal)
+        let r = output.route; path = Path(source: current?.spec ?? "", process: processText, output: "\(Track.khz(Int(rate))) kHz", device: r.name, direct: dop && i.is_dsd || !dop && (Settings.shared.bitPerfect || !Settings.shared.sound.touchesSignal))
         if !dop, !i.is_dsd, abs(Double(i.sample_rate) - rate) > 1 { path.process = path.process == L("path_direct") ? L("path_resample") : path.process + " · " + L("path_resample"); path.direct = false }
     }
 
@@ -388,13 +393,14 @@ enum RepeatMode: Int, Codable { case off, all, one }
         c.changeShuffleModeCommand.addTarget { e in guard let e = e as? MPChangeShuffleModeCommandEvent else { return .commandFailed }; let on = e.shuffleType != .off; MainActor.assumeIsolated { if Player.shared.shuffle != on { Player.shared.toggleShuffle() } }; return .success }
     }
     private func publish(art: Bool = false) {
-        let c = MPNowPlayingInfoCenter.default(); guard let t = current else { c.nowPlayingInfo = nil; return }
+        let c = MPNowPlayingInfoCenter.default(); guard let t = current else { c.nowPlayingInfo = nil; Outside.shared.update(self); return }
         var i = c.nowPlayingInfo ?? [:]
         i[MPMediaItemPropertyTitle] = t.displayTitle; i[MPMediaItemPropertyArtist] = t.displayArtist; i[MPMediaItemPropertyAlbumTitle] = t.album; i[MPMediaItemPropertyComposer] = t.composer
         i[MPMediaItemPropertyPlaybackDuration] = duration; i[MPNowPlayingInfoPropertyElapsedPlaybackTime] = position; i[MPNowPlayingInfoPropertyPlaybackRate] = state == .playing ? Settings.shared.speed : 0; i[MPNowPlayingInfoPropertyDefaultPlaybackRate] = Settings.shared.speed
         i[MPNowPlayingInfoPropertyMediaType] = MPNowPlayingInfoMediaType.audio.rawValue; i[MPNowPlayingInfoPropertyIsLiveStream] = live; i[MPNowPlayingInfoPropertyPlaybackQueueIndex] = index ?? 0; i[MPNowPlayingInfoPropertyPlaybackQueueCount] = queue.count
         if art { i[MPMediaItemPropertyArtwork] = nil }
         c.nowPlayingInfo = i; let r = MPRemoteCommandCenter.shared(); r.changeRepeatModeCommand.currentRepeatType = repeatMode == .one ? .one : repeatMode == .all ? .all : .off; r.changeShuffleModeCommand.currentShuffleType = shuffle ? .items : .off
+        Outside.shared.update(self)
         if art { let q = t.art(600), id = t.id; Task { let v = await ArtworkStore.shared.cover(q); guard self.current?.id == id else { return }; c.nowPlayingInfo?[MPMediaItemPropertyArtwork] = Self.artwork(v.image) } }
     }
     private nonisolated static func artwork(_ i: UIImage) -> MPMediaItemArtwork { MPMediaItemArtwork(boundsSize: i.size) { _ in i } }

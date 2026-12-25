@@ -7,8 +7,8 @@ import AppIntents
     var body: some Scene {
         WindowGroup {
             Group { if Demo.bare { Color.ground } else { RootView() } }.frame(width: Demo.size?.width, height: Demo.size?.height).environment(library).environment(player).environment(settings).environment(sources).environment(router).environment(Downloader.shared)
-                .task { await library.load(); player.restore(); library.rescan(); Demo.run() }
-                .onOpenURL { Importer.take([$0]) }
+                .task { Outside.shared.begin(); await library.load(); player.restore(); library.rescan(); Demo.run() }
+                .onOpenURL { if $0.scheme == "overtone" { router.sheet = nil; if player.current != nil { router.showPlayer() } } else { Importer.take([$0]) } }
                 .onChange(of: phase) { a, b in if b == .active, a == .background { library.rescan() } }
         }
         .commands {
@@ -24,9 +24,6 @@ import AppIntents
     }
 }
 
-struct PlayPauseIntent: AudioPlaybackIntent { static let title: LocalizedStringResource = "play_pause"; @MainActor func perform() async throws -> some IntentResult { await Library.shared.load(); Player.shared.restore(); Player.shared.toggle(); return .result() } }
-struct NextIntent: AudioPlaybackIntent { static let title: LocalizedStringResource = "next"; @MainActor func perform() async throws -> some IntentResult { Player.shared.next(); return .result() } }
-struct PreviousIntent: AudioPlaybackIntent { static let title: LocalizedStringResource = "previous"; @MainActor func perform() async throws -> some IntentResult { Player.shared.previous(); return .result() } }
 struct ShuffleAllIntent: AudioPlaybackIntent { static let title: LocalizedStringResource = "shuffle_all"; @MainActor func perform() async throws -> some IntentResult { await Library.shared.load(); let l = Library.shared; Player.shared.play(l.resolve(l.index.songs), shuffled: true); return .result() } }
 struct OvertoneShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
@@ -48,7 +45,10 @@ struct OvertoneShortcuts: AppShortcutsProvider {
             let l = Library.shared, p = Player.shared, r = Router.shared, s = Settings.shared; guard let album = l.index.albums.filter({ $0.title == "板面图形" }).max(by: { $0.tracks.count < $1.tracks.count }) ?? l.index.albums.first else { return }
             if what != "home" { p.play(album.tracks, at: min(1, album.tracks.count - 1)); try? await Task.sleep(for: .seconds(4)) }
             switch what {
-            case "album": r.open(.album(album.id)); case "player": r.showPlayer(); case "lyrics": UserDefaults.standard.set("lyrics", forKey: "playerMode"); r.showPlayer(); case "spectrum": UserDefaults.standard.set("spectrum", forKey: "playerMode"); r.showPlayer()
+            case "album": r.open(.album(album.id)); case "player": r.showPlayer(); case "lyrics": UserDefaults.standard.set("lyrics", forKey: "playerMode"); r.showPlayer(); case "bars", "waterfall", "scope", "meters": UserDefaults.standard.set("spectrum", forKey: "playerMode"); UserDefaults.standard.set(what, forKey: "visual"); r.showPlayer()
+            case "playlists", "smart", "editor": if l.smart.isEmpty { l.smart = [SmartList.templates[3], SmartList.templates[0]] }; if what == "smart" { r.open(.smart(l.smart[0].id)) } else { r.open(.playlists) }; if what == "editor" { r.sheet = .smart(l.smart[0]) }
+            case "duplicates": r.open(.duplicates)
+            case "smb", "sftp", "jellyfin": var v = Server(kind: Server.Kind(rawValue: what)!, name: "", address: "", user: ""); v.name = what; r.sheet = .server(v)
             case "sound": s.sound.enabled = true; s.sound.bands[1].gain = 4.5; s.sound.bands[4].gain = -3; s.sound.bands[7].gain = 3; r.pane = .sound
             case "sources": r.pane = .sources; case "drives": r.sheet = .server(nil); case "info": r.sheet = .info(l.tracks.values.first { $0.textEncoding != nil } ?? album.tracks[0]); case "settings": r.library.append(Route.settings); case "songs": r.open(.songs); case "queue": r.sheet = .queue; case "search": r.pane = .search
             case "selftest": await SelfTest.run()

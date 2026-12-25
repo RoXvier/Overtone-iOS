@@ -1,7 +1,7 @@
 import Foundation
 
 /// What the streaming code needs to read one file.
-struct Feed: Sendable { var request: URLRequest; var size: Int64 = -1; var rangeInPath = false; var key: [UInt8] = []; var nonce: [UInt8] = [] }
+struct Feed: Sendable { var request: URLRequest; var size: Int64 = -1; var rangeInPath = false; var key: [UInt8] = []; var nonce: [UInt8] = []; var net: NetFile? = nil }
 
 /// Google Drive, Dropbox, OneDrive, Baidu Netdisk and MEGA behind one face: list a folder, get a file.
 struct Cloud: Sendable {

@@ -95,7 +95,7 @@ typedef struct OTStatus {
 
 OTVoice *ot_voice_open(const OTItem *, OTInfo *info, char *err, int errlen);
 void ot_voice_close(OTVoice *);
-void ot_voice_set_output(OTVoice *, int rate, int channels, bool dop); // what it wants; decides whether it can follow gaplessly
+void ot_voice_set_output(OTVoice *, int rate, int channels, bool dop); // what it wants; decides whether it can follow gaplessly. PCM asked for as DoP is turned into DSD at 16 x rate
 
 OTPlayer *ot_player_new(void);
 void ot_player_free(OTPlayer *);

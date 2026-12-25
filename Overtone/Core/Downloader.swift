@@ -32,7 +32,7 @@ import Observation
         let files = list.filter { $0.kind == .track || $0.kind == .beside }; total += files.count
         for f in files where !Task.isCancelled {
             current = f.name; part = 0; let path: String; if f.kind == .track, case .remote(_, let p)? = f.track?.location { path = p } else { path = f.id }
-            do { try await Self.fetch(File(server: s, path: path, folder: folder, size: f.size), name: f.kind == .track && s.kind == .subsonic ? "\(f.name).\(f.track?.location.ext ?? "")" : f.name) { v in Task { @MainActor in Downloader.shared.part = v } } }
+            do { try await Self.fetch(File(server: s, path: path, folder: folder, size: f.size), name: f.kind == .track && s.kind.isLibrary ? "\(f.name).\(f.track?.location.ext ?? "")" : f.name) { v in Task { @MainActor in Downloader.shared.part = v } } }
             catch is CancellationError { done += 1; failed += 1; return } catch { failed += 1; problem = "\(f.name): \(error.localizedDescription)" }
             done += 1
         }
@@ -44,14 +44,14 @@ import Observation
 
     nonisolated static func fetch(_ f: File, name: String, progress: @escaping @Sendable (Double) -> Void) async throws {
         do { try await copy(f, name: name, progress: progress) }
-        catch is Expired where f.server.clientID != nil { _ = try await CloudKeys.shared.access(f.server, renew: true); do { try await copy(f, name: name, progress: progress) } catch is Expired { throw Remote.Failure(text: L("err_no_access")) } }
+        catch is Expired where Remote(f.server).canRenew { try await Remote(f.server).renew(); do { try await copy(f, name: name, progress: progress) } catch is Expired { throw Remote.Failure(text: L("err_no_access")) } }
         catch is Expired { throw Remote.Failure(text: L("err_login")) }
     }
     private struct Expired: Error {}
     nonisolated private static func copy(_ f: File, name: String, progress: @escaping @Sendable (Double) -> Void) async throws {
         let fm = FileManager.default, dir = Paths.documents.appendingPathComponent(f.folder, isDirectory: true), dst = dir.appendingPathComponent(safe(name))
         if f.size > 0, let n = try? fm.attributesOfItem(atPath: dst.path)[.size] as? NSNumber, n.int64Value == f.size { return }     // already here
-        let feed = try await Remote(f.server).feed(f.path); var r = Cloud.reroute?(feed.request) ?? feed.request
+        let feed = try await Remote(f.server).feed(f.path); if let n = feed.net { try await share(n, to: dst, in: dir, progress); return }; var r = Cloud.reroute?(feed.request) ?? feed.request
         if feed.rangeInPath { r.url = r.url.flatMap { URL(string: $0.absoluteString + "/0-\(max(0, feed.size - 1))") } }
         r.timeoutInterval = 60; r.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
         let expected = feed.size > 0 ? feed.size : f.size, w = Watch(expected, progress), s = URLSession(configuration: .default, delegate: w, delegateQueue: nil); defer { s.finishTasksAndInvalidate() }
@@ -62,6 +62,17 @@ import Observation
         guard expected <= 0 || got == expected else { throw Remote.Failure(text: L("err_network")) }
         if !feed.key.isEmpty { try unlock(tmp, feed) }
         try fm.createDirectory(at: dir, withIntermediateDirectories: true); if fm.fileExists(atPath: dst.path) { try fm.removeItem(at: dst) }; try fm.moveItem(at: tmp, to: dst)
+    }
+    nonisolated private static func share(_ n: NetFile, to dst: URL, in dir: URL, _ progress: @escaping @Sendable (Double) -> Void) async throws {
+        final class Stop: @unchecked Sendable { var now = false }; let stop = Stop()
+        try await withTaskCancellationHandler {
+            try await Net.away {
+                let fm = FileManager.default, r = try Net.Reader(n), tmp = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString); fm.createFile(atPath: tmp.path, contents: nil); defer { try? fm.removeItem(at: tmp) }
+                let h = try FileHandle(forWritingTo: tmp); var at: Int64 = 0
+                while at < r.size { if stop.now { throw CancellationError() }; guard let d = r.read(at, Int(min(1 << 20, r.size - at))), !d.isEmpty else { throw Remote.Failure(text: L("err_network")) }; try h.write(contentsOf: d); at += Int64(d.count); progress(Double(at) / Double(r.size)) }
+                try h.close(); try fm.createDirectory(at: dir, withIntermediateDirectories: true); if fm.fileExists(atPath: dst.path) { try fm.removeItem(at: dst) }; try fm.moveItem(at: tmp, to: dst)
+            }
+        } onCancel: { stop.now = true }
     }
     nonisolated private static func unlock(_ u: URL, _ f: Feed) throws {
         let h = try FileHandle(forUpdating: u); defer { try? h.close() }; var at: UInt64 = 0

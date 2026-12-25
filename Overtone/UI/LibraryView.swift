@@ -14,8 +14,8 @@ struct LibraryHome: View {
                     if recent.count > 1 { AlbumGrid(albums: Array(recent.dropFirst())) }
                     VStack(spacing: 0) {
                         row("albums", "square.stack", .albums, library.index.albums.count); row("artists", "music.mic", .artists, library.index.artists.count); row("songs", "music.note", .songs, library.tracks.count)
-                        row("playlists", "music.note.list", .playlists, library.playlists.count); row("favourites", "star", .favourites, library.favourites.count); row("most_played", "chart.bar", .mostPlayed, nil)
-                        row("composers", "music.quarternote.3", .composers, library.index.composers.count); row("genres", "guitars", .genres, library.index.genres.count); row("folders", "folder", .folder(""), nil); row("specs", "cpu", .specs, library.index.specs.count)
+                        row("playlists", "music.note.list", .playlists, library.playlists.count + library.smart.count); row("favourites", "star", .favourites, library.favourites.count); row("most_played", "chart.bar", .mostPlayed, nil)
+                        row("composers", "music.quarternote.3", .composers, library.index.composers.count); row("genres", "guitars", .genres, library.index.genres.count); row("folders", "folder", .folder(""), nil); row("specs", "cpu", .specs, library.index.specs.count); row("duplicates", "square.on.square", .duplicates, nil)
                     }
                 }.padding(.horizontal, 20).padding(.bottom, 24)
             }
@@ -178,9 +178,11 @@ struct GroupView: View {
 struct PlaylistsView: View {
     @Environment(Library.self) private var library; @Environment(Router.self) private var router
     var body: some View {
-        List { ForEach(library.playlists) { p in NavigationLink(value: Route.playlist(p.id)) { HStack(spacing: 13) { ArtView(track: library.resolve(p.tracks).first, size: 46, radius: 11).frame(width: 46, height: 46); VStack(alignment: .leading) { Text(p.name).font(.body.weight(.medium)); Text(L("n_songs", p.tracks.count)).font(.footnote).foregroundStyle(Color.quiet) } } }.listRowBackground(Color.clear).listRowSeparatorTint(Color.hair) }.onDelete { library.playlists.remove(atOffsets: $0) }.onMove { library.playlists.move(fromOffsets: $0, toOffset: $1) } }
-            .plainList().navigationTitle(L("playlists")).toolbarTitleDisplayMode(.inline).toolbar { Button(L("new_playlist"), systemImage: "plus") { router.newPlaylist = [] } }
-            .overlay { if library.playlists.isEmpty { EmptyNote(icon: "music.note.list", title: L("no_playlists"), text: L("no_playlists_text")) } }
+        List {
+            if !library.smart.isEmpty { Section { ForEach(library.smart) { s in NavigationLink(value: Route.smart(s.id)) { SmartRow(list: s) }.listRowBackground(Color.clear).listRowSeparatorTint(Color.hair).swipeActions { Button(L("delete"), systemImage: "trash", role: .destructive) { library.smart.removeAll { $0.id == s.id } }; Button(L("edit"), systemImage: "pencil") { router.sheet = .smart(s) } } } } header: { Text(L("smart_lists")) } }
+            Section { ForEach(library.playlists) { p in NavigationLink(value: Route.playlist(p.id)) { HStack(spacing: 13) { ArtView(track: library.resolve(p.tracks).first, size: 46, radius: 11).frame(width: 46, height: 46); VStack(alignment: .leading) { Text(p.name).font(.body.weight(.medium)); Text(L("n_songs", p.tracks.count)).font(.footnote).foregroundStyle(Color.quiet) } } }.listRowBackground(Color.clear).listRowSeparatorTint(Color.hair) }.onDelete { library.playlists.remove(atOffsets: $0) }.onMove { library.playlists.move(fromOffsets: $0, toOffset: $1) } } header: { if !library.smart.isEmpty, !library.playlists.isEmpty { Text(L("playlists")) } }
+        }.plainList().navigationTitle(L("playlists")).toolbarTitleDisplayMode(.inline).toolbar { Menu(L("new_playlist"), systemImage: "plus") { Button(L("new_playlist"), systemImage: "music.note.list") { router.newPlaylist = [] }; Button(L("new_smart"), systemImage: "gearshape") { router.sheet = .smart(nil) }; Menu(L("smart_ready"), systemImage: "sparkles") { ForEach(SmartList.templates) { t in Button(t.name) { library.smart.append(t); router.open(.smart(t.id)) } } } } }
+            .overlay { if library.playlists.isEmpty, library.smart.isEmpty { EmptyNote(icon: "music.note.list", title: L("no_playlists"), text: L("no_playlists_text")) } }
     }
 }
 struct PlaylistView: View {

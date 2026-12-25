@@ -40,7 +40,7 @@ enum LoudnessMode: String, Codable, CaseIterable { case off, track, album, auto 
     static let shared = Settings()
     private struct Stored: Codable {
         var sound = SoundSettings(), presets: [SoundPreset] = [], perDevice: [String: SoundSettings] = [:], usePerDevice = true
-        var bitPerfect = false, followRate = true, dop = false, dsdRate = 176400
+        var bitPerfect = false, followRate = true, dop = false, dsdRate = 176400, pcmDSD = 0, activity = true
         var loudness = LoudnessMode.auto, loudnessTarget = -18.0, crossfade = 0.0, speed = 1.0
         var resumeLong = true, keepAwake = false, subtitleFormat = "", sid8580 = false, theme = 0, haptics = true
         init() {}
@@ -48,7 +48,7 @@ enum LoudnessMode: String, Codable, CaseIterable { case off, track, album, auto 
             let c = try d.container(keyedBy: CodingKeys.self); let z = Stored()
             func g<T: Decodable>(_ k: CodingKeys, _ v: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? nil ?? v }
             sound = g(.sound, z.sound); presets = g(.presets, z.presets); perDevice = g(.perDevice, z.perDevice); usePerDevice = g(.usePerDevice, z.usePerDevice)
-            bitPerfect = g(.bitPerfect, z.bitPerfect); followRate = g(.followRate, z.followRate); dop = g(.dop, z.dop); dsdRate = g(.dsdRate, z.dsdRate)
+            bitPerfect = g(.bitPerfect, z.bitPerfect); followRate = g(.followRate, z.followRate); dop = g(.dop, z.dop); dsdRate = g(.dsdRate, z.dsdRate); pcmDSD = g(.pcmDSD, z.pcmDSD); activity = g(.activity, z.activity)
             loudness = g(.loudness, z.loudness); loudnessTarget = g(.loudnessTarget, z.loudnessTarget); crossfade = g(.crossfade, z.crossfade); speed = g(.speed, z.speed)
             resumeLong = g(.resumeLong, z.resumeLong); keepAwake = g(.keepAwake, z.keepAwake); subtitleFormat = g(.subtitleFormat, z.subtitleFormat); sid8580 = g(.sid8580, z.sid8580); theme = g(.theme, z.theme); haptics = g(.haptics, z.haptics)
         }
@@ -63,6 +63,8 @@ enum LoudnessMode: String, Codable, CaseIterable { case off, track, album, auto 
     var bitPerfect = false { didSet { if bitPerfect != oldValue { changed(); onOutput?() } } }
     var followRate = true { didSet { if followRate != oldValue { changed(); onOutput?() } } }
     var dop = false { didSet { if dop != oldValue { changed(); onOutput?() } } }
+    var pcmDSD = 0 { didSet { if pcmDSD != oldValue { changed(); onOutput?() } } }   // 0, or the DSD rate music is converted to: 64, 128
+    var activity = true { didSet { if activity != oldValue { changed(); onActivity?() } } }
     var dsdRate = 176400 { didSet { if dsdRate != oldValue { changed(); onOutput?() } } }
     var loudness = LoudnessMode.auto { didSet { if loudness != oldValue { changed(); onOutput?() } } }
     var loudnessTarget = -18.0 { didSet { changed() } }
@@ -77,12 +79,13 @@ enum LoudnessMode: String, Codable, CaseIterable { case off, track, album, auto 
     @ObservationIgnored var device = ""
     @ObservationIgnored var onSound: (() -> Void)?
     @ObservationIgnored var onOutput: (() -> Void)?
+    @ObservationIgnored var onActivity: (() -> Void)?
     @ObservationIgnored var onSpeed: (() -> Void)?
 
     private static var file: URL { Paths.support.appendingPathComponent("settings.json") }
     init() {
         if let d = try? Data(contentsOf: Self.file), let v = try? JSONDecoder().decode(Stored.self, from: d) { s = v }
-        sound = s.sound; presets = s.presets; usePerDevice = s.usePerDevice; bitPerfect = s.bitPerfect; followRate = s.followRate; dop = s.dop; dsdRate = s.dsdRate
+        sound = s.sound; presets = s.presets; usePerDevice = s.usePerDevice; bitPerfect = s.bitPerfect; followRate = s.followRate; dop = s.dop; dsdRate = s.dsdRate; pcmDSD = s.pcmDSD; activity = s.activity
         loudness = s.loudness; loudnessTarget = s.loudnessTarget; crossfade = s.crossfade; speed = s.speed; resumeLong = s.resumeLong; keepAwake = s.keepAwake; subtitleFormat = s.subtitleFormat; sid8580 = s.sid8580; theme = s.theme; haptics = s.haptics
         loading = false; ot_set_sid_model(sid8580 ? 1 : 0)
     }
@@ -91,7 +94,7 @@ enum LoudnessMode: String, Codable, CaseIterable { case off, track, album, auto 
         saveTask?.cancel(); saveTask = Task { try? await Task.sleep(for: .milliseconds(400)); if !Task.isCancelled { save() } }
     }
     func save() {
-        s.sound = sound; s.presets = presets; s.usePerDevice = usePerDevice; s.bitPerfect = bitPerfect; s.followRate = followRate; s.dop = dop; s.dsdRate = dsdRate; s.loudness = loudness; s.loudnessTarget = loudnessTarget
+        s.sound = sound; s.presets = presets; s.usePerDevice = usePerDevice; s.bitPerfect = bitPerfect; s.followRate = followRate; s.dop = dop; s.dsdRate = dsdRate; s.pcmDSD = pcmDSD; s.activity = activity; s.loudness = loudness; s.loudnessTarget = loudnessTarget
         s.crossfade = crossfade; s.speed = speed; s.resumeLong = resumeLong; s.keepAwake = keepAwake; s.subtitleFormat = subtitleFormat; s.sid8580 = sid8580; s.theme = theme; s.haptics = haptics
         if usePerDevice, !device.isEmpty { s.perDevice[device] = sound }
         if let d = try? JSONEncoder().encode(s) { try? d.write(to: Self.file, options: .atomic) }

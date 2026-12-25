@@ -1,6 +1,7 @@
 // Playback pipeline: decode thread -> ring -> realtime render with DSP. Gapless, crossfade, speed, A-B loop, DoP.
 #include "ot_source.hpp"
 #include "ot_dsp.hpp"
+#include "ot_sdm.hpp"
 #include <thread>
 #include <mutex>
 #include <condition_variable>
@@ -18,6 +19,7 @@ extern "C" {
 struct OTVoice {
     std::unique_ptr<OTDecoder> d; OTInfo info{}; int serial = 0; double start = 0, end = 0; float gain = 1;
     int rate = 0, ch = 2; bool dop = false, raw = false;
+    std::unique_ptr<Modulator> mod; std::vector<float> pcm; int pcmRate = 0; // set when PCM leaves as DSD: two PCM samples fill one DoP frame
     SwrContext *swr = nullptr; double at = 0; // position of the next output frame, seconds inside the file
     std::vector<float> in, out; size_t outPos = 0; bool dry = false; uint8_t marker = 0x05; std::vector<uint8_t> bits;
     int64_t dopFramesLeft = -1;
@@ -26,10 +28,10 @@ struct OTVoice {
     double length() const { return end > start ? end - start : std::max(0.0, info.duration - start); }
     double remaining() const { double e = end > start ? end : info.duration; return e > 0 ? e - at : 1e9; }
     void openResampler() {
-        swr_free(&swr); if (dop) return;
-        if (info.sample_rate == rate && info.channels == ch) return;
+        swr_free(&swr); if (dop && !mod) return; pcmRate = mod ? rate * 2 : rate;
+        if (info.sample_rate == pcmRate && info.channels == ch) return;
         AVChannelLayout a{}, b{}; av_channel_layout_default(&a, info.channels); av_channel_layout_default(&b, ch);
-        swr_alloc_set_opts2(&swr, &b, AV_SAMPLE_FMT_FLT, rate, &a, AV_SAMPLE_FMT_FLT, info.sample_rate, 0, nullptr);
+        swr_alloc_set_opts2(&swr, &b, AV_SAMPLE_FMT_FLT, pcmRate, &a, AV_SAMPLE_FMT_FLT, info.sample_rate, 0, nullptr);
         av_opt_set_int(swr, "filter_size", 64, 0); av_opt_set_int(swr, "phase_shift", 10, 0); av_opt_set_double(swr, "cutoff", 0.97, 0); av_opt_set_int(swr, "linear_interp", 1, 0);
         av_opt_set_double(swr, "rematrix_maxval", 1.0, 0); av_opt_set_double(swr, "lfe_mix_level", 0.5, 0);
         if (swr_init(swr) < 0) swr_free(&swr);
@@ -40,9 +42,14 @@ struct OTVoice {
         at = t; dry = false; out.clear(); outPos = 0; openResampler(); return true;
     }
     // produces up to n frames in output format
-    int pull(float *dst, int n) {
-        if (dop) return pullDoP(dst, n);
-        double stop = end > start ? end : 1e18; int64_t cap = stop < 1e17 ? llround((stop - at) * rate) : INT64_MAX;
+    int pull(float *dst, int n) { return mod ? pullModulated(dst, n) : dop ? pullDoP(dst, n) : pullPCM(dst, n); }
+    int pullModulated(float *dst, int n) {
+        pcm.resize((size_t)n * 2 * ch); int g = pullPCM(pcm.data(), n * 2); if (g <= 0) return 0; if (g & 1) { memset(&pcm[(size_t)g * ch], 0, sizeof(float) * ch); g++; }
+        for (int i = 0; i < g / 2; i++) { for (int k = 0; k < ch; k++) { uint8_t a = mod->step(k, pcm[(size_t)i * 2 * ch + k]), b = mod->step(k, pcm[((size_t)i * 2 + 1) * ch + k]); dst[i * ch + k] = ((int32_t)((uint32_t)marker << 24 | (uint32_t)a << 16 | (uint32_t)b << 8) >> 8) / 8388608.f; } marker ^= 0xFF; }
+        return g / 2;
+    }
+    int pullPCM(float *dst, int n) {
+        double stop = end > start ? end : 1e18; int64_t cap = stop < 1e17 ? llround((stop - at) * pcmRate) : INT64_MAX;
         n = (int)std::min<int64_t>(n, std::max<int64_t>(0, cap)); int done = 0;
         while (done < n) {
             size_t have = (out.size() - outPos) / ch;
@@ -52,14 +59,14 @@ struct OTVoice {
             out.clear(); outPos = 0;
             if (!swr) { if (g <= 0) { dry = true; break; } out.assign(in.begin(), in.begin() + (size_t)g * ch); }
             else {
-                int cap2 = (int)av_rescale_rnd(swr_get_delay(swr, info.sample_rate) + block, rate, info.sample_rate, AV_ROUND_UP) + 64; out.resize((size_t)cap2 * ch);
+                int cap2 = (int)av_rescale_rnd(swr_get_delay(swr, info.sample_rate) + block, pcmRate, info.sample_rate, AV_ROUND_UP) + 64; out.resize((size_t)cap2 * ch);
                 uint8_t *o = (uint8_t *)out.data(); const uint8_t *i = (const uint8_t *)in.data();
                 int m = swr_convert(swr, &o, cap2, g > 0 ? &i : nullptr, g > 0 ? g : 0); out.resize((size_t)std::max(0, m) * ch);
                 if (g <= 0) { dry = true; if (m <= 0) break; }
             }
         }
         if (gain != 1.f) for (int i = 0; i < done * ch; i++) dst[i] *= gain;
-        at += (double)done / rate; return done;
+        at += (double)done / pcmRate; return done;
     }
     int pullDoP(float *dst, int n) { // two DSD bytes per channel per frame, marker in the top byte
         double stop = end > start ? end : 1e18; if (stop < 1e17) n = (int)std::min<int64_t>(n, std::max<int64_t>(0, llround((stop - at) * rate)));
@@ -151,7 +158,7 @@ struct OTPlayer {
             if (n > 0) { if (tempo) { tempo->put(a.data(), n, v->rate); emit(); } else write(a.data(), n); continue; }
             if (loopB > loopA) { jump(l, loopA); seeking = -1; mark(); continue; }
             // finished: slide straight into the next item when the format allows it
-            if (next && follows(next.get())) { if (cur->dop) next->marker = cur->marker; cur = std::move(next); mark(); continue; }
+            if (next && follows(next.get())) { if (cur->dop) next->marker = cur->marker; if (cur->mod && next->mod) next->mod = std::move(cur->mod); cur = std::move(next); mark(); continue; }
             if (tempo) { tempo->finish(); emit(); }
             blocked = next != nullptr; ended = true;
         }
@@ -165,6 +172,14 @@ struct OTPlayer {
         if (serial) *serial = segs[0].serial; return std::max(0.0, segs[0].pos + (double)(r - std::min(r, segs[0].out)) * segs[0].perFrame);
     }
 
+    // The displays want PCM: averaging the 16 one-bit samples of a frame and two gentle low-passes bring back a rough copy.
+    float lp[2][2] = {};
+    void listen(const float *d, int n, int c) {
+        if (n <= 0) return; uint32_t t = tapAt.load(); float p[2] = {}, s[2] = {}; const float k = 1 - expf(-2 * (float)M_PI * 24000 / outRate);
+        for (int i = 0; i < n; i++) for (int j = 0; j < 2; j++) { int32_t v = (int32_t)lrintf(d[(size_t)i * c + (c > 1 ? j : 0)] * 8388608.f); float x = (__builtin_popcount((uint32_t)v & 0xFFFF) - 8) / 4.f; lp[j][0] += k * (x - lp[j][0]); lp[j][1] += k * (lp[j][0] - lp[j][1]); float y = lp[j][1]; (j ? tapR : tapL)[(t + i) & 16383] = y; p[j] = std::max(p[j], fabsf(y)); s[j] += y * y; }
+        tapAt = t + n; for (int j = 0; j < 2; j++) { pk[j] = p[j]; rm[j] = sqrtf(s[j] / n); }
+    }
+
     void render(float *dst, int n) {
         if (rlock.test_and_set(std::memory_order_acquire)) { silence(dst, n); return; }
         int c = outCh, got = 0; bool hold = paused;
@@ -176,7 +191,7 @@ struct OTPlayer {
                 rd.store(r + got, std::memory_order_release); if (got == n) primed = true; else if (!ended && primed) under++;
             }
         }
-        if (dop) { for (int i = got; i < n; i++) { float v = (float)(((int32_t)((uint32_t)idle << 24 | 0x696900u)) >> 8) / 8388608.f; for (int k = 0; k < c; k++) dst[(size_t)i * c + k] = v; idle ^= 0xFF; } if (hold) fade = 0; else fade = 1; if (got && got < n) idle = 0x05; unlockR(); return; }
+        if (dop) { for (int i = got; i < n; i++) { float v = (float)(((int32_t)((uint32_t)idle << 24 | 0x696900u)) >> 8) / 8388608.f; for (int k = 0; k < c; k++) dst[(size_t)i * c + k] = v; idle ^= 0xFF; } if (hold) fade = 0; else fade = 1; if (got && got < n) idle = 0x05; if (!hold) listen(dst, got, c); unlockR(); return; }
         if (got < n) memset(dst + (size_t)got * c, 0, sizeof(float) * (n - got) * c);
         // new DSP settings
         if (!plock.test_and_set(std::memory_order_acquire)) { int v = pver.load(); if (v != aver || cfgRate != outRate || cfgCh != c) { dsp.configure(pend, outRate, c); aver = v; cfgRate = outRate; cfgCh = c; } plock.clear(std::memory_order_release); }
@@ -196,12 +211,12 @@ OTVoice *ot_voice_open(const OTItem *i, OTInfo *info, char *err, int errlen) {
     try {
         auto v = std::make_unique<OTVoice>(); v->d.reset(ot_open_any(i->path, i->io, i->ext, i->subsong, i->raw_dsd, false));
         v->info = v->d->info; v->serial = i->serial; v->start = std::max(0.0, i->start); v->end = i->end; v->gain = powf(10.f, i->gain_db / 20); v->raw = i->raw_dsd; v->at = v->start;
-        v->rate = v->info.sample_rate; v->ch = std::min(2, v->info.channels); if (info) *info = v->info;
+        v->rate = v->pcmRate = v->info.sample_rate; v->ch = std::min(2, v->info.channels); if (info) *info = v->info;
         if (v->start > 0) v->d->seek(v->start); return v.release();
     } catch (OTError &e) { if (err) snprintf(err, errlen, "%s", e.message.c_str()); } catch (std::exception &e) { if (err) snprintf(err, errlen, "%s", e.what()); } return nullptr;
 }
 void ot_voice_close(OTVoice *v) { delete v; }
-void ot_voice_set_output(OTVoice *v, int rate, int ch, bool dop) { v->rate = rate; v->ch = std::clamp(ch, 1, 8); v->dop = dop && v->raw; v->openResampler(); }
+void ot_voice_set_output(OTVoice *v, int rate, int ch, bool dop) { v->rate = rate; v->ch = std::clamp(ch, 1, 8); v->mod.reset(); if (dop && !v->raw && !v->info.is_dsd) { v->ch = 2; v->mod = std::make_unique<Modulator>(); } v->dop = dop && (v->raw || v->mod); v->openResampler(); }
 OTPlayer *ot_player_new(void) { return new OTPlayer(); }
 void ot_player_free(OTPlayer *p) { delete p; }
 void ot_player_start(OTPlayer *p, OTVoice *v, double pos) {

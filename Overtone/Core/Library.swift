@@ -45,6 +45,7 @@ struct LibraryIndex: Sendable {
     private(set) var tracks: [String: Track] = [:]
     private(set) var index = LibraryIndex()
     var playlists: [Playlist] = [] { didSet { saveUser() } }
+    var smart: [SmartList] = [] { didSet { saveUser() } }
     private(set) var stats: [String: Stat] = [:]
     private(set) var scanning = false
     private(set) var scanned = 0
@@ -60,7 +61,7 @@ struct LibraryIndex: Sendable {
     }()
 
     // MARK: storage
-    private struct UserData: Codable { var stats: [String: Stat] = [:]; var playlists: [Playlist] = []; var imported: [String: Seen]? = nil }
+    private struct UserData: Codable { var stats: [String: Stat] = [:]; var playlists: [Playlist] = []; var imported: [String: Seen]? = nil; var smart: [SmartList]? = nil }
     private struct Seen: Codable { var stamp: Double; var count: Int }
     nonisolated private static var file: URL { Paths.support.appendingPathComponent("library.plist") }
     nonisolated private static var userFile: URL { Paths.support.appendingPathComponent("user.plist") }
@@ -72,7 +73,7 @@ struct LibraryIndex: Sendable {
             let u = (try? Data(contentsOf: Self.userFile)).flatMap { try? PropertyListDecoder().decode(UserData.self, from: $0) } ?? UserData()
             return (ts, u, LibraryIndex.build(ts))
         }.value
-        tracks = Dictionary(r.0.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }); index = r.2; stats = r.1.stats; imported = r.1.imported ?? [:]; playlists = r.1.playlists; loaded = true
+        tracks = Dictionary(r.0.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }); index = r.2; stats = r.1.stats; imported = r.1.imported ?? [:]; playlists = r.1.playlists; smart = r.1.smart ?? []; loaded = true
     }
     @ObservationIgnored private var trackTask: Task<Void, Never>? = nil
     nonisolated private static let disk = DispatchQueue(label: "library.disk", qos: .utility)
@@ -86,7 +87,7 @@ struct LibraryIndex: Sendable {
         guard loaded else { return }
         userTask?.cancel(); userTask = Task { try? await Task.sleep(for: .milliseconds(500)); if !Task.isCancelled { flushUser() } }
     }
-    func flushUser() { guard loaded else { return }; let u = UserData(stats: stats, playlists: playlists, imported: imported); let e = PropertyListEncoder(); e.outputFormat = .binary; if let d = try? e.encode(u) { try? d.write(to: Self.userFile, options: .atomic) } }
+    func flushUser() { guard loaded else { return }; let u = UserData(stats: stats, playlists: playlists, imported: imported, smart: smart); let e = PropertyListEncoder(); e.outputFormat = .binary; if let d = try? e.encode(u) { try? d.write(to: Self.userFile, options: .atomic) } }
 
     func stat(_ id: String) -> Stat { stats[id] ?? Stat() }
     func toggleFav(_ t: Track) { stats[t.id, default: Stat()].fav.toggle(); saveUser() }
@@ -108,6 +109,17 @@ struct LibraryIndex: Sendable {
     func add(_ ts: [Track]) { for t in ts { tracks[t.id] = t }; reindex(); saveTracks() }
     func update(_ t: Track) { tracks[t.id] = t; reindex(); saveTracks() }
     func remove(_ ids: [String]) { for i in ids { tracks[i] = nil }; reindex(); saveTracks() }
+    /// Playlists, plays and the star of copies about to go move over to the one that stays.
+    func inherit(from gone: [Track], to keep: Track) {
+        let ids = Set(gone.map(\.id)); for i in playlists.indices where playlists[i].tracks.contains(where: ids.contains) { playlists[i].tracks = playlists[i].tracks.map { ids.contains($0) ? keep.id : $0 } }
+        for id in ids { guard let o = stats[id] else { continue }; var s = stat(keep.id); s.plays += o.plays; s.fav = s.fav || o.fav; s.last = [s.last, o.last].compactMap { $0 }.max(); stats[keep.id] = s; stats[id] = nil }; saveUser()
+    }
+    /// Deletes files of the app and of linked folders for good. Cue sheet pieces keep their file. Returns how many could not be deleted.
+    func erase(_ ts: [Track]) -> Int {
+        var gone: [String] = [], failed = 0
+        for t in ts { guard t.cue == nil, let u = Sources.shared.fileURL(t.location) else { failed += 1; continue }; do { try FileManager.default.removeItem(at: u); gone += tracks.values.filter { $0.location == t.location }.map(\.id) } catch { failed += 1 } }
+        remove(gone); return failed
+    }
     func removeAll(where f: (Track) -> Bool) { remove(tracks.values.filter(f).map(\.id)) }
     @ObservationIgnored private var indexTask: Task<Void, Never>? = nil
     private func reindex() {

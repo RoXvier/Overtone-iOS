@@ -120,6 +120,23 @@ static void tools() {
         bool ly = false; for (auto &x : g.t) if (x.first.find("lyrics") != std::string::npos && x.second.find("二") != std::string::npos) ly = true; if (!ly) printf("note %s: lyrics not read back\n", f.c_str()); if (g.pic != 300) printf("note %s: cover %d bytes\n", f.c_str(), g.pic); }
 }
 
+// PCM sent out as DSD: markers, level, noise, two songs in a row, seeking
+static void modulated() {
+    for (int rate : {176400, 352800}) {
+        auto p = ot_player_new(); OTInfo i; char e[200] = ""; std::string a = dir + "/t.flac", b = dir + "/hi.wav"; OTItem x{}; x.path = a.c_str(); x.ext = "flac"; x.serial = 1; OTItem y = x; y.path = b.c_str(); y.ext = "wav"; y.serial = 2;
+        OTVoice *v = ot_voice_open(&x, &i, e, 200), *w = ot_voice_open(&y, nullptr, e, 200); double d1 = i.duration; CHECK(v && w, "%s", e); if (!v || !w) return;
+        ot_voice_set_output(v, rate, 2, true); ot_voice_set_output(w, rate, 2, true); ot_player_start(p, v, 0); ot_player_set_next(p, w); auto o = play(p, 60); int64_t n = (int64_t)o.size() / 2;
+        size_t mk = 0; std::vector<float> pcm(o.size()); for (int64_t k = 0; k < n; k++) for (int c = 0; c < 2; c++) { int32_t s = (int32_t)lrint(o[k * 2 + c] * 8388608.0); if (k < n - 4096 && (s >> 16 & 0xFF) != (k & 1 ? 0xFA : 0x05)) mk++; pcm[k * 2 + c] = (__builtin_popcount(s & 0xFFFF) - 8) / 8.f; }
+        CHECK(!mk, "DSD from PCM at %d: %zu bad markers", rate, mk); CHECK(fabs((double)n / rate - d1 - 6) < 0.15, "DSD from PCM length %.3f want %.3f", (double)n / rate, d1 + 6);
+        std::vector<float> one(pcm.begin(), pcm.begin() + (int64_t)(d1 * rate) * 2), two(pcm.begin() + (int64_t)((d1 + 0.5) * rate) * 2, pcm.begin() + (int64_t)((d1 + 5) * rate) * 2);
+        for (auto *z : {&one, &two}) { double l = level(*z, 2, 0, rate, 440), r = level(*z, 2, 1, rate, 660), x1 = level(*z, 2, 0, rate, 660), x2 = level(*z, 2, 0, rate, 3001); CHECK(fabs(l - 0.2) < 0.01 && fabs(r - 0.2) < 0.01, "DSD from PCM levels %.3f %.3f", l, r); CHECK(x1 < 0.0005 && x2 < 0.0005, "DSD from PCM leaks %.5f %.5f", x1, x2); }
+        float tl[4096], tr[4096]; CHECK(ot_player_tap(p, tl, tr, 4096) == rate, "tap rate"); ot_player_free(p);
+        // displays get a readable copy
+        p = ot_player_new(); v = ot_voice_open(&x, &i, e, 200); ot_voice_set_output(v, rate, 2, true); ot_player_start(p, v, 1.5); play(p, 0.4, false); OTStatus s; ot_player_status(p, &s); CHECK(s.position > 1.4 && s.position < 3.5, "position %.2f", s.position); std::vector<float> dl(16000), dr(16000); ot_player_tap(p, dl.data(), dr.data(), 16000); CHECK(fabs(rms(dl) - 0.283) < 0.02 && fabs(rms(dr) - 0.283) < 0.02, "display level %.3f %.3f", rms(dl), rms(dr)); ot_player_free(p);
+    }
+    printf("ok   PCM to DSD64 and DSD128\n");
+}
+
 int main(int argc, char **argv) {
     ot_global_init(); dir = argv[1]; setvbuf(stdout, nullptr, _IOLBF, 0);
     if (getenv("OT_SF")) ot_set_soundfont(getenv("OT_SF"));
@@ -128,7 +145,7 @@ int main(int argc, char **argv) {
     for (auto f : {"ramp.wav", "ramp.flac", "ramp.m4a", "ramp.wv", "ramp.tta"}) exact(f);
     { MemIO m; FILE *f = fopen((dir + "/t.flac").c_str(), "rb"); m.d.resize(1 << 24); m.d.resize(fread(m.d.data(), 1, m.d.size(), f)); fclose(f); OTIO io{&m, msize, mread, nullptr}; char e[200] = ""; auto d = ot_open(nullptr, &io, "flac", 0, false, e, 200); CHECK(d, "custom IO: %s", e); if (d) { std::vector<float> b(8192); CHECK(ot_seek(d, 6) && ot_read(d, b.data(), 4096) > 0, "custom IO read"); ot_close(d); } }
     for (auto f : {"junk.mp3", "empty.flac", "cut.flac"}) { auto p = dir + "/" + f; if (!std::filesystem::exists(p)) continue; char e[200] = ""; auto d = ot_open(p.c_str(), nullptr, ext(p).c_str(), 0, false, e, 200); if (d) { std::vector<float> b(8192 * 8); int n = 0; for (int k = 0; k < 2000 && (n = ot_read(d, b.data(), 4096)) > 0; k++) {} ot_seek(d, 5); ot_read(d, b.data(), 100); ot_close(d); } printf("ok   damaged %s handled (%s)\n", f, d ? "partly readable" : e); }
-    dsd(); player(); tools();
+    dsd(); modulated(); player(); tools();
     for (int i = 2; i < argc; i++) { std::string p = argv[i]; char e[200] = ""; auto d = ot_open(p.c_str(), nullptr, ext(p).c_str(), 0, false, e, 200); CHECK(d, "%s: %s", p.c_str(), e); if (!d) continue; OTInfo inf; ot_get_info(d, &inf); std::vector<float> b((size_t)48000 * inf.channels), all; int64_t t = 0; int n; while (t < inf.sample_rate * 4 && (n = ot_read(d, b.data(), 48000)) > 0) { all.insert(all.end(), b.begin(), b.begin() + (size_t)n * inf.channels); t += n; } bool sk = ot_seek(d, std::min(2.0, inf.duration / 2)); n = ot_read(d, b.data(), 4096); CHECK(t > 0 && ((sk && n > 0) || inf.duration < 0.2), "%s: %lld frames, seek %d read %d", p.c_str(), (long long)t, sk, n); printf("ok   %-34s %-16s %-26s %7.1f s  %d songs  level %.3f\n", std::filesystem::path(p).filename().c_str(), inf.backend, inf.codec, inf.duration, inf.subsongs, rms(all)); ot_close(d); }
     printf("\n%d checks passed, %d failed\n", passes, fails); return fails ? 1 : 0;
 }

@@ -1,0 +1,8 @@
+"next" = "Next";
+"play_pause" = "Play or Pause";
+"previous" = "Previous";
+"w_now" = "Now Playing";
+"w_now_text" = "The current song with playback buttons.";
+"w_idle" = "Nothing playing";
+"w_play" = "Play or Pause";
+"w_control_text" = "Starts and pauses Overtone.";

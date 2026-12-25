@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   app:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +29,21 @@ jobs:
         with:
           path: Native/out
           key: ${{ steps.native.outputs.cache-primary-key }}
+      - id: net
+        uses: actions/cache/restore@v4
+        with:
+          path: Native/netout
+          key: net-${{ hashFiles('Native/net/**') }}
+      - name: Network libraries
+        if: steps.net.outputs.cache-hit != 'true'
+        run: |
+          Native/net/build.sh iphoneos
+          Native/net/build.sh iphonesimulator
+      - uses: actions/cache/save@v4
+        if: steps.net.outputs.cache-hit != 'true'
+        with:
+          path: Native/netout
+          key: ${{ steps.net.outputs.cache-primary-key }}
       - name: Build and check
         env: { GH_TOKEN: "${{ github.token }}" }
         run: .github/app.sh

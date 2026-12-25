@@ -5,12 +5,14 @@ import Security
 
 struct LinkedFolder: Codable, Identifiable, Hashable { var id = UUID(); var name: String; var bookmark: Data }
 struct Server: Codable, Identifiable, Hashable {
-    enum Kind: String, Codable, CaseIterable { case webdav, subsonic, gdrive, dropbox, onedrive, baidu, mega
-        var isCloud: Bool { self != .webdav && self != .subsonic }
-        var label: String { switch self { case .webdav: return "WebDAV"; case .subsonic: return "Subsonic"; case .gdrive: return "Google Drive"; case .dropbox: return "Dropbox"; case .onedrive: return "OneDrive"; case .baidu: return L("baidu"); case .mega: return "MEGA" } }
+    enum Kind: String, Codable, CaseIterable { case webdav, subsonic, gdrive, dropbox, onedrive, baidu, mega, jellyfin, smb, sftp
+        var isCloud: Bool { [.gdrive, .dropbox, .onedrive, .baidu, .mega].contains(self) }
+        var isLibrary: Bool { self == .subsonic || self == .jellyfin }   // knows albums and songs, not just files
+        var label: String { switch self { case .webdav: return "WebDAV"; case .subsonic: return "Subsonic"; case .gdrive: return "Google Drive"; case .dropbox: return "Dropbox"; case .onedrive: return "OneDrive"; case .baidu: return L("baidu"); case .mega: return "MEGA"; case .jellyfin: return "Jellyfin"; case .smb: return "SMB"; case .sftp: return "SFTP" } }
     }
     var id = UUID(); var kind: Kind; var name: String; var address: String; var user: String
     var clientID: String? = nil          // the app registration a cloud drive wants to see
+    var pin: String? = nil               // the host key an SSH server showed the first time
 }
 struct RadioStation: Codable, Identifiable, Hashable { var id = UUID(); var name: String; var url: String }
 
@@ -70,7 +72,7 @@ struct RemoteEntry: Identifiable, Hashable {
             return .path(u.path)
         case .remote(let id, let p):
             guard let s = servers.first(where: { $0.id == id }) else { return .missing(L("err_server_gone")) }
-            if s.kind.isCloud { return .cloud(s, p) }
+            if s.kind != .webdav && s.kind != .subsonic { return .cloud(s, p) }
             guard let r = Remote(s).request(for: p) else { return .missing(L("err_server_gone")) }; return .feed(Feed(request: r))
         case .url(let u):
             guard let x = URL(string: u) else { return .missing(L("err_address")) }
@@ -105,12 +107,12 @@ enum Keychain {
 
 /// WebDAV and Subsonic (Navidrome, Airsonic, …) browsing.
 struct Remote: Sendable {
-    let server: Server; private let password: String
+    let server: Server; let password: String
     init(_ s: Server) { server = s; password = Keychain.get(s.id.uuidString) }
     init(_ s: Server, password: String) { server = s; self.password = password }
     struct Failure: LocalizedError { let text: String; var errorDescription: String? { text } }
 
-    private var base: URL? {
+    var base: URL? {
         var a = server.address.trimmingCharacters(in: .whitespacesAndNewlines); if !a.contains("://") { a = "http://" + a }
         while a.hasSuffix("/") { a.removeLast() }
         return URL(string: a) ?? a.addingPercentEncoding(withAllowedCharacters: .urlFragmentAllowed).flatMap(URL.init(string:))
@@ -123,7 +125,7 @@ struct Remote: Sendable {
         default: return nil
         }
     }
-    func coverURL(_ id: String, size: Int = 1000) -> URL? { server.kind == .subsonic ? api("getCoverArt", ["id": id, "size": String(size)]) : nil }
+    func coverURL(_ id: String, size: Int = 1000) -> URL? { server.kind == .subsonic ? api("getCoverArt", ["id": id, "size": String(size)]) : server.kind == .jellyfin ? base.flatMap { URL(string: $0.absoluteString + "/Items/\(id)/Images/Primary?maxWidth=\(size)&quality=92") } : nil }
 
     private func dav(_ path: String) -> URLRequest? {
         guard let b = base else { return nil }
@@ -141,10 +143,18 @@ struct Remote: Sendable {
         return c.url
     }
 
-    func feed(_ path: String) async throws -> Feed { if server.kind.isCloud { return try await Cloud(server).feed(path) }; guard let r = request(for: path) else { throw Failure(text: L("err_address")) }; return Feed(request: r) }
-    func check() async throws { if server.kind.isCloud { try await Cloud(server).check() } else if server.kind == .webdav { _ = try await list("") } else { _ = try await call("ping", [:]) } }
+    func feed(_ path: String) async throws -> Feed {
+        switch server.kind { case .smb, .sftp: return Feed(request: URLRequest(url: URL(string: "net:/")!), net: NetFile(server: server, path: path)); case .jellyfin: return try await jellyFeed(path); case _ where server.kind.isCloud: return try await Cloud(server).feed(path); default: break }
+        guard let r = request(for: path) else { throw Failure(text: L("err_address")) }; return Feed(request: r)
+    }
+    /// The server no longer took the key: get a new one, where there is such a thing.
+    var canRenew: Bool { server.clientID != nil || server.kind == .jellyfin }
+    func renew() async throws { if server.kind == .jellyfin { _ = try await jellyKey(renew: true) } else { _ = try await CloudKeys.shared.access(server, renew: true) } }
+    func check() async throws { if server.kind == .jellyfin { _ = try await jellyKey(renew: true) } else if server.kind.isCloud || server.kind == .smb || server.kind == .sftp { _ = try await list("", fresh: true) } else if server.kind == .webdav { _ = try await list("") } else { _ = try await call("ping", [:]) } }
 
-    func list(_ path: String, fresh: Bool = false) async throws -> [RemoteEntry] { server.kind.isCloud ? try await Cloud(server).list(path, fresh: fresh) : server.kind == .webdav ? try await davList(path) : try await subList(path) }
+    func list(_ path: String, fresh: Bool = false) async throws -> [RemoteEntry] {
+        switch server.kind { case .webdav: return try await davList(path); case .subsonic: return try await subList(path); case .jellyfin: return try await jellyList(path); case .smb, .sftp: return try await Net.list(server, path); default: return try await Cloud(server).list(path, fresh: fresh) }
+    }
 
     private func fetch(_ r: URLRequest, inside: Bool = false) async throws -> Data {
         var r = r; r.timeoutInterval = 20

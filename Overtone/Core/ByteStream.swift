@@ -23,6 +23,8 @@ final class ByteStream: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private var session: URLSession!
     private var feed: URLSessionDataTask? = nil
     private var firstResponse = false
+    // a file on a share: read in order on its own queue
+    private var reader: Net.Reader? = nil; private let line = DispatchQueue(label: "overtone.net", qos: .userInitiated)
 
     init(_ f: Feed) {
         feed0 = f; request = Cloud.reroute?(f.request) ?? f.request; box = .allocate(capacity: 1); pointer = UnsafePointer(box)
@@ -38,6 +40,10 @@ final class ByteStream: NSObject, URLSessionDataDelegate, @unchecked Sendable {
 
     /// Must run off the main thread. Finds out whether the server can serve ranges.
     func open() -> Bool {
+        if let f = feed0.net {
+            do { let r = try Net.Reader(f); lock.lock(); reader = r; length = r.size; lock.unlock() } catch { failure = error.localizedDescription; return false }
+            lock.lock(); defer { lock.unlock() }; fetch(0); while blocks[0] == nil, length > 0, !cancelled { if failed[0] != nil { failure = L("err_network"); return false }; lock.wait() }; return !cancelled
+        }
         if feed0.rangeInPath { // the size is known and every piece has its own address
             lock.lock(); defer { lock.unlock() }; length = feed0.size; let limit = Date().addingTimeInterval(30); fetch(0)
             while blocks[0] == nil, length > 0, !cancelled { if (failed[0] ?? 0) > 2 { failure = failure ?? L("err_network"); return false }; fetch(0); if !lock.wait(until: limit) { failure = L("err_timeout"); return false } }
@@ -57,7 +63,7 @@ final class ByteStream: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         return true
     }
 
-    func cancel() { lock.lock(); cancelled = true; lock.broadcast(); lock.unlock(); session.invalidateAndCancel() }
+    func cancel() { lock.lock(); cancelled = true; lock.broadcast(); lock.unlock(); session.invalidateAndCancel(); line.async { self.lock.lock(); self.reader = nil; self.lock.unlock() } }
 
     private func store(_ i: Int64, _ d: Data) {
         blocks[i] = Data(d); order.removeAll { $0 == i }; order.append(i)
@@ -66,6 +72,11 @@ final class ByteStream: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private func fetch(_ i: Int64) { // locked
         guard blocks[i] == nil, !loading.contains(i), i * Int64(Self.block) < length, !cancelled else { return }
         loading.insert(i)
+        if let n = reader { let at = i * Int64(Self.block), k = Int(min(length - at, Int64(Self.block)))
+            line.async { [weak self] in guard let self else { return }; self.lock.lock(); let stop = self.cancelled; self.lock.unlock(); let d = stop ? nil : n.read(at, k)
+                self.lock.lock(); self.loading.remove(i); if let d, d.count == k { self.store(i, d); self.failed[i] = nil } else { self.failed[i, default: 0] += 1 }; self.lock.broadcast(); self.lock.unlock() }
+            return
+        }
         var r = request; let a = i * Int64(Self.block), b = min(length, a + Int64(Self.block)) - 1
         let inPath = feed0.rangeInPath; if inPath { r.url = r.url.flatMap { URL(string: $0.absoluteString + "/\(a)-\(b)") } } else { r.setValue("bytes=\(a)-\(b)", forHTTPHeaderField: "Range") }; r.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
         session.dataTask(with: r) { [weak self] d, resp, e in

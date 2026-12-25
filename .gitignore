@@ -4,3 +4,5 @@ Native/out
 build/
 DerivedData/
 xcuserdata/
+Native/.netsrc
+Native/netout

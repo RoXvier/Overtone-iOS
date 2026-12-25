@@ -87,9 +87,9 @@ struct AddToPlaylistMenu: View {
     }
 }
 
-enum Route: Hashable { case albums, artists, songs, composers, genres, specs, playlists, favourites, mostPlayed, recent, album(String), group(String, String), playlist(UUID), folder(String), settings, remote(Server, String, String) }
-enum SheetKind: Identifiable { case info(Track), convert([Track]), queue, eq, server(Server?), output
-    var id: String { switch self { case .info(let t): return "i" + t.id; case .convert: return "c"; case .queue: return "q"; case .eq: return "e"; case .server(let s): return "s" + (s?.id.uuidString ?? ""); case .output: return "o" } } }
+enum Route: Hashable { case albums, artists, songs, composers, genres, specs, playlists, favourites, mostPlayed, recent, album(String), group(String, String), playlist(UUID), smart(UUID), duplicates, folder(String), settings, remote(Server, String, String) }
+enum SheetKind: Identifiable { case info(Track), convert([Track]), queue, eq, server(Server?), output, smart(SmartList?)
+    var id: String { switch self { case .info(let t): return "i" + t.id; case .convert: return "c"; case .queue: return "q"; case .eq: return "e"; case .server(let s): return "s" + (s?.id.uuidString ?? ""); case .output: return "o"; case .smart(let s): return "m" + (s?.id.uuidString ?? "") } } }
 enum Pane: Hashable { case library, sources, sound, search }
 
 @MainActor @Observable final class Router {
@@ -103,6 +103,7 @@ enum Pane: Hashable { case library, sources, sound, search }
     var newPlaylist: [String]? = nil
     var wide = false       // a now-playing pane is already on screen
     func open(_ r: Route) { playing = false; sheet = nil; if pane == .search { search.append(r) } else { pane = .library; library.append(r) } }
+    func back() { if pane == .search { if !search.isEmpty { search.removeLast() } } else if !library.isEmpty { library.removeLast() } }
     func showPlayer() { if !wide { playing = true } }
 }
 

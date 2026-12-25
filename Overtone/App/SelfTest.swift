@@ -35,10 +35,37 @@ import AVFoundation
         s.sound.enabled = true; s.sound.bands[5].gain = -12; check(p.path.process == L("path_dsp"), "path shows processing: \(p.path.process)"); s.bitPerfect = true; check(await wait { p.state == .playing && p.path.process == L("path_direct") || p.path.process == L("path_resample") }, "bit-perfect bypasses it: \(p.path.process)"); s.bitPerfect = false; s.sound = SoundSettings()
         p.sleepAfterTrack = true; check(await wait { p.state == .playing }, "playing again"); p.seek(p.duration - 1.2); check(await wait(6) { p.state == .paused }, "sleep after track"); check(!p.sleepAfterTrack, "sleep resets"); check(p.current?.id != nil && p.position < 0.5, "waits at the start of the next track: \(p.current?.title ?? "-") \(p.position)")
         check(await wait(10) { !p.waveform.isEmpty }, "waveform computed: \(p.waveform.count)"); p.play(a, at: 1); check(await wait { (p.lyrics?.lines.count ?? 0) > 2 && p.lyrics?.synced == true }, "lyrics found: \(p.lyrics?.lines.count ?? 0)")
-        await tagging(l); archives(); await drives(); finish()
+        await modulating(a); smart(l); await duplicates(l, a[0]); glance(); await tagging(l); archives(); await drives(); finish()
     }
     private static func finish() { check(bad == 0, "finished, \(bad) problems"); log.append("DONE"); try? log.joined(separator: "\n").write(to: Paths.documents.appendingPathComponent("selftest.txt"), atomically: true, encoding: .utf8) }
 
+    private static func modulating(_ a: [Track]) async {
+        guard Player.pretendUSB else { return }; let p = Player.shared, s = Settings.shared; s.pcmDSD = 64; p.play(a)
+        var ok = await wait(8) { p.state == .playing && p.position > 1 }; var st = OTStatus(); ot_player_status(p.output.player, &st)
+        check(ok && p.path.process == L("path_to_dsd", 64) && st.rms.0 > 0.01, "PCM to DSD64: \(p.path.process) | \(p.path.output) level \(String(format: "%.3f", st.rms.0)) \(p.message ?? "")")
+        p.seek(p.duration - 2.2); ok = await wait(8) { p.current?.id == a[1].id && p.state == .playing && p.position > 0.3 }; ot_player_status(p.output.player, &st); check(ok && p.path.process == L("path_to_dsd", 64) && st.underruns == 0, "stays DSD across tracks, dropouts \(st.underruns)")
+        s.sound.enabled = true; s.sound.bands[5].gain = -6; ok = await wait(8) { p.state == .playing && p.path.process == L("path_dsp") }; check(ok, "equalizer brings PCM back: \(p.path.process)"); s.sound = SoundSettings()
+        s.pcmDSD = 128; p.play(a, at: 2); ok = await wait(8) { p.state == .playing && p.position > 0.5 }; check(ok && p.path.process == L("path_to_dsd", 128), "PCM to DSD128: \(p.path.process) | \(p.path.output)"); s.pcmDSD = 0; p.play(a); ok = await wait(8) { p.state == .playing && p.position > 0.3 }; check(ok && p.path.process == L("path_direct") || p.path.process == L("path_resample") || p.path.process.isEmpty == false && p.path.process != L("path_to_dsd", 128), "off again: \(p.path.process)")
+    }
+    private static func smart(_ l: Library) {
+        let all = Array(l.tracks.values), now = Date(); func n(_ r: [SmartRule], any: Bool = false) -> Set<String> { Set(SmartList(all: !any, rules: r).pick(all, l.stats, now: now).map(\.id)) }; func want(_ f: (Track) -> Bool) -> Set<String> { Set(all.filter(f).map(\.id)) }
+        let hi = want { $0.isHiRes }, fl = want { $0.codec == "flac" }; check(n([SmartRule(field: .hiRes, op: .yes)]) == hi && !hi.isEmpty, "smart: hi-res \(hi.count)"); check(n([SmartRule(field: .codec, op: .equals, value: "flac")]) == fl && !fl.isEmpty, "smart: format \(fl.count)")
+        check(n([SmartRule(field: .hiRes, op: .yes), SmartRule(field: .codec, op: .contains, value: "FLAC")]) == hi.intersection(fl) && n([SmartRule(field: .hiRes, op: .yes), SmartRule(field: .codec, op: .contains, value: "FLAC")], any: true) == hi.union(fl), "smart: all and any")
+        check(n([SmartRule(field: .artist, op: .contains, value: "霧港")]) == want { LibraryIndex.fold($0.artist).contains(LibraryIndex.fold("雾港")) }, "smart: traditional text finds simplified"); check(n([SmartRule(field: .added, op: .within, value: "1")]).count == all.count && n([SmartRule(field: .added, op: .before, value: "1")]).isEmpty, "smart: dates"); check(n([SmartRule(field: .genre, op: .contains, value: " ")]).count == all.count, "smart: an empty rule counts for nothing")
+        check(n([SmartRule(field: .duration, op: .most, value: "0,1")]) == want { $0.duration <= 6 }, "smart: length with a decimal comma"); let r = SmartList(rules: [], order: .random, limit: 5), x = r.pick(all, l.stats, now: now), y = r.pick(all.shuffled(), l.stats, now: now), z = r.pick(all, l.stats, now: now.addingTimeInterval(86400)); check(x.count == 5 && x.map(\.id) == y.map(\.id) && x.map(\.id) != z.map(\.id), "smart: random order holds for a day")
+        let e = SmartList(order: .title, down: false).pick(all, l.stats).map { LibraryIndex.latin($0.displayTitle) }; check(e == e.sorted(), "smart: sorted"); let m = SmartList.templates, back = (try? PropertyListEncoder().encode(m)).flatMap { try? PropertyListDecoder().decode([SmartList].self, from: $0) }; check(back == m, "smart: saved and read back")
+    }
+    private static func duplicates(_ l: Library, _ t: Track) async {
+        guard let u = Sources.shared.fileURL(t.location) else { check(false, "file for duplicates"); return }; let fm = FileManager.default, dir = Paths.documents.appendingPathComponent("副本"); try? fm.createDirectory(at: dir, withIntermediateDirectories: true); let c = dir.appendingPathComponent("again.flac"); try? fm.copyItem(at: u, to: c)
+        l.rescan(); _ = await wait(3) { l.scanning }; check(await wait(20) { !l.scanning && l.tracks.values.contains { $0.location.fileName == "again.flac" } }, "copy is in the library")
+        let g = Duplicates.find(Array(l.tracks.values)).map { Duplicates.verify($0) { Sources.shared.fileURL($0) } }, mine = g.filter { $0.tracks.contains { $0.location.fileName == "again.flac" } }; check(mine.count == 1 && mine[0].tracks.count == 2 && mine[0].exact && mine[0].tracks[0].id == t.id, "duplicate found, identical, original first: \(g.map { "\($0.tracks[0].title) ×\($0.tracks.count)" })")
+        guard let x = mine.first, x.tracks.count == 2 else { try? fm.removeItem(at: dir); return }; let d = x.tracks[1], list = Playlist(name: "dup", tracks: [d.id]), was = l.stat(t.id).plays; l.playlists.append(list); for _ in 0..<3 { l.played(d) }; l.toggleFav(d)
+        l.inherit(from: [d], to: t); check(l.playlists.last?.tracks == [t.id] && l.stat(t.id).plays == was + 3 && l.stat(t.id).fav && l.stats[d.id] == nil, "the copy that stays inherits playlists, plays and star"); check(l.erase([d]) == 0 && !fm.fileExists(atPath: c.path) && fm.fileExists(atPath: u.path) && l.tracks[d.id] == nil && l.tracks[t.id] != nil, "only the copy is deleted")
+        l.playlists.removeAll { $0.id == list.id }; l.toggleFav(t); try? fm.removeItem(at: dir)
+    }
+    private static func glance() {
+        guard Glance.box != nil else { check(true, "no shared folder here: widgets show only their buttons"); return }; let g = Glance.read(); check(g?.id == Player.shared.current?.id && g?.title.isEmpty == false && Glance.cover.map { FileManager.default.fileExists(atPath: $0.path) } == true, "widgets know the song: \(g?.title ?? "-") \(g?.spec ?? "-")")
+    }
     private static func tagging(_ l: Library) async {
         guard let t = l.tracks.values.first(where: { $0.location.fileName == "t.mp3" }), let u = Sources.shared.fileURL(t.location) else { check(false, "file for tagging"); return }
         let c = Paths.documents.appendingPathComponent("tagged.mp3"); try? FileManager.default.removeItem(at: c); try? FileManager.default.copyItem(at: u, to: c)

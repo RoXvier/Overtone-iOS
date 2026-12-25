@@ -42,7 +42,7 @@ struct NowPlayingView: View {
         switch mode {
         case .art: Color.clear.contentShape(Rectangle()).onTapGesture { mode = .lyrics }.accessibilityHidden(true)
         case .lyrics: LyricsView().transition(.opacity)
-        case .spectrum: SpectrumView(ink: tone.ink).padding(.horizontal, 24).padding(.vertical, 12).transition(.opacity)
+        case .spectrum: VisualView(ink: tone.ink, light: tone.light).padding(.horizontal, 24).padding(.top, 12).transition(.opacity)
         }
     }
 
@@ -307,6 +307,7 @@ struct OutputView: View {
             Section(L("signal_path")) { LabeledContent(L("path_source"), value: player.path.source.isEmpty ? "–" : player.path.source); LabeledContent(L("path_process"), value: player.path.process.isEmpty ? "–" : player.path.process); LabeledContent(L("output"), value: player.path.output.isEmpty ? "–" : player.path.output) }
             Section { Toggle(L("bit_perfect"), isOn: $s.bitPerfect).tint(Color.signal); Toggle(L("follow_rate"), isOn: $s.followRate).tint(Color.signal) } footer: { Text(L("bit_perfect_text")) }
             Section { Toggle(L("dop"), isOn: $s.dop).tint(Color.signal); Picker(L("dsd_rate"), selection: $s.dsdRate) { Text("88.2 kHz").tag(88200); Text("176.4 kHz").tag(176400); Text("352.8 kHz").tag(352800) } } header: { Text("DSD") } footer: { Text(L("dop_text")) }
+            Section { Picker(L("pcm_dsd"), selection: $s.pcmDSD) { Text(L("off")).tag(0); Text("DSD64").tag(64); Text("DSD128").tag(128) }.disabled(settings.bitPerfect) } footer: { Text(L("pcm_dsd_text")) }
         }.navigationTitle(L("output")).toolbarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("done"), systemImage: "checkmark") { dismiss() } } }
     }
 }
