@@ -13,6 +13,12 @@ boot() { local N; N=$(last "$1"); note "boot $N"; U=$(udid "$N"); [ -n "$U" ] ||
 run() { local more="${3:-}"; cap 30 xcrun simctl terminate "$U" $ID 2>/dev/null; cap 60 xcrun simctl launch "$U" $ID -demo "$1" -AppleLanguages "($2)" -AppleLocale "${2//-/_}" $more > /dev/null; }
 crashes() { find ~/Library/Logs/DiagnosticReports -name 'Overtone*' -newer "$O/start" -exec cp {} "$O/" \; 2>/dev/null; }
 shot() { run "$2" "$3" "${5:-}"; sleep "${4:-15}"; cap 40 xcrun simctl io "$U" screenshot --type=png ${DISP:+--display=$DISP} "$O/shots/$1.png" >/dev/null 2>&1 || note "shot $1 failed"; note "shot $1"; }
+# opens and closes the iPhone Duo simulator; Xcode has no command for that, so this uses the open-source tool "hinge"
+fold() {
+  command -v hinge >/dev/null || cap 300 env HOMEBREW_NO_AUTO_UPDATE=1 brew install artemnovichkov/tap/hinge > "$O/hinge.txt" 2>&1; command -v hinge >/dev/null || { note "no hinge"; return 1; }
+  case $1 in closed) cap 60 hinge -d "$U" close --wait; DISP=1;; open) cap 60 hinge -d "$U" open --wait; cap 30 hinge -d "$U" orient landscape-left; DISP=3;; portrait) cap 60 hinge -d "$U" open --wait; cap 30 hinge -d "$U" orient portrait; DISP=3;; half) cap 60 hinge -d "$U" half --wait; DISP=3;; esac >> "$O/hinge.txt" 2>&1
+  { hinge -d "$U" get; hinge -d "$U" posture; hinge -d "$U" orientation; } >> "$O/hinge.txt" 2>&1; note "fold $1: $(tail -3 "$O/hinge.txt" | tr '\n' ' ')"; sleep 5
+}
 touch "$O/start"
 # a real SMB server (Samba) and a real SSH server, both only for this machine; the user and its password exist only here
 SRV=$PWD/srv; SMB=; SFTP=; export SMBARG=
@@ -42,7 +48,8 @@ if [[ $ST == *" ui "* ]]; then
 fi
 if [[ $ST == *" shots "* ]]; then
   while read -r dev name what lang look more; do
-    [ -z "$dev" ] && continue; d=${dev//_/ }; if [ "$d" != "${cur:-}" ]; then boot "$d" || continue; cur=$d; DISP=; [ "$d" = "iPhone Duo" ] && { DISP=1; xcrun simctl io "$U" enumerate > "$O/duo-displays.txt" 2>&1; }; fi
+    [ -z "$dev" ] && continue; d=${dev//_/ }; pose=; [[ $d == *+* ]] && { pose=${d#*+}; d=${d%%+*}; }; if [ "$d" != "${cur:-}" ]; then boot "$d" || continue; cur=$d; DISP=; [ "$d" = "iPhone Duo" ] && { DISP=1; xcrun simctl io "$U" enumerate > "$O/duo-displays.txt" 2>&1; }; fi
+    if [ -n "$pose" ] && [ "$pose" != "${posed:-}" ]; then fold "$pose" </dev/null; posed=$pose; fi
     cap 30 xcrun simctl ui "$U" appearance "${look%%:*}"; [[ $look == *:* ]] && cap 30 xcrun simctl ui "$U" content_size "${look#*:}"; shot "$name" "$what" "$lang" $([[ $name == *late ]] && echo 40 || echo 15) "${more:-}"; [[ $look == *:* ]] && cap 30 xcrun simctl ui "$U" content_size large
   done < .github/shots
 fi

@@ -66,10 +66,21 @@ struct NowPlayingView: View {
                 Button(L("equalizer"), systemImage: "slider.vertical.3") { router.sheet = .eq }
                 Button(L("output"), systemImage: "airplay.audio") { router.sheet = .output }
                 Button(L("queue"), systemImage: "list.bullet") { router.sheet = .queue }
-            }
+            }.staysAcross(pane)
         }
     }
     private func flip(_ m: Mode) { withAnimation(.smooth(duration: 0.3)) { mode = mode == m ? .art : m } }
+}
+
+extension ToolbarContent {
+    /// Next to the tabs of an opened iPhone Duo there is no room for five more buttons, so they stay under the page they belong to.
+    @ToolbarContentBuilder func staysAcross(_ on: Bool) -> some ToolbarContent {
+        #if OLD_SDK
+        self
+        #else
+        if #available(iOS 27.1, *), on { self.axisBehavior(.horizontalOnly) } else { self }
+        #endif
+    }
 }
 
 /// Two equal areas: one above the other, or side by side when the space is wider than tall. On iPhone Duo the system keeps the seam on the fold.

@@ -5,24 +5,27 @@ struct RootView: View {
     @Environment(\.horizontalSizeClass) private var hSize; @Environment(\.colorScheme) private var scheme
     @Namespace private var zoom
     @State private var name = ""
+    static let phone = UIDevice.current.userInterfaceIdiom == .phone
     var body: some View {
         @Bindable var router = router
         GeometryReader { g in
             // three arrangements, chosen by the room there is, never by the model
             let regular = hSize == .regular, halves = regular && g.size.width >= 820 && g.size.width < 1000 && g.size.width > g.size.height && g.size.height >= 520, side = regular && g.size.width >= 1000
+            // iPhone Duo, opened: the tabs keep the place they have when it is closed, at the lower right, so both pages live inside each tab
+            let book = halves && Self.phone, half = (g.size.width + g.safeAreaInsets.leading + g.safeAreaInsets.trailing) / 2
             HStack(spacing: 0) {
                 TabView(selection: $router.pane) {
-                    Tab(L("library"), systemImage: "books.vertical", value: Pane.library) { Shell(path: $router.library) { LibraryHome() } }
-                    Tab(L("sources"), systemImage: "externaldrive.connected.to.line.below", value: Pane.sources) { Shell(path: $router.sources) { SourcesView() } }
-                    Tab(L("sound"), systemImage: "slider.vertical.3", value: Pane.sound) { Shell(path: .constant(NavigationPath())) { SoundView() } }
-                    Tab(value: Pane.search, role: .search) { Shell(path: $router.search) { SearchView() } }
+                    Tab(L("library"), systemImage: "books.vertical", value: Pane.library) { Book(on: book, tab: .library, left: half - g.safeAreaInsets.leading) { Shell(path: $router.library) { LibraryHome() } } }
+                    Tab(L("sources"), systemImage: "externaldrive.connected.to.line.below", value: Pane.sources) { Book(on: book, tab: .sources, left: half - g.safeAreaInsets.leading) { Shell(path: $router.sources) { SourcesView() } } }
+                    Tab(L("sound"), systemImage: "slider.vertical.3", value: Pane.sound) { Book(on: book, tab: .sound, left: half - g.safeAreaInsets.leading) { Shell(path: .constant(NavigationPath())) { SoundView() } } }
+                    Tab(value: Pane.search, role: .search) { Book(on: book, tab: .search, left: half - g.safeAreaInsets.leading) { Shell(path: $router.search) { SearchView() } } }
                 }
-                .tabViewStyle(.sidebarAdaptable).tabBarMinimizeBehavior(.onScrollDown)
+                .modifier(TabLook()).tabBarMinimizeBehavior(.onScrollDown)
                 .modifier(Accessory(on: !(halves || side) && player.current != nil, zoom: zoom, scheme: scheme))
-                .environment(\.horizontalSizeClass, halves ? .compact : hSize)
+                .environment(\.horizontalSizeClass, halves && !book ? .compact : hSize)
                 .inspector(isPresented: .constant(side)) { NowPlayingView(pane: true).inspectorColumnWidth(min: 320, ideal: 366, max: 420) }
                 // two pages like an open book: exactly half each, so the seam of iPhone Duo falls between them
-                if halves { NowPlayingView(pane: true).frame(width: (g.size.width + g.safeAreaInsets.leading + g.safeAreaInsets.trailing) / 2 - g.safeAreaInsets.trailing) }
+                if halves && !book { NowPlayingView(pane: true).frame(width: half - g.safeAreaInsets.trailing) }
             }
             .onChange(of: halves || side, initial: true) { _, w in router.wide = w; if w { router.playing = false } }
         }
@@ -36,6 +39,21 @@ struct RootView: View {
         .modifier(Message())
         .preferredColorScheme(settings.theme == 1 ? .light : settings.theme == 2 ? .dark : nil)
         .onChange(of: settings.keepAwake && player.isPlaying) { _, v in UIApplication.shared.isIdleTimerDisabled = v }
+    }
+}
+
+/// A phone has tabs and nothing else; an iPad may turn them into a sidebar.
+private struct TabLook: ViewModifier { func body(content: Content) -> some View { if RootView.phone { content.tabViewStyle(.tabBarOnly) } else { content.tabViewStyle(.sidebarAdaptable) } } }
+
+/// The opened book: this tab on the left page, the player on the right one, the seam between them. Closed, only the tab is left.
+private struct Book<Content: View>: View {
+    let on: Bool, tab: Pane, left: CGFloat; @ViewBuilder var content: () -> Content
+    @Environment(Router.self) private var router; @Environment(\.horizontalSizeClass) private var hSize
+    var body: some View {
+        HStack(spacing: 0) {
+            content().environment(\.horizontalSizeClass, on ? .compact : hSize).frame(width: on ? left : nil)
+            if on { if router.pane == tab { NowPlayingView(pane: true) } else { Tone.plain.color.ignoresSafeArea() } }
+        }
     }
 }
 

@@ -5,7 +5,7 @@ struct LibraryHome: View {
     @State private var importing = false
     var body: some View {
         ScrollView {
-            if library.loaded && library.tracks.isEmpty { Welcome(importing: $importing).padding(.top, 60) }
+            if library.loaded && (library.tracks.isEmpty || Demo.empty) { Welcome(importing: $importing).padding(.top, 36).padding(.bottom, 32) }
             else {
                 VStack(alignment: .leading, spacing: 26) {
                     if library.scanning { ScanBar() }
@@ -46,10 +46,10 @@ struct Welcome: View {
     @State private var art = Chladni.render("Overtone", width: 560, height: 560, flow: false).image
     var body: some View {
         VStack(spacing: 22) {
-            Image(uiImage: art).resizable().frame(width: 190, height: 190).clipShape(RoundedRectangle(cornerRadius: 44, style: .continuous)).accessibilityHidden(true)
+            Image(uiImage: art).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous)).containerRelativeFrame(.vertical) { h, _ in min(190, max(96, h * 0.27)) }.accessibilityHidden(true)
             VStack(spacing: 8) { Text(L("welcome_title")).font(.wide(24)).multilineTextAlignment(.center); Text(L("welcome_text")).font(.body).foregroundStyle(Color.quiet).multilineTextAlignment(.center) }
             VStack(spacing: 10) {
-                Button { importing = true } label: { Text(L("import_files")).font(.body.weight(.semibold)).frame(maxWidth: 300).frame(height: 30) }.buttonStyle(.glassProminent).tint(.primary)
+                Button { importing = true } label: { Text(L("import_files")).font(.body.weight(.semibold)).frame(maxWidth: 300).frame(height: 30).foregroundStyle(Color.ground) }.buttonStyle(.glassProminent).tint(.primary)
                 Button { router.pane = .sources } label: { Text(L("connect_source")).font(.body.weight(.semibold)).frame(maxWidth: 300).frame(height: 30) }.buttonStyle(.glass)
             }.controlSize(.large)
         }.padding(.horizontal, 30).frame(maxWidth: .infinity)

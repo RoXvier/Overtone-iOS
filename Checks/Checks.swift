@@ -31,6 +31,17 @@ import XCTest
         tap(find(app.buttons, "连接"), "connect"); sleep(4); shot("2-refused"); p.tap(); p.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8) + v[2]); tap(find(app.buttons, "连接"), "connect again"); sleep(5); shot("2-connected")
         XCTAssertFalse(app.secureTextFields["密码"].exists, "the form closes")
     }
+    /// Apple's own audit on every screen, light and dark: text nobody can read, text that is cut off, buttons too small to hit or without a name.
+    func test5Audit() {
+        for look in [XCUIDevice.Appearance.dark, .light] {
+            XCUIDevice.shared.appearance = look; let n = look == .dark ? "dark" : "light"
+            for (screen, more) in [("home", ["-empty"]), ("home", []), ("songs", []), ("album", []), ("playlists", []), ("smart", []), ("editor", []), ("duplicates", []), ("sources", []), ("drives", []), ("sftp", []), ("sound", []), ("settings", []), ("output", []), ("queue", []), ("info", []), ("player", []), ("lyrics", []), ("bars", []), ("waterfall", []), ("scope", []), ("meters", [])] {
+                start(screen, more); sleep(screen == "home" ? 6 : 9); let name = screen + (more.isEmpty ? "" : "-empty"); shot("5-\(n)-\(name)")
+                do { try app.performAccessibilityAudit(for: [.contrast, .textClipped, .hitRegion, .sufficientElementDescription]) { i in self.note("audit \(n) \(name): \(i.compactDescription) | \(i.element?.label ?? "-") \(i.element.map { "\($0.frame)" } ?? "")"); return true } } catch { note("audit \(n) \(name): \(error.localizedDescription)") }
+            }
+        }
+        XCUIDevice.shared.appearance = .light
+    }
     /// Live Activity: Dynamic Island small and large, Lock Screen, its buttons, and a tap that leads back into the app.
     func test3Live() {
         start("loop"); sleep(14); XCUIDevice.shared.press(.home); sleep(3); shot("3-island")

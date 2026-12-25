@@ -38,6 +38,7 @@ struct OvertoneShortcuts: AppShortcutsProvider {
     static let size: CGSize? = { let a = ProcessInfo.processInfo.arguments; guard let i = a.firstIndex(of: "-frame"), i + 1 < a.count else { return nil }; let p = a[i + 1].split(separator: "x").compactMap { Double($0) }; return p.count == 2 ? CGSize(width: p[0], height: p[1]) : nil }()
     /// The self-test checks everything but the screen, and leaves it empty: drawing glass without a graphics chip can bring a build machine to a halt.
     static let bare: Bool = { let a = ProcessInfo.processInfo.arguments; return a.firstIndex(of: "-demo").map { $0 + 1 < a.count && a[$0 + 1] == "selftest" } ?? false }()
+    static let empty = ProcessInfo.processInfo.arguments.contains("-empty")
     static func run() {
         let a = ProcessInfo.processInfo.arguments; guard let i = a.firstIndex(of: "-demo"), i + 1 < a.count else { return }; let what = a[i + 1]
         Task {
