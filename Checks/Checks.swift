@@ -44,7 +44,7 @@ import XCTest
             sleep(2); for _ in 0..<size { home.swipeLeft(); sleep(1) }; shot("4-gallery-\(size)")
             let add = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch; tap(add, "add"); sleep(2); let done = home.buttons["Done"].firstMatch; if done.exists { done.tap() } else { XCUIDevice.shared.press(.home) }; sleep(3); shot("4-home-\(size)")
         }
-        let b = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Play' OR label CONTAINS 'Pause'")).firstMatch; if b.exists { b.tap(); sleep(6); shot("4-pressed"); let n = home.buttons.matching(NSPredicate(format: "label == 'Next'")).firstMatch; if n.exists { n.tap(); sleep(6); shot("4-next") } }
+        let b = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Play' OR label CONTAINS 'Pause'")).firstMatch; if b.exists { b.tap(); sleep(6); shot("4-pressed"); let n = home.buttons.matching(NSPredicate(format: "label == 'Next'")).firstMatch; if n.exists { let titles = { Set(self.home.staticTexts.allElementsBoundByIndex.map(\.label)) }, before = titles(); n.tap(); sleep(3); shot("4-next"); let after = titles(); sleep(4); shot("4-next-later"); XCTAssertNotEqual(before, after, "the widget shows the next song") } }
         let tree = home.debugDescription; if let o = env["OUT"] { try? tree.write(toFile: o + "/springboard.txt", atomically: true, encoding: .utf8) }
     }
 }

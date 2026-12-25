@@ -112,26 +112,27 @@ struct MetersView: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 60, paused: rest)) { t in
             Canvas { c, s in
-                m.step(player.output.player, t.date, active: player.state == .playing); let across = s.width > s.height * 1.15, gap: CGFloat = 14
-                let box = across ? CGSize(width: (s.width - gap) / 2, height: min(s.height, s.width * 0.36)) : CGSize(width: min(s.width, s.height * 0.92), height: (s.height - gap) / 2)
+                m.step(player.output.player, t.date, active: player.state == .playing); let gap: CGFloat = 14, side = min((s.width - gap) / 2, s.height / 0.52), stack = min(s.width, (s.height - gap) / 2 / 0.52), across = side > stack
+                let box = CGSize(width: max(side, stack), height: max(side, stack) * 0.52)   // side by side or one above the other, whichever is larger
                 for k in 0..<2 {
-                    let o = across ? CGPoint(x: CGFloat(k) * (box.width + gap), y: (s.height - box.height) / 2) : CGPoint(x: (s.width - box.width) / 2, y: CGFloat(k) * (box.height + gap))
+                    let o = across ? CGPoint(x: s.width / 2 + (k == 0 ? -box.width - gap / 2 : gap / 2), y: (s.height - box.height) / 2) : CGPoint(x: (s.width - box.width) / 2, y: s.height / 2 + (k == 0 ? -box.height - gap / 2 : gap / 2))
                     c.drawLayer { d in draw(&d, CGRect(origin: o, size: box), Self.place(m.needle[k]), k == 0 ? "L" : "R", t.date.timeIntervalSince(m.hot[k]) < 0.8) }
                 }
             }
         }.accessibilityLabel(L("visual_meters")).task(id: player.isPlaying) { if !player.isPlaying { try? await Task.sleep(for: .seconds(1.2)); if !Task.isCancelled { rest = true } } else { rest = false } }
     }
     private func draw(_ c: inout GraphicsContext, _ b: CGRect, _ v: Double, _ name: String, _ hot: Bool) {
-        let half = 47.0 * Double.pi / 180, r = min(b.width * 0.5 / CGFloat(sin(half)) * 0.88, b.height * 1.02), pivot = CGPoint(x: b.midX, y: b.minY + r + b.height * 0.17)
+        let half = 47.0 * Double.pi / 180, size = max(9, min(17, b.width * 0.05)), out = 10 + size * 0.8   // the numbers sit this far outside the scale
+        let r = (b.width / 2 - 10 - size * 0.9) / CGFloat(sin(half)) - out, pivot = CGPoint(x: b.midX, y: b.minY + 9 + size * 0.6 + out + r)   // below the lower edge, as in the real thing
         func at(_ p: Double, _ q: CGFloat) -> CGPoint { let a = (p * 2 - 1) * half; return CGPoint(x: pivot.x + q * CGFloat(sin(a)), y: pivot.y - q * CGFloat(cos(a))) }
         func arc(_ a: Double, _ z: Double) -> Path { Path { p in p.addArc(center: pivot, radius: r, startAngle: .radians((a * 2 - 1) * half - .pi / 2), endAngle: .radians((z * 2 - 1) * half - .pi / 2), clockwise: false) } }
         let zero = Self.place(1); c.fill(Path(roundedRect: b, cornerRadius: 22, style: .continuous), with: .color(ink.opacity(0.08)))
         c.clip(to: Path(roundedRect: b, cornerRadius: 22, style: .continuous))
         c.stroke(arc(0, zero), with: .color(ink), style: StrokeStyle(lineWidth: 2)); c.stroke(arc(zero, 1), with: .color(.signal), style: StrokeStyle(lineWidth: 6))
-        let f = Font.system(size: max(9, min(13, b.height * 0.085)), weight: .semibold).monospacedDigit()
-        for (db, text) in Self.marks { let p = Self.place(pow(10, db / 20)), red = db > 0; var l = Path(); l.move(to: at(p, r)); l.addLine(to: at(p, r + (text.isEmpty ? 5 : 9))); c.stroke(l, with: .color(red ? .signal : ink), lineWidth: 2); if !text.isEmpty { c.draw(Text(text).font(f).foregroundStyle(red ? Color.signal : ink), at: at(p, r + 19)) } }
-        var n = Path(); n.move(to: at(v, r * 0.12)); n.addLine(to: at(v, r + 3)); c.stroke(n, with: .color(ink), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-        let low = b.maxY - b.height * 0.13; c.draw(Text("VU").font(.system(size: max(10, b.height * 0.1), weight: .semibold).width(.expanded)).foregroundStyle(ink.opacity(0.75)), at: CGPoint(x: b.midX, y: low)); c.draw(Text(name).font(f).foregroundStyle(ink.opacity(0.75)), at: CGPoint(x: b.minX + 20, y: low))
+        let f = Font.system(size: size, weight: .semibold).monospacedDigit()
+        for (db, text) in Self.marks { let p = Self.place(pow(10, db / 20)), red = db > 0; var l = Path(); l.move(to: at(p, r)); l.addLine(to: at(p, r + (text.isEmpty ? 5 : 9))); c.stroke(l, with: .color(red ? .signal : ink), lineWidth: 2); if !text.isEmpty { c.draw(Text(text).font(f).foregroundStyle(red ? Color.signal : ink), at: at(p, r + out)) } }
+        let low = b.maxY - size - 5; c.draw(Text("VU").font(.system(size: size * 1.25, weight: .semibold).width(.expanded)).foregroundStyle(ink.opacity(0.75)), at: CGPoint(x: b.midX, y: (pivot.y - r * CGFloat(cos(half)) + b.maxY) / 2)); c.draw(Text(name).font(f).foregroundStyle(ink.opacity(0.75)), at: CGPoint(x: b.minX + 20, y: low))
         c.fill(Path(ellipseIn: CGRect(x: b.maxX - 25, y: low - 5, width: 10, height: 10)), with: .color(hot ? .signal : ink.opacity(0.2)))
+        var n = Path(); n.move(to: at(v, 0)); n.addLine(to: at(v, r + 3)); c.stroke(n, with: .color(ink), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
     }
 }

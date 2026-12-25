@@ -418,8 +418,8 @@ op_least	is at least	至少	至少	至少
 op_most	is at most	至多	最多	至多
 op_within	in the last	在最近	喺最近	在最近
 op_before	not in the last	早于最近	早過最近	早於最近
-op_yes	is on	是	係	是
-op_no	is off	否	唔係	否
+op_yes	yes	是	係	是
+op_no	no	否	唔係	否
 duplicates	Duplicates	重复歌曲	重複歌曲	重複歌曲
 dup_text	Same title and artist, and nearly the same length. The best copy comes first. Live or remastered versions can look alike, so listen before you delete: tap a cover to play.	标题和艺人相同、时长几乎一样的歌。质量最好的排在最前。现场版或重制版也可能看起来一样，删除前请先听一下：点封面播放。	標題同歌手一樣、長度幾乎一樣嘅歌。質素最好嘅排最前。現場版或者重製版都可能睇落一樣，刪除之前請先聽下：撳封面播放。	標題和藝人相同、長度幾乎一樣的歌。品質最好的排在最前。現場版或重製版也可能看起來一樣，刪除前請先聽一下：點封面播放。
 dup_mark	Mark All but the Best	除最好的外全部标记	除咗最好嘅全部標記	除最好的外全部標記

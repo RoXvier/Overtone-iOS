@@ -44,8 +44,13 @@ struct PreviousIntent: AudioPlaybackIntent, LiveActivityIntent { static let titl
     private static func ready() async { await Library.shared.load(); Player.shared.restore() }
     // iOS redraws the widget the moment these return, so they return when the player has got there
     private static func until(_ f: () -> Bool) async { for _ in 0..<40 where !f() { try? await Task.sleep(for: .milliseconds(50)) } }
-    static func toggle() async { await ready(); let p = Player.shared, was = p.isPlaying; p.toggle(); await until { p.isPlaying != was || p.current == nil } }
-    static func next() async { await ready(); let p = Player.shared; p.next(); await until { p.state != .loading } }
-    static func previous() async { await ready(); let p = Player.shared; p.previous(); await until { p.state != .loading } }
+    static func toggle() async { await ready(); let p = Player.shared, was = p.isPlaying; p.toggle(); await until { p.isPlaying != was || p.current == nil }; note("toggle") }
+    static func next() async { await ready(); let p = Player.shared; p.next(); await until { p.state != .loading }; note("next") }
+    static func previous() async { await ready(); let p = Player.shared; p.previous(); await until { p.state != .loading }; note("previous") }
+    private static func note(_ s: String) { // for the automated checks
+        #if DEBUG
+        let u = Paths.documents.appendingPathComponent("remotes.txt"), old = (try? String(contentsOf: u, encoding: .utf8)) ?? "", p = Player.shared; try? (old + "\(Date()) \(s) \(p.current?.title ?? "-") \(p.state) glance \(Glance.read()?.title ?? "-") \(Glance.read()?.playing ?? false)\n").write(to: u, atomically: true, encoding: .utf8)
+        #endif
+    }
     #endif
 }

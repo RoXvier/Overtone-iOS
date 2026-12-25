@@ -61,12 +61,12 @@ struct SmartEditor: View {
         var body: some View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Picker(L("smart_field"), selection: Binding(get: { rule.field }, set: { f in if f.sort != rule.field.sort { rule.op = f.ops[0]; rule.value = "" }; rule.field = f })) { ForEach(SmartRule.Field.allCases, id: \.self) { Text(L("field_" + $0.rawValue.lowercased())).tag($0) } }
+                    Picker(L("smart_field"), selection: Binding(get: { rule.field }, set: { f in if f.sort != rule.field.sort { rule.op = f.ops[0]; rule.value = "" }; rule.field = f })) { ForEach(SmartRule.Field.allCases, id: \.self) { Text(L("field_" + $0.rawValue.lowercased())).tag($0) } }.padding(.leading, -12)
                     Spacer(minLength: 0)
                     Picker(L("smart_condition"), selection: $rule.op) { ForEach(rule.field.ops, id: \.self) { Text(L("op_" + $0.rawValue)).tag($0) } }
                 }.labelsHidden().tint(.primary).fixedSize(horizontal: false, vertical: true)
                 if rule.field.sort != .flag {
-                    HStack { TextField(rule.field.sort == .text ? L("smart_text") : "0", text: $rule.value).keyboardType(rule.field.sort == .text ? .default : .decimalPad).textInputAutocapitalization(.never).autocorrectionDisabled(); if let u = unit { Text(u).foregroundStyle(Color.quiet) } }.padding(.leading, 12)
+                    HStack { TextField(rule.field.sort == .text ? L("smart_text") : "0", text: $rule.value).keyboardType(rule.field.sort == .text ? .default : .decimalPad).textInputAutocapitalization(.never).autocorrectionDisabled(); if let u = unit { Text(u).foregroundStyle(Color.quiet) } }
                 }
             }
         }

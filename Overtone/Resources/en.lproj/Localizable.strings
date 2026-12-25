@@ -418,8 +418,8 @@
 "op_most" = "is at most";
 "op_within" = "in the last";
 "op_before" = "not in the last";
-"op_yes" = "is on";
-"op_no" = "is off";
+"op_yes" = "yes";
+"op_no" = "no";
 "duplicates" = "Duplicates";
 "dup_text" = "Same title and artist, and nearly the same length. The best copy comes first. Live or remastered versions can look alike, so listen before you delete: tap a cover to play.";
 "dup_mark" = "Mark All but the Best";
