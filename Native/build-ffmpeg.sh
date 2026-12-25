@@ -3,6 +3,9 @@
 set -euo pipefail
 SRC=$(cd "$1" && pwd); mkdir -p "$2"; PREFIX=$(cd "$2" && pwd); T=$3
 B=$PREFIX/build-ffmpeg; rm -rf "$B"; mkdir -p "$B"; cd "$B"
+# let the DST decoder hand back the raw 1-bit stream (needed for DoP); switched on per decoder by the engine
+grep -q 0x0D5D "$SRC/libavcodec/dstdec.c" || perl -0pi -e 's/\ndsd:\n/\ndsd:\n    if (avctx->workaround_bugs == 0x0D5D) { *got_frame_ptr = 1; return avpkt->size; }\n/' "$SRC/libavcodec/dstdec.c"
+grep -q 0x0D5D "$SRC/libavcodec/dstdec.c"
 # every audio decoder FFmpeg knows, read from its own table; decoders that need outside libraries are skipped
 DEC=$(python3 - "$SRC/libavcodec/allcodecs.c" <<'P'
 import re,sys
