@@ -6,7 +6,7 @@ import AppIntents
     @Environment(\.scenePhase) private var phase
     var body: some Scene {
         WindowGroup {
-            RootView().frame(width: Demo.size?.width, height: Demo.size?.height).environment(library).environment(player).environment(settings).environment(sources).environment(router).environment(Downloader.shared)
+            Group { if Demo.bare { Color.ground } else { RootView() } }.frame(width: Demo.size?.width, height: Demo.size?.height).environment(library).environment(player).environment(settings).environment(sources).environment(router).environment(Downloader.shared)
                 .task { await library.load(); player.restore(); library.rescan(); Demo.run() }
                 .onOpenURL { Importer.take([$0]) }
                 .onChange(of: phase) { a, b in if b == .active, a == .background { library.rescan() } }
@@ -39,6 +39,8 @@ struct OvertoneShortcuts: AppShortcutsProvider {
 @MainActor enum Demo {
     /// `-frame 951x669` lays the app out in that much room, to see one screen size on another device.
     static let size: CGSize? = { let a = ProcessInfo.processInfo.arguments; guard let i = a.firstIndex(of: "-frame"), i + 1 < a.count else { return nil }; let p = a[i + 1].split(separator: "x").compactMap { Double($0) }; return p.count == 2 ? CGSize(width: p[0], height: p[1]) : nil }()
+    /// The self-test checks everything but the screen, and leaves it empty: drawing glass without a graphics chip can bring a build machine to a halt.
+    static let bare: Bool = { let a = ProcessInfo.processInfo.arguments; return a.firstIndex(of: "-demo").map { $0 + 1 < a.count && a[$0 + 1] == "selftest" } ?? false }()
     static func run() {
         let a = ProcessInfo.processInfo.arguments; guard let i = a.firstIndex(of: "-demo"), i + 1 < a.count else { return }; let what = a[i + 1]
         Task {

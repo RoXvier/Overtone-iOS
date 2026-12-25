@@ -76,8 +76,15 @@ struct NowPlayingView: View {
 struct Halves<A: View, B: View>: View {
     @ViewBuilder var upper: () -> A; @ViewBuilder var lower: () -> B
     var body: some View {
+        #if OLD_SDK
+        plain
+        #else
         if #available(iOS 27.1, *) { ArrangementView { upper().frame(maxWidth: .infinity, maxHeight: .infinity) } secondary: { lower().frame(maxWidth: .infinity, maxHeight: .infinity) }.arrangementViewStyle(.split) }
-        else { GeometryReader { g in let l = g.size.width > g.size.height ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0)); l { upper().frame(maxWidth: .infinity, maxHeight: .infinity); lower().frame(maxWidth: .infinity, maxHeight: .infinity) } } }
+        else { plain }
+        #endif
+    }
+    private var plain: some View {
+        GeometryReader { g in let l = g.size.width > g.size.height ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0)); l { upper().frame(maxWidth: .infinity, maxHeight: .infinity); lower().frame(maxWidth: .infinity, maxHeight: .infinity) } }
     }
 }
 
