@@ -44,8 +44,9 @@ struct NowPlayingView: View {
     }
     /// iPhone Duo stacks the clock and all buttons along one edge. The picture fades into its ground there, so they stay readable over any cover.
     private func column(_ leading: Bool, _ w: CGFloat) -> some View {
-        LinearGradient(stops: [.init(color: tone.color.opacity(0), location: 0), .init(color: tone.color.opacity(0.8), location: 0.5), .init(color: tone.color, location: 1)], startPoint: leading ? .trailing : .leading, endPoint: leading ? .leading : .trailing)
-            .frame(width: w * 1.7).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: leading ? .leading : .trailing).ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
+        let ease: [(CGFloat, Double)] = [(0, 0), (0.15, 0.08), (0.3, 0.32), (0.45, 0.66), (0.6, 0.86), (1, 1)]
+        return LinearGradient(stops: ease.map { Gradient.Stop(color: tone.color.opacity($0.1), location: $0.0) }, startPoint: leading ? .trailing : .leading, endPoint: leading ? .leading : .trailing)
+            .frame(width: w * 2).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: leading ? .leading : .trailing).ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
     }
     /// Side by side in anything wider than tall, as long as both parts get the width the controls need.
     static func across(_ s: CGSize) -> Bool { s.width > s.height && s.width >= 640 }
