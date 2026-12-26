@@ -4,7 +4,7 @@ struct RootView: View {
     @Environment(Router.self) private var router; @Environment(Library.self) private var library; @Environment(Player.self) private var player; @Environment(Settings.self) private var settings
     @Environment(\.horizontalSizeClass) private var hSize; @Environment(\.colorScheme) private var scheme
     @Namespace private var zoom
-    @State private var name = ""; @State private var covered = false
+    @State private var name = ""
     static let phone = UIDevice.current.userInterfaceIdiom == .phone
     var body: some View {
         @Bindable var router = router
@@ -12,8 +12,7 @@ struct RootView: View {
             // three arrangements, chosen by the room there is, never by the model
             let regular = hSize == .regular, halves = regular && g.size.width >= 820 && g.size.width < 1000 && g.size.width > g.size.height && g.size.height >= 520, side = regular && g.size.width >= 1000
             // iPhone Duo, opened: tabs and buttons keep the place they have when it is closed, along the right edge, so both pages live inside each tab
-            // Where there is room for both, the full-screen player leaves first and the second page follows: changing size and closing at once leaves iOS stuck between the two.
-            let roomy = halves || side, pages = roomy && !router.playing && !covered, book = halves && pages && Self.phone, half = (g.size.width + g.safeAreaInsets.leading + g.safeAreaInsets.trailing) / 2
+            let pages = halves || side, book = halves && Self.phone, half = (g.size.width + g.safeAreaInsets.leading + g.safeAreaInsets.trailing) / 2
             HStack(spacing: 0) {
                 TabView(selection: $router.pane) {
                     Tab(L("library"), systemImage: "books.vertical", value: Pane.library) { Book(on: book, tab: .library, left: half - g.safeAreaInsets.leading) { Shell(path: $router.library) { LibraryHome() } } }
@@ -24,18 +23,19 @@ struct RootView: View {
                 .modifier(TabLook()).tabBarMinimizeBehavior(.onScrollDown)
                 .modifier(Accessory(on: !pages && player.current != nil, zoom: zoom, scheme: scheme))
                 .environment(\.horizontalSizeClass, halves && !Self.phone ? .compact : hSize)
-                .inspector(isPresented: .constant(side && pages)) { NowPlayingView(pane: true).inspectorColumnWidth(min: 320, ideal: 366, max: 420) }
+                .inspector(isPresented: .constant(side)) { NowPlayingView(pane: true).inspectorColumnWidth(min: 320, ideal: 366, max: 420) }
                 // two pages like an open book: exactly half each, so the seam of iPhone Duo falls between them
-                if halves && pages && !Self.phone { NowPlayingView(pane: true).frame(width: half - g.safeAreaInsets.trailing) }
+                if halves && !Self.phone { NowPlayingView(pane: true).frame(width: half - g.safeAreaInsets.trailing) }
             }
-            .onChange(of: roomy, initial: true) { _, w in router.wide = w }
+            .onChange(of: pages, initial: true) { _, w in router.wide = w; if w { var still = Transaction(); still.disablesAnimations = true; withTransaction(still) { router.playing = false } } }
             // Both displays of iPhone Duo are much squarer than any other iPhone's
             .onChange(of: max(g.size.width + g.safeAreaInsets.leading + g.safeAreaInsets.trailing, g.size.height + g.safeAreaInsets.top + g.safeAreaInsets.bottom) > 1.6 * min(g.size.width + g.safeAreaInsets.leading + g.safeAreaInsets.trailing, g.size.height + g.safeAreaInsets.top + g.safeAreaInsets.bottom), initial: true) { _, long in router.steady = Self.phone && long }
-            .task(id: roomy) { if roomy { await uncover() } }
-            .task(id: router.playing) { if !router.playing, covered { try? await Task.sleep(for: .seconds(1)); if !Task.isCancelled { covered = false } } }
         }
-        .fullScreenCover(isPresented: $router.playing) { NowPlayingView(pane: false).frame(width: Demo.size?.width, height: Demo.size?.height).modifier(Grow(on: router.steady, zoom: zoom)).onAppear { covered = true }.onDisappear { covered = false }.sheet(item: $router.sheet) { SheetView(kind: $0) }.modifier(Message()) }
-        .sheet(item: Binding(get: { router.playing ? nil : router.sheet }, set: { router.sheet = $0 })) { SheetView(kind: $0) }
+        .accessibilityHidden(router.playing && !router.steady)
+        // Where the size can change under it, the player lies on top of the page instead of being presented by iOS, which would leave a dead copy of it behind when iPhone Duo is opened
+        .overlay { if router.playing, !router.steady { NowPlayingView(pane: false).transition(.move(edge: .bottom)).accessibilityAddTraits(.isModal) } }
+        .fullScreenCover(isPresented: Binding(get: { router.playing && router.steady }, set: { if !$0 { router.playing = false } })) { NowPlayingView(pane: false).frame(width: Demo.size?.width, height: Demo.size?.height).navigationTransition(.zoom(sourceID: "player", in: zoom)).sheet(item: $router.sheet) { SheetView(kind: $0) }.modifier(Message()) }
+        .sheet(item: Binding(get: { router.playing && router.steady ? nil : router.sheet }, set: { router.sheet = $0 })) { SheetView(kind: $0) }
         .alert(L("new_playlist"), isPresented: Binding(get: { router.newPlaylist != nil }, set: { if !$0 { router.newPlaylist = nil } })) {
             TextField(L("name"), text: $name)
             Button(L("create")) { library.playlists.append(Playlist(name: name.isEmpty ? L("new_playlist") : name, tracks: router.newPlaylist ?? [])); name = ""; router.newPlaylist = nil }
@@ -45,17 +45,7 @@ struct RootView: View {
         .preferredColorScheme(settings.theme == 1 ? .light : settings.theme == 2 ? .dark : nil)
         .onChange(of: settings.keepAwake && player.isPlaying) { _, v in UIApplication.shared.isIdleTimerDisabled = v }
     }
-    /// The phone was opened, or the window grew, with the player in front: once the new size has settled it goes away without an animation. A sheet on top of it comes back afterwards.
-    private func uncover() async {
-        guard router.playing else { return }; try? await Task.sleep(for: .milliseconds(450)); guard !Task.isCancelled, router.playing else { return }
-        let sheet = router.sheet; var still = Transaction(); still.disablesAnimations = true
-        if sheet != nil { withTransaction(still) { router.sheet = nil }; try? await Task.sleep(for: .milliseconds(350)); if Task.isCancelled { router.sheet = sheet; return } }
-        withTransaction(still) { router.playing = false }
-        if let sheet { try? await Task.sleep(for: .milliseconds(600)); if router.sheet == nil { router.sheet = sheet } }
-    }
 }
-
-private struct Grow: ViewModifier { let on: Bool, zoom: Namespace.ID; func body(content: Content) -> some View { if on { content.navigationTransition(.zoom(sourceID: "player", in: zoom)) } else { content } } }
 
 /// A phone has tabs and nothing else; an iPad may turn them into a sidebar.
 private struct TabLook: ViewModifier { func body(content: Content) -> some View { if RootView.phone { content.tabViewStyle(.tabBarOnly) } else { content.tabViewStyle(.sidebarAdaptable) } } }

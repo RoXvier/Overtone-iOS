@@ -5,7 +5,7 @@ import Accelerate
 struct NowPlayingView: View {
     enum Mode: String { case art, lyrics, spectrum }
     let pane: Bool; var page = false   // `page`: the left page of an opened iPhone Duo, with buttons of its own, because the system would lay them across the fold
-    @Environment(Player.self) private var player; @Environment(Library.self) private var library; @Environment(Router.self) private var router; @Environment(\.dismiss) private var dismiss
+    @Environment(Player.self) private var player; @Environment(Library.self) private var library; @Environment(Router.self) private var router
     @AppStorage("playerMode") private var mode = Mode.art
     @State private var tone = Tone.plain
     @State private var cover: Cover? = nil
@@ -60,14 +60,14 @@ struct NowPlayingView: View {
 
     @ViewBuilder private func upper(_ t: Track) -> some View {
         switch mode {
-        case .art: Color.clear.contentShape(Rectangle()).onTapGesture { mode = .lyrics }.simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { v in if !pane, !router.steady, v.translation.height > 80, v.translation.height > abs(v.translation.width) * 2 { dismiss() } }).accessibilityHidden(true)
+        case .art: Color.clear.contentShape(Rectangle()).onTapGesture { mode = .lyrics }.simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { v in if !pane, !router.steady, v.translation.height > 80, v.translation.height > abs(v.translation.width) * 2 { router.hidePlayer() } }).accessibilityHidden(true)
         case .lyrics: LyricsView().transition(.opacity)
         case .spectrum: VisualView(ink: tone.ink, light: tone.light).padding(.horizontal, 24).padding(.top, 12).transition(.opacity)
         }
     }
 
     @ToolbarContentBuilder private var bars: some ToolbarContent {
-        if !pane { ToolbarItem(placement: .topBarLeading) { Button(L("close"), systemImage: "chevron.down") { dismiss() } } }
+        if !pane { ToolbarItem(placement: .topBarLeading) { Button(L("close"), systemImage: "chevron.down") { router.hidePlayer() } } }
         if let t = player.current {
             extras(t)
             ToolbarItemGroup(placement: .bottomBar) { modes }
