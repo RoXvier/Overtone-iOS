@@ -1,0 +1,100 @@
+[34m==>[0m [1mTapping artemnovichkov/tap[0m
+Cloning into '/opt/homebrew/Library/Taps/artemnovichkov/homebrew-tap'...
+Tapped 1 cask and 1 formula (16 files, 17.6KB).
+[34m==>[0m [1mTrusted formula artemnovichkov/tap/hinge[0m
+[32m==>[0m [1mFetching downloads for: [32mhinge[39m[0m
+✔︎ Formula hinge (0.4.1)
+[34m==>[0m [1mInstalling hinge from artemnovichkov/tap[0m
+🍺  /opt/homebrew/Cellar/hinge/0.4.1: 8 files, 48.9KB, built in 9 seconds
+[32m==>[0m [1mCaveats[0m
+[34m==>[0m [1mhinge[0m
+hinge requires Xcode with a foldable iOS Simulator runtime (e.g. iPhone Duo).
+The first run compiles a small helper and caches it in ~/.cache/hinge.
+0.0
+.github/simulate.sh: line 17: 15634 Terminated: 15          ( sleep "$n"; kill -KILL $p 2> /dev/null ) > /dev/null 2>&1
+device: iPhone Duo (02705C03-0C87-48E3-9E18-DA670F27CAE9)
+angle: 0.0
+orientation: portrait
+display: LCD (primary) (active) (backlight: activeOn)
+display: LCD-1 (backlight: activeOn)
+portrait
+180.0
+.github/simulate.sh: line 17: 18111 Terminated: 15          ( sleep "$n"; kill -KILL $p 2> /dev/null ) > /dev/null 2>&1
+device: iPhone Duo (02705C03-0C87-48E3-9E18-DA670F27CAE9)
+angle: 180.0
+orientation: portrait
+display: LCD (primary) (backlight: off)
+display: LCD-1 (active) (backlight: activeOn)
+portrait
+180.0
+.github/simulate.sh: line 17: 20611 Terminated: 15          ( sleep "$n"; kill -KILL $p 2> /dev/null ) > /dev/null 2>&1
+device: iPhone Duo (02705C03-0C87-48E3-9E18-DA670F27CAE9)
+angle: 180.0
+orientation: landscape-left
+display: LCD (primary) (backlight: off)
+display: LCD-1 (active) (backlight: activeOn)
+landscape-left
+180.0
+.github/simulate.sh: line 17: 21987 Terminated: 15          ( sleep "$n"; kill -KILL $p 2> /dev/null ) > /dev/null 2>&1
+device: iPhone Duo (02705C03-0C87-48E3-9E18-DA670F27CAE9)
+angle: 180.0
+orientation: portrait
+display: LCD (primary) (backlight: off)
+display: LCD-1 (active) (backlight: activeOn)
+portrait
+0.0
+.github/simulate.sh: line 17: 24342 Terminated: 15          ( sleep "$n"; kill -KILL $p 2> /dev/null ) > /dev/null 2>&1
+device: iPhone Duo (02705C03-0C87-48E3-9E18-DA670F27CAE9)
+angle: 0.0
+orientation: portrait
+display: LCD (primary) (active) (backlight: activeOn)
+display: LCD-1 (backlight: off)
+portrait
+0.0
+.github/simulate.sh: line 17: 26812 Terminated: 15          ( sleep "$n"; kill -KILL $p 2> /dev/null ) > /dev/null 2>&1
+device: iPhone Duo (02705C03-0C87-48E3-9E18-DA670F27CAE9)
+angle: 0.0
+orientation: portrait
+display: LCD (primary) (active) (backlight: activeOn)
+display: LCD-1 (backlight: off)
+portrait
+180.0
+.github/simulate.sh: line 17: 29454 Terminated: 15          ( sleep "$n"; kill -KILL $p 2> /dev/null ) > /dev/null 2>&1
+device: iPhone Duo (02705C03-0C87-48E3-9E18-DA670F27CAE9)
+angle: 180.0
+orientation: portrait
+display: LCD (primary) (backlight: off)
+display: LCD-1 (active) (backlight: activeOn)
+portrait
+0.0
+.github/simulate.sh: line 17: 31643 Terminated: 15          ( sleep "$n"; kill -KILL $p 2> /dev/null ) > /dev/null 2>&1
+device: iPhone Duo (02705C03-0C87-48E3-9E18-DA670F27CAE9)
+angle: 0.0
+orientation: portrait
+display: LCD (primary) (active) (backlight: activeOn)
+display: LCD-1 (backlight: off)
+portrait
+0.0
+.github/simulate.sh: line 17: 38438 Terminated: 15          ( sleep "$n"; kill -KILL $p 2> /dev/null ) > /dev/null 2>&1
+device: iPhone Duo (02705C03-0C87-48E3-9E18-DA670F27CAE9)
+angle: 0.0
+orientation: portrait
+display: LCD (primary) (active) (backlight: activeOn)
+display: LCD-1 (backlight: off)
+portrait
+180.0
+.github/simulate.sh: line 17: 40427 Terminated: 15          ( sleep "$n"; kill -KILL $p 2> /dev/null ) > /dev/null 2>&1
+device: iPhone Duo (02705C03-0C87-48E3-9E18-DA670F27CAE9)
+angle: 180.0
+orientation: portrait
+display: LCD (primary) (backlight: off)
+display: LCD-1 (active) (backlight: activeOn)
+portrait
+180.0
+.github/simulate.sh: line 17: 42181 Terminated: 15          ( sleep "$n"; kill -KILL $p 2> /dev/null ) > /dev/null 2>&1
+device: iPhone Duo (02705C03-0C87-48E3-9E18-DA670F27CAE9)
+angle: 180.0
+orientation: landscape-left
+display: LCD (primary) (backlight: off)
+display: LCD-1 (active) (backlight: activeOn)
+landscape-left

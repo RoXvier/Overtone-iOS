@@ -1,0 +1,341 @@
+{
+  "BuildMachineOSBuild" => "26A434"
+  "CADisableMinimumFrameDurationOnPhone" => true
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleDisplayName" => "Overtone"
+  "CFBundleDocumentTypes" => [
+    0 => {
+      "CFBundleTypeName" => "Audio"
+      "CFBundleTypeRole" => "Viewer"
+      "LSHandlerRank" => "Alternate"
+      "LSItemContentTypes" => [
+        0 => "public.audio"
+        1 => "com.roxvier.overtone.music"
+        2 => "public.m3u-playlist"
+        3 => "com.roxvier.overtone.cue"
+      ]
+    }
+    1 => {
+      "CFBundleTypeName" => "Archive"
+      "CFBundleTypeRole" => "Viewer"
+      "LSHandlerRank" => "Alternate"
+      "LSItemContentTypes" => [
+        0 => "public.zip-archive"
+        1 => "org.7-zip.7-zip-archive"
+        2 => "com.rarlab.rar-archive"
+      ]
+    }
+  ]
+  "CFBundleExecutable" => "Overtone"
+  "CFBundleIcons" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+      ]
+      "CFBundleIconName" => "AppIcon"
+    }
+  }
+  "CFBundleIcons~ipad" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+        1 => "AppIcon76x76"
+      ]
+      "CFBundleIconName" => "AppIcon"
+    }
+  }
+  "CFBundleIdentifier" => "com.roxvier.overtone"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleLocalizations" => [
+    0 => "en"
+    1 => "zh-Hans"
+    2 => "zh-Hant"
+    3 => "zh-HK"
+  ]
+  "CFBundleName" => "Overtone"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "1.1.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneOS"
+  ]
+  "CFBundleURLTypes" => [
+    0 => {
+      "CFBundleURLName" => "com.roxvier.overtone"
+      "CFBundleURLSchemes" => [
+        0 => "overtone"
+      ]
+    }
+  ]
+  "CFBundleVersion" => "3"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "24A94232"
+  "DTPlatformName" => "iphoneos"
+  "DTPlatformVersion" => "27.1"
+  "DTSDKBuild" => "24A94232"
+  "DTSDKName" => "iphoneos27.1"
+  "DTXcode" => "2710"
+  "DTXcodeBuild" => "27A9275"
+  "ITSAppUsesNonExemptEncryption" => false
+  "LSRequiresIPhoneOS" => true
+  "LSSupportsOpeningDocumentsInPlace" => true
+  "MinimumOSVersion" => "26.0"
+  "NSAccentColorName" => "AccentColor"
+  "NSAppTransportSecurity" => {
+    "NSAllowsArbitraryLoads" => true
+  }
+  "NSBonjourServices" => [
+    0 => "_smb._tcp"
+    1 => "_sftp-ssh._tcp"
+  ]
+  "NSLocalNetworkUsageDescription" => "Overtone connects to music servers on your network."
+  "NSSupportsLiveActivities" => true
+  "NSSupportsLiveActivitiesFrequentUpdates" => true
+  "UIApplicationSceneManifest" => {
+    "UIApplicationSupportsMultipleScenes" => false
+    "UISceneConfigurations" => {
+    }
+  }
+  "UIBackgroundModes" => [
+    0 => "audio"
+  ]
+  "UIDeviceFamily" => [
+    0 => 1
+    1 => 2
+  ]
+  "UIFileSharingEnabled" => true
+  "UILaunchScreen" => {
+  }
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+  ]
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationPortraitUpsideDown"
+    2 => "UIInterfaceOrientationLandscapeLeft"
+    3 => "UIInterfaceOrientationLandscapeRight"
+  ]
+  "UTImportedTypeDeclarations" => [
+    0 => {
+      "UTTypeConformsTo" => [
+        0 => "public.audio"
+        1 => "public.data"
+      ]
+      "UTTypeDescription" => "Music File"
+      "UTTypeIdentifier" => "com.roxvier.overtone.music"
+      "UTTypeTagSpecification" => {
+        "public.filename-extension" => [
+          0 => "ape"
+          1 => "dsf"
+          2 => "dff"
+          3 => "wv"
+          4 => "tta"
+          5 => "tak"
+          6 => "mpc"
+          7 => "opus"
+          8 => "ogg"
+          9 => "oga"
+          10 => "mka"
+          11 => "dts"
+          12 => "thd"
+          13 => "wma"
+          14 => "shn"
+          15 => "spx"
+          16 => "mod"
+          17 => "xm"
+          18 => "s3m"
+          19 => "it"
+          20 => "mptm"
+          21 => "nsf"
+          22 => "spc"
+          23 => "gbs"
+          24 => "vgm"
+          25 => "vgz"
+          26 => "sid"
+          27 => "adx"
+          28 => "hca"
+          29 => "oma"
+          30 => "at3"
+          31 => "at9"
+          32 => "sf2"
+          33 => "sf3"
+        ]
+      }
+    }
+    1 => {
+      "UTTypeConformsTo" => [
+        0 => "public.plain-text"
+      ]
+      "UTTypeDescription" => "Cue Sheet"
+      "UTTypeIdentifier" => "com.roxvier.overtone.cue"
+      "UTTypeTagSpecification" => {
+        "public.filename-extension" => [
+          0 => "cue"
+          1 => "lrc"
+        ]
+      }
+    }
+  ]
+}
+Non-fat file: DD/Build/Products/Release-iphoneos/Overtone.app/Overtone is architecture: arm64
+DD/Build/Products/Release-iphoneos/Overtone.app/Overtone:
+	/usr/lib/libz.1.dylib (compatibility version 1.0.0, current version 1.2.12)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2200.27.0)
+	/usr/lib/libarchive.2.dylib (compatibility version 9.0.0, current version 9.2.0)
+	/System/Library/Frameworks/Foundation.framework/Foundation (compatibility version 300.0.0, current version 5027.0.69)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+	/System/Library/Frameworks/AVFAudio.framework/AVFAudio (compatibility version 1.0.0, current version 1.0.0)
+	/System/Library/Frameworks/AVKit.framework/AVKit (compatibility version 1.0.0, current version 1.0.0)
+	/System/Library/Frameworks/Accelerate.framework/Accelerate (compatibility version 1.0.0, current version 4.0.0)
+	/System/Library/Frameworks/ActivityKit.framework/ActivityKit (compatibility version 1.0.0, current version 1.0.0)
+	/System/Library/Frameworks/AppIntents.framework/AppIntents (compatibility version 0.0.0, current version 301.0.51)
+	/System/Library/Frameworks/AudioToolbox.framework/AudioToolbox (compatibility version 1.0.0, current version 1000.0.0)
+	/System/Library/Frameworks/AuthenticationServices.framework/AuthenticationServices (compatibility version 1.0.0, current version 625.1.29)
+	/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation (compatibility version 150.0.0, current version 5027.0.69)
+	/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics (compatibility version 64.0.0, current version 2050.0.0)
+	/System/Library/Frameworks/CoreTransferable.framework/CoreTransferable (compatibility version 1.0.0, current version 1.0.0)
+	/System/Library/Frameworks/CryptoKit.framework/CryptoKit (compatibility version 1.0.0, current version 1.0.0)
+	/System/Library/Frameworks/ImageIO.framework/ImageIO (compatibility version 1.0.0, current version 1.0.0)
+	/System/Library/Frameworks/MediaPlayer.framework/MediaPlayer (compatibility version 1.0.0, current version 1.0.0)
+	/System/Library/Frameworks/PhotosUI.framework/PhotosUI (compatibility version 1.0.0, current version 912.20.123)
+	/System/Library/Frameworks/Security.framework/Security (compatibility version 1.0.0, current version 62460.2.3)
+	/System/Library/Frameworks/SwiftUI.framework/SwiftUI (compatibility version 1.0.0, current version 8.0.85)
+	/System/Library/Frameworks/Symbols.framework/Symbols (compatibility version 1.0.0, current version 204.0.2)
+	/System/Library/Frameworks/UIKit.framework/UIKit (compatibility version 1.0.0, current version 9127.0.85)
+	/System/Library/Frameworks/WidgetKit.framework/WidgetKit (compatibility version 1.0.0, current version 749.0.2)
+	/System/Library/Frameworks/_AuthenticationServices_SwiftUI.framework/_AuthenticationServices_SwiftUI (compatibility version 1.0.0, current version 625.1.29)
+	/System/Library/Frameworks/_PhotosUI_SwiftUI.framework/_PhotosUI_SwiftUI (compatibility version 1.0.0, current version 912.20.123)
+	/usr/lib/swift/libswiftAVFoundation.dylib (compatibility version 1.0.0, current version 2450.77.1, weak)
+	/usr/lib/swift/libswiftAccelerate.dylib (compatibility version 1.0.0, current version 82.0.0, weak)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftCoreAudio.dylib (compatibility version 1.0.0, current version 482.102.0, weak)
+	/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0)
+	/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)
+	/usr/lib/swift/libswiftCoreLocation.dylib (compatibility version 1.0.0, current version 57.0.0, weak)
+	/usr/lib/swift/libswiftCoreMIDI.dylib (compatibility version 1.0.0, current version 6.0.0, weak)
+	/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2)
+	/usr/lib/swift/libswiftIntents.dylib (compatibility version 1.0.0, current version 12.0.0, weak)
+	/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)
+	/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0)
+	/usr/lib/swift/libswiftObservation.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0, weak)
+	/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 919.0.1)
+	/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)
+	/usr/lib/swift/libswift_Builtin_float.dylib (compatibility version 0.0.0, current version 0.0.0, weak)
+	/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0)
+	/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0, weak)
+DD/Build/Products/Release-iphoneos/Overtone.app/Overtone:
+Load command 11
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform IOS
+    minos 26.0
+      sdk 27.1
+   ntools 1
+     tool LD
+  version 27037.1
+Executable=/Users/runner/work/Overtone-iOS/Overtone-iOS/P/Payload/Overtone.app/Overtone
+Identifier=com.roxvier.overtone
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=28653 flags=0x2(adhoc) hashes=885+7 location=embedded
+Signature=adhoc
+Info.plist entries=43
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=32
+Internal requirements count=0 size=12
+[Dict]
+	[Key] com.apple.security.application-groups
+	[Value]
+		[Array]
+			[String] group.com.roxvier.overtone
+Executable=/Users/runner/work/Overtone-iOS/Overtone-iOS/P/Payload/Overtone.app/PlugIns/OvertoneWidgets.appex/OvertoneWidgets
+Identifier=com.roxvier.overtone.widgets
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=917 flags=0x2(adhoc) hashes=18+7 location=embedded
+Signature=adhoc
+Info.plist entries=24
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=6
+Internal requirements count=0 size=12
+[Dict]
+	[Key] com.apple.security.application-groups
+	[Value]
+		[Array]
+			[String] group.com.roxvier.overtone
+P/Payload/Overtone.app: valid on disk
+P/Payload/Overtone.app: satisfies its Designated Requirement
+P/Payload/Overtone.app:
+total 92144
+drwxr-xr-x   3 runner  staff        96 Dec 26 05:00 _CodeSignature
+drwxr-xr-x  16 runner  staff       512 Dec 26 05:00 .
+drwxr-xr-x   3 runner  staff        96 Dec 26 05:00 ..
+-rw-r--r--   1 runner  staff      6322 Dec 26 05:00 AppIcon60x60@2x.png
+-rw-r--r--   1 runner  staff      7792 Dec 26 05:00 AppIcon76x76@2x~ipad.png
+-rw-r--r--   1 runner  staff    299560 Dec 26 05:00 Assets.car
+drwxr-xr-x   5 runner  staff       160 Dec 26 05:00 en.lproj
+-rw-r--r--   1 runner  staff  32319396 Dec 26 05:00 GeneralUser-GS.sf2
+-rw-r--r--   1 runner  staff      2905 Dec 26 05:00 Info.plist
+drwxr-xr-x   5 runner  staff       160 Dec 26 05:00 Metadata.appintents
+-rwxr-xr-x   1 runner  staff  14526688 Dec 26 05:00 Overtone
+-rw-r--r--   1 runner  staff         8 Dec 26 05:00 PkgInfo
+drwxr-xr-x   3 runner  staff        96 Dec 26 05:00 PlugIns
+drwxr-xr-x   5 runner  staff       160 Dec 26 05:00 zh-Hans.lproj
+drwxr-xr-x   5 runner  staff       160 Dec 26 05:00 zh-Hant.lproj
+drwxr-xr-x   5 runner  staff       160 Dec 26 05:00 zh-HK.lproj
+
+P/Payload/Overtone.app/PlugIns/OvertoneWidgets.appex:
+total 560
+drwxr-xr-x   3 runner  staff      96 Dec 26 05:00 _CodeSignature
+drwxr-xr-x  10 runner  staff     320 Dec 26 05:00 .
+drwxr-xr-x   3 runner  staff      96 Dec 26 05:00 ..
+drwxr-xr-x   3 runner  staff      96 Dec 26 05:00 en.lproj
+-rw-r--r--   1 runner  staff     960 Dec 26 05:00 Info.plist
+drwxr-xr-x   4 runner  staff     128 Dec 26 05:00 Metadata.appintents
+-rwxr-xr-x   1 runner  staff  280528 Dec 26 05:00 OvertoneWidgets
+drwxr-xr-x   3 runner  staff      96 Dec 26 05:00 zh-Hans.lproj
+drwxr-xr-x   3 runner  staff      96 Dec 26 05:00 zh-Hant.lproj
+drwxr-xr-x   3 runner  staff      96 Dec 26 05:00 zh-HK.lproj
+{
+  "BuildMachineOSBuild" => "26A434"
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleDisplayName" => "Overtone"
+  "CFBundleExecutable" => "OvertoneWidgets"
+  "CFBundleIdentifier" => "com.roxvier.overtone.widgets"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleLocalizations" => [
+    0 => "en"
+    1 => "zh-Hans"
+    2 => "zh-Hant"
+    3 => "zh-HK"
+  ]
+  "CFBundleName" => "OvertoneWidgets"
+  "CFBundlePackageType" => "XPC!"
+  "CFBundleShortVersionString" => "1.1.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneOS"
+  ]
+  "CFBundleVersion" => "3"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "24A94232"
+  "DTPlatformName" => "iphoneos"
+  "DTPlatformVersion" => "27.1"
+  "DTSDKBuild" => "24A94232"
+  "DTSDKName" => "iphoneos27.1"
+  "DTXcode" => "2710"
+  "DTXcodeBuild" => "27A9275"
+  "MinimumOSVersion" => "26.0"
+  "NSExtension" => {
+    "NSExtensionPointIdentifier" => "com.apple.widgetkit-extension"
+  }
+  "UIDeviceFamily" => [
+    0 => 1
+    1 => 2
+  ]
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+  ]
+}
+972c105a857fdb0af34c626ee6765a9dfc15a3ce19f37ff9156c11ac8d27cb8c  ipa/Overtone-1.1.0.ipa

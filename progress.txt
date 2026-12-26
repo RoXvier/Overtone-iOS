@@ -1,0 +1,31 @@
+04:57:53 start Xcode 27.1 Build version 27A9275  macOS 27.0.1
+04:58:53 sim build fail=0
+05:00:33 device build fail=0
+05:00:47 ipa sent 0
+05:00:52 self-test over
+05:00:55 boot iPhone Duo
+05:02:44 booted
+05:06:17 installing, load { 350.38 258.33 125.57 }
+05:09:35 ready iPhone Duo 02705C03-0C87-48E3-9E18-DA670F27CAE9
+05:10:45 fold closed: display: LCD (primary) (active) (backlight: activeOn) display: LCD-1 (backlight: activeOn) portrait 
+05:11:23 f6-player, process 16742
+05:11:43 fold open: display: LCD (primary) (backlight: off) display: LCD-1 (active) (backlight: activeOn) portrait 
+05:12:22 f7-open, process 16742
+05:12:45 fold tall: display: LCD (primary) (backlight: off) display: LCD-1 (active) (backlight: activeOn) landscape-left 
+05:12:59 f8-tall, process 16742
+05:13:16 fold open: display: LCD (primary) (backlight: off) display: LCD-1 (active) (backlight: activeOn) portrait 
+05:13:29 f9-open, process 16742
+05:14:03 fold closed: display: LCD (primary) (active) (backlight: activeOn) display: LCD-1 (backlight: off) portrait 
+05:14:16 f10-closed, process 16742
+05:14:30 fold closed: display: LCD (primary) (active) (backlight: activeOn) display: LCD-1 (backlight: off) portrait 
+05:15:08 f12-queue, process 27907
+05:15:23 fold open: display: LCD (primary) (backlight: off) display: LCD-1 (active) (backlight: activeOn) portrait 
+05:15:36 f13-open, process 27907
+05:15:51 fold closed: display: LCD (primary) (active) (backlight: activeOn) display: LCD-1 (backlight: off) portrait 
+05:16:04 f14-closed, process 27907
+05:17:38 fold closed: display: LCD (primary) (active) (backlight: activeOn) display: LCD-1 (backlight: off) portrait 
+05:17:51 f11-after-five, process 32892
+05:18:03 fold open: display: LCD (primary) (backlight: off) display: LCD-1 (active) (backlight: activeOn) portrait 
+05:18:15 f15-open, process 32892
+05:18:26 fold tall: display: LCD (primary) (backlight: off) display: LCD-1 (active) (backlight: activeOn) landscape-left 
+05:18:38 f16-tall, process 32892

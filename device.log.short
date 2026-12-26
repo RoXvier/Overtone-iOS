@@ -1,0 +1,9 @@
+** BUILD SUCCEEDED **
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone/Core/Player.swift:228:83: warning: capture of 'voice' with non-Sendable type 'OpaquePointer' in a '@Sendable' closure; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone/Core/Player.swift:229:82: warning: capture of 'pl' with non-Sendable type 'OpaquePointer' in a '@Sendable' closure; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone/Core/Player.swift:243:169: warning: capture of 'v' with non-Sendable type 'OpaquePointer' in a '@Sendable' closure [#SendableClosureCaptures]
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone/Core/Player.swift:258:122: warning: capture of 'p' with non-Sendable type 'OpaquePointer' in a '@Sendable' closure [#SendableClosureCaptures]
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone/Core/Player.swift:271:48: warning: capture of 'v' with non-Sendable type 'OpaquePointer' in a '@Sendable' closure [#SendableClosureCaptures]
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone/Core/Player.swift:271:83: warning: capture of 'pl' with non-Sendable type 'OpaquePointer' in a '@Sendable' closure [#SendableClosureCaptures]
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone/Core/Player.swift:323:57: warning: capture of 'p' with non-Sendable type 'OpaquePointer' in a '@Sendable' closure [#SendableClosureCaptures]
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone/UI/Theme.swift:109:114: warning: left side of nil coalescing operator '??' has non-optional type 'String?', so the right side is never used
