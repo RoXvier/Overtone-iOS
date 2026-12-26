@@ -102,6 +102,8 @@ enum Pane: Hashable { case library, sources, sound, search }
     var sheet: SheetKind? = nil
     var newPlaylist: [String]? = nil
     var wide = false       // a now-playing pane is already on screen
+    /// The screen keeps its size, so the player may grow out of the mini player. On iPhone Duo, and in iPad windows, iOS 27 would leave a dead copy of the player behind when the size changes while it is open.
+    var steady = false
     func open(_ r: Route) { playing = false; sheet = nil; if pane == .search { search.append(r) } else { pane = .library; library.append(r) } }
     func back() { if pane == .search { if !search.isEmpty { search.removeLast() } } else if !library.isEmpty { library.removeLast() } }
     func showPlayer() { if !wide { playing = true } }

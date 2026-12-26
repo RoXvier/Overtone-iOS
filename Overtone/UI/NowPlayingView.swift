@@ -60,7 +60,7 @@ struct NowPlayingView: View {
 
     @ViewBuilder private func upper(_ t: Track) -> some View {
         switch mode {
-        case .art: Color.clear.contentShape(Rectangle()).onTapGesture { mode = .lyrics }.simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { v in if !pane, !RootView.steady, v.translation.height > 80, v.translation.height > abs(v.translation.width) * 2 { dismiss() } }).accessibilityHidden(true)
+        case .art: Color.clear.contentShape(Rectangle()).onTapGesture { mode = .lyrics }.simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { v in if !pane, !router.steady, v.translation.height > 80, v.translation.height > abs(v.translation.width) * 2 { dismiss() } }).accessibilityHidden(true)
         case .lyrics: LyricsView().transition(.opacity)
         case .spectrum: VisualView(ink: tone.ink, light: tone.light).padding(.horizontal, 24).padding(.top, 12).transition(.opacity)
         }

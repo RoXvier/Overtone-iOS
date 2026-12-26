@@ -6,9 +6,6 @@ struct RootView: View {
     @Namespace private var zoom
     @State private var name = ""; @State private var covered = false
     static let phone = UIDevice.current.userInterfaceIdiom == .phone
-    /// The player grows out of the mini player only where the screen keeps its size. On iPhone Duo, and in iPad windows, iOS 27 leaves a dead copy of the player behind when the size changes while it is open.
-    /// Both displays of iPhone Duo are much squarer than any other iPhone's.
-    static let steady: Bool = { let b = UIScreen.main.nativeBounds; return phone && max(b.width, b.height) > min(b.width, b.height) * 1.6 }()
     var body: some View {
         @Bindable var router = router
         GeometryReader { g in
@@ -32,10 +29,12 @@ struct RootView: View {
                 if halves && pages && !Self.phone { NowPlayingView(pane: true).frame(width: half - g.safeAreaInsets.trailing) }
             }
             .onChange(of: roomy, initial: true) { _, w in router.wide = w }
+            // Both displays of iPhone Duo are much squarer than any other iPhone's
+            .onChange(of: max(g.size.width + g.safeAreaInsets.leading + g.safeAreaInsets.trailing, g.size.height + g.safeAreaInsets.top + g.safeAreaInsets.bottom) > 1.6 * min(g.size.width + g.safeAreaInsets.leading + g.safeAreaInsets.trailing, g.size.height + g.safeAreaInsets.top + g.safeAreaInsets.bottom), initial: true) { _, long in router.steady = Self.phone && long }
             .task(id: roomy) { if roomy { await uncover() } }
             .task(id: router.playing) { if !router.playing, covered { try? await Task.sleep(for: .seconds(1)); if !Task.isCancelled { covered = false } } }
         }
-        .fullScreenCover(isPresented: $router.playing) { NowPlayingView(pane: false).frame(width: Demo.size?.width, height: Demo.size?.height).modifier(Grow(zoom: zoom)).onAppear { covered = true }.onDisappear { covered = false }.sheet(item: $router.sheet) { SheetView(kind: $0) }.modifier(Message()) }
+        .fullScreenCover(isPresented: $router.playing) { NowPlayingView(pane: false).frame(width: Demo.size?.width, height: Demo.size?.height).modifier(Grow(on: router.steady, zoom: zoom)).onAppear { covered = true }.onDisappear { covered = false }.sheet(item: $router.sheet) { SheetView(kind: $0) }.modifier(Message()) }
         .sheet(item: Binding(get: { router.playing ? nil : router.sheet }, set: { router.sheet = $0 })) { SheetView(kind: $0) }
         .alert(L("new_playlist"), isPresented: Binding(get: { router.newPlaylist != nil }, set: { if !$0 { router.newPlaylist = nil } })) {
             TextField(L("name"), text: $name)
@@ -56,7 +55,7 @@ struct RootView: View {
     }
 }
 
-private struct Grow: ViewModifier { let zoom: Namespace.ID; func body(content: Content) -> some View { if RootView.steady { content.navigationTransition(.zoom(sourceID: "player", in: zoom)) } else { content } } }
+private struct Grow: ViewModifier { let on: Bool, zoom: Namespace.ID; func body(content: Content) -> some View { if on { content.navigationTransition(.zoom(sourceID: "player", in: zoom)) } else { content } } }
 
 /// A phone has tabs and nothing else; an iPad may turn them into a sidebar.
 private struct TabLook: ViewModifier { func body(content: Content) -> some View { if RootView.phone { content.tabViewStyle(.tabBarOnly) } else { content.tabViewStyle(.sidebarAdaptable) } } }
