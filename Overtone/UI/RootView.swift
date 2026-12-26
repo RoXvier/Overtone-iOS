@@ -29,7 +29,12 @@ struct RootView: View {
             }
             .onChange(of: pages, initial: true) { _, w in router.wide = w; if w { var still = Transaction(); still.disablesAnimations = true; withTransaction(still) { router.playing = false } } }
             // Both displays of iPhone Duo are much squarer than any other iPhone's
-            .onChange(of: max(g.size.width + g.safeAreaInsets.leading + g.safeAreaInsets.trailing, g.size.height + g.safeAreaInsets.top + g.safeAreaInsets.bottom) > 1.6 * min(g.size.width + g.safeAreaInsets.leading + g.safeAreaInsets.trailing, g.size.height + g.safeAreaInsets.top + g.safeAreaInsets.bottom), initial: true) { _, long in router.steady = Self.phone && long }
+            .onChange(of: [g.size.width, g.size.height, g.safeAreaInsets.leading, g.safeAreaInsets.trailing, g.safeAreaInsets.top, g.safeAreaInsets.bottom], initial: true) { _, v in
+                let w = v[0] + v[2] + v[3], h = v[1] + v[4] + v[5]; if w > 0, h > 0, max(w, h) < min(w, h) * 1.6 { router.square = true }
+                #if DEBUG
+                let u = Paths.documents.appendingPathComponent("geometry.txt"), old = (try? String(contentsOf: u, encoding: .utf8)) ?? ""; try? (old + "\(Date()) \(v) \(hSize == .regular ? "regular" : "compact") steady \(router.steady)\n").write(to: u, atomically: true, encoding: .utf8)
+                #endif
+            }
         }
         .accessibilityHidden(router.playing && !router.steady)
         // Where the size can change under it, the player lies on top of the page instead of being presented by iOS, which would leave a dead copy of it behind when iPhone Duo is opened

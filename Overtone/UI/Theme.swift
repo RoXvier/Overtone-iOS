@@ -103,7 +103,12 @@ enum Pane: Hashable { case library, sources, sound, search }
     var newPlaylist: [String]? = nil
     var wide = false       // a now-playing pane is already on screen
     /// The screen keeps its size, so iOS may present the player and let it grow out of the mini player. Not so on iPhone Duo and in iPad windows.
-    var steady = false
+    var steady: Bool { Self.rigid && !square }
+    var square = false     // seen once with the shape of an iPhone Duo display
+    private static let rigid: Bool = {
+        var n = utsname(); uname(&n); let id = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? withUnsafeBytes(of: &n.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        return UIDevice.current.userInterfaceIdiom == .phone && id != "iPhone19,4"
+    }()
     func open(_ r: Route) { playing = false; sheet = nil; if pane == .search { search.append(r) } else { pane = .library; library.append(r) } }
     func back() { if pane == .search { if !search.isEmpty { search.removeLast() } } else if !library.isEmpty { library.removeLast() } }
     func showPlayer() { if !wide { withAnimation(.smooth(duration: 0.4)) { playing = true } } }
