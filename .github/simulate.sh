@@ -56,7 +56,7 @@ if [[ $ST == *" shots "* ]]; then
 fi
 if [[ $ST == *" folding "* ]]; then # opens and closes the phone while the app is running: same process, same page
   boot "iPhone Duo"; DISP=1; snap() { sleep 6; cap 40 xcrun simctl io "$U" screenshot --type=png --display=$DISP "$O/shots/$1.png" >/dev/null 2>&1; note "$1, process $(pgrep -x Overtone | head -1)"; }
-  cap 30 xcrun simctl ui "$U" appearance dark
-  for v in 1 2 3 4 5 6; do fold closed </dev/null; run player zh-Hant "-playerMode art -foldTest $v"; sleep 16; fold open </dev/null; snap v$v-a-open; sleep 10; snap v$v-b-later; fold closed </dev/null; snap v$v-c-closed; post; done
+  cap 30 xcrun simctl ui "$U" appearance dark; fold closed </dev/null; run album zh-Hant "-playerMode art"; sleep 16; snap f1-closed; fold open </dev/null; snap f2-open; fold half </dev/null; snap f3-half; fold closed </dev/null; snap f4-closed; fold land </dev/null; snap f5-land
+  fold closed </dev/null; run player zh-Hant "-playerMode art"; sleep 16; snap f6-player; fold open </dev/null; snap f7-open; fold tall </dev/null; snap f8-tall; fold open </dev/null; snap f9-open; fold closed </dev/null; snap f10-closed; fold closed </dev/null; run playerqueue zh-Hant "-playerMode art"; sleep 18; snap f12-queue; fold open </dev/null; snap f13-open; fold closed </dev/null; snap f14-closed; run player zh-Hant "-playerMode lyrics"; sleep 16; for i in 1 2 3 4 5; do hinge -d "$U" open --wait >/dev/null 2>&1; hinge -d "$U" close --wait >/dev/null 2>&1; done; fold closed </dev/null; snap f11-after-five; fold open </dev/null; snap f15-open; fold tall </dev/null; snap f16-tall; post
 fi
 crashes; rm "$O/start"; for f in "$O"/shots/*.png; do sips -Z 1400 "$f" >/dev/null 2>&1; done; ls "$O"

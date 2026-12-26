@@ -6,6 +6,9 @@ struct RootView: View {
     @Namespace private var zoom
     @State private var name = ""; @State private var covered = false
     static let phone = UIDevice.current.userInterfaceIdiom == .phone
+    /// The player grows out of the mini player only where the screen keeps its size. On iPhone Duo, and in iPad windows, iOS 27 leaves a dead copy of the player behind when the size changes while it is open.
+    /// Both displays of iPhone Duo are much squarer than any other iPhone's.
+    static let steady: Bool = { let b = UIScreen.main.nativeBounds; return phone && max(b.width, b.height) > min(b.width, b.height) * 1.6 }()
     var body: some View {
         @Bindable var router = router
         GeometryReader { g in
@@ -32,7 +35,7 @@ struct RootView: View {
             .task(id: roomy) { if roomy { await uncover() } }
             .task(id: router.playing) { if !router.playing, covered { try? await Task.sleep(for: .seconds(1)); if !Task.isCancelled { covered = false } } }
         }
-        .fullScreenCover(isPresented: $router.playing) { NowPlayingView(pane: false).frame(width: Demo.size?.width, height: Demo.size?.height).modifier(Zoom(on: ![1, 4, 6].contains(variant), zoom: zoom)).onAppear { covered = true }.onDisappear { covered = false }.sheet(item: $router.sheet) { SheetView(kind: $0) }.modifier(Message()) }
+        .fullScreenCover(isPresented: $router.playing) { NowPlayingView(pane: false).frame(width: Demo.size?.width, height: Demo.size?.height).modifier(Grow(zoom: zoom)).onAppear { covered = true }.onDisappear { covered = false }.sheet(item: $router.sheet) { SheetView(kind: $0) }.modifier(Message()) }
         .sheet(item: Binding(get: { router.playing ? nil : router.sheet }, set: { router.sheet = $0 })) { SheetView(kind: $0) }
         .alert(L("new_playlist"), isPresented: Binding(get: { router.newPlaylist != nil }, set: { if !$0 { router.newPlaylist = nil } })) {
             TextField(L("name"), text: $name)
@@ -43,17 +46,17 @@ struct RootView: View {
         .preferredColorScheme(settings.theme == 1 ? .light : settings.theme == 2 ? .dark : nil)
         .onChange(of: settings.keepAwake && player.isPlaying) { _, v in UIApplication.shared.isIdleTimerDisabled = v }
     }
-    private var variant: Int { UserDefaults.standard.integer(forKey: "foldTest") }
-    private struct Zoom: ViewModifier { let on: Bool, zoom: Namespace.ID; func body(content: Content) -> some View { if on { content.navigationTransition(.zoom(sourceID: "player", in: zoom)) } else { content } } }
     /// The phone was opened, or the window grew, with the player in front: once the new size has settled it goes away without an animation. A sheet on top of it comes back afterwards.
     private func uncover() async {
-        guard router.playing else { return }; try? await Task.sleep(for: .milliseconds([2: 6000, 3: 14000, 4: 0, 5: 6000, 6: 6000][variant] ?? 450)); guard !Task.isCancelled, router.playing else { return }
-        let sheet = router.sheet; var still = Transaction(); still.disablesAnimations = ![3, 5].contains(variant)
+        guard router.playing else { return }; try? await Task.sleep(for: .milliseconds(450)); guard !Task.isCancelled, router.playing else { return }
+        let sheet = router.sheet; var still = Transaction(); still.disablesAnimations = true
         if sheet != nil { withTransaction(still) { router.sheet = nil }; try? await Task.sleep(for: .milliseconds(350)); if Task.isCancelled { router.sheet = sheet; return } }
         withTransaction(still) { router.playing = false }
         if let sheet { try? await Task.sleep(for: .milliseconds(600)); if router.sheet == nil { router.sheet = sheet } }
     }
 }
+
+private struct Grow: ViewModifier { let zoom: Namespace.ID; func body(content: Content) -> some View { if RootView.steady { content.navigationTransition(.zoom(sourceID: "player", in: zoom)) } else { content } } }
 
 /// A phone has tabs and nothing else; an iPad may turn them into a sidebar.
 private struct TabLook: ViewModifier { func body(content: Content) -> some View { if RootView.phone { content.tabViewStyle(.tabBarOnly) } else { content.tabViewStyle(.sidebarAdaptable) } } }
