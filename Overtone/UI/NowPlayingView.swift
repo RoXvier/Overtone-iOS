@@ -36,10 +36,16 @@ struct NowPlayingView: View {
             let i = g.safeAreaInsets, w = g.size.width + i.leading + i.trailing, wide = Self.across(CGSize(width: w, height: g.size.height + i.top + i.bottom))
             ZStack {
                 Backdrop(track: t, cover: cover, tone: tone, hidden: mode != .art, wide: wide).ignoresSafeArea()
+                if max(i.leading, i.trailing) >= 80 { column(i.leading > i.trailing, max(i.leading, i.trailing)) }
                 Halves(first: wide ? w / 2 - i.leading : nil, fold: !pane) { upper(t) } lower: { Controls(track: t, tone: tone) }
             }
         }
         .foregroundStyle(tone.ink).tint(tone.ink)
+    }
+    /// iPhone Duo stacks the clock and all buttons along one edge. The picture fades into its ground there, so they stay readable over any cover.
+    private func column(_ leading: Bool, _ w: CGFloat) -> some View {
+        LinearGradient(stops: [.init(color: tone.color.opacity(0), location: 0), .init(color: tone.color.opacity(0.8), location: 0.5), .init(color: tone.color, location: 1)], startPoint: leading ? .trailing : .leading, endPoint: leading ? .leading : .trailing)
+            .frame(width: w * 1.7).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: leading ? .leading : .trailing).ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
     }
     /// Side by side in anything wider than tall, as long as both parts get the width the controls need.
     static func across(_ s: CGSize) -> Bool { s.width > s.height && s.width >= 640 }

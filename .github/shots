@@ -1,13 +1,7 @@
-iPad_Pro_13-inch_(M5) wide-home home zh-Hans dark -frame 951x669
-iPad_Pro_13-inch_(M5) wide-editor editor zh-Hans light -frame 951x669
-iPad_Pro_13-inch_(M5) land-art player zh-Hans light -frame 874x402 -playerMode art
-iPad_Pro_13-inch_(M5) land-meters meters zh-Hans light -frame 874x402
-iPad_Pro_13-inch_(M5) se-land-lyrics lyrics zh-Hans light -frame 667x375
-iPad_Pro_13-inch_(M5) small-meters meters zh-Hans light -frame 375x667
-iPad_Pro_13-inch_(M5) small-dup duplicates en light -frame 375x667
-iPad_Pro_13-inch_(M5) small-editor editor en light -frame 375x667
-iPad_Pro_13-inch_(M5) small-empty home en dark -frame 375x667 -empty
-iPad_Pro_13-inch_(M5) small-art player zh-Hans light -frame 375x667 -playerMode art
-iPad_Pro_13-inch_(M5) pad-meters meters zh-Hans dark
-iPad_Pro_13-inch_(M5) pad-smart smart zh-Hans light
-iPad_Pro_13-inch_(M5) pad-empty home zh-Hant dark -empty
+iPhone_Duo+closed duo-c-player player zh-Hans light
+iPhone_Duo+closed duo-c-bars bars zh-Hans dark
+iPhone_Duo+closed duo-c-queue playerqueue zh-Hant light
+iPhone_Duo+land duo-l-player player zh-Hans light
+iPhone_Duo+land duo-l-lyrics lyrics zh-Hans dark
+iPhone_Duo+open duo-o-player player zh-Hans light
+iPhone_Duo+portrait duo-p-player player zh-Hans dark
