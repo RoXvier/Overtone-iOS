@@ -1,4 +1,6 @@
 about	About	关于	關於	關於
+activity	Live Activity	实时活动	即時動態	即時動態
+activity_text	Shows the song, its lyrics and the signal path on the Lock Screen and in the Dynamic Island while music plays.	播放时在锁屏和灵动岛显示歌曲、歌词和信号路径。	播放嗰陣喺鎖定畫面同動態島顯示歌曲、歌詞同訊號路徑。	播放時在鎖定畫面和動態島顯示歌曲、歌詞和訊號路徑。
 add_band	Add Band	添加频段	加入頻段	加入頻段
 add_library	Add to Library	加入资料库	加入資料庫	加入資料庫
 add_playlist	Add to Playlist	加入播放列表	加入播放清單	加入播放清單
@@ -19,14 +21,16 @@ appearance	Appearance	外观	外觀	外觀
 apply_album	Apply shared fields to all %ld songs in the album	把共用信息套用到专辑的 %ld 首歌	將共用資料套用到專輯嘅 %ld 首歌	把共用資訊套用到專輯的 %ld 首歌
 artist	Artist	艺人	歌手	藝人
 artists	Artists	艺人	歌手	藝人
+ascending	Ascending	升序	由細到大	遞增
 auto_preamp	Automatic Preamp	自动前级	自動前級	自動前級
 back_15	Back 15 Seconds	后退 15 秒	後退 15 秒	倒轉 15 秒
+baidu	Baidu Netdisk	百度网盘	百度網盤	百度網盤
 balance	Balance	左右平衡	左右平衡	左右平衡
 bit_depth	Bit Depth	位深	位元深度	位元深度
-bit_perfect	Bit-Perfect	位完美直通	位元完美直通	位元完美直通
-bit_perfect_short	Bypasses every effect	开启后绕过全部音效	開咗之後會繞過所有音效	開啟後繞過全部音效
-bit_perfect_text	Samples reach the device unchanged: no equalizer, loudness, crossfade or speed. The output rate follows the file when the device allows it.	采样原样送到设备：不经过均衡、响度、淡入淡出和变速。设备支持时，输出采样率跟随文件。	取樣原封不動送到裝置：唔經均衡、響度、淡入淡出同變速。裝置支援嘅話，輸出取樣率會跟住檔案。	取樣原封不動送到裝置：不經過均衡、響度、淡入淡出和變速。裝置支援時，輸出取樣率跟隨檔案。
 bit_rate	Bit Rate	码率	位元率	位元率
+bypass	Bypass All Effects	略过全部音效	略過全部音效	略過全部音效
+bypass_short	Equalizer, loudness, crossfade and speed	均衡、响度、淡入淡出和变速	均衡、響度、淡入淡出同變速	均衡、響度、淡入淡出和變速
+bypass_text	With no effect in use, music already plays bit-perfect and at the file's own sample rate; you need no switch for that. This one passes over the equalizer, loudness, crossfade and speed without changing their settings. Some DACs leave the volume to the iPhone: only maximum volume keeps every bit there.	没有使用音效时，本来就是位完美播放，采样率也跟随文件，不用开任何开关。这个开关会略过均衡、响度、淡入淡出和变速，但保留它们的设置。有些 DAC 的音量由 iPhone 调节，这时音量开到最大才完全原样。	冇用音效嗰陣，本來就係位元完美播放，取樣率亦跟住檔案，唔使開任何開關。呢個開關會略過均衡、響度、淡入淡出同變速，但保留佢哋嘅設定。有啲 DAC 嘅音量由 iPhone 調節，咁音量開到最大先至完全原樣。	沒有使用音效時，本來就是位元完美播放，取樣率也跟隨檔案，不用開任何開關。這個開關會略過均衡、響度、淡入淡出和變速，但保留它們的設定。有些 DAC 的音量由 iPhone 調節，這時音量開到最大才完全原樣。
 cancel	Cancel	取消	取消	取消
 cancel_timer	Cancel Timer	取消定时	取消定時	取消定時
 cannot_connect	Can't Connect	连不上	連唔到	無法連線
@@ -40,6 +44,7 @@ clear	Clear	清空	清空	清空
 clear_cache	Clear Cover Cache	清除封面缓存	清除封面快取	清除封面快取
 clear_cache_text	Covers and waveforms are made again when needed. Your music is not touched.	封面和波形会在需要时重新生成，不会动到你的音乐。	封面同波形會喺需要時重新產生，唔會郁到你嘅音樂。	封面和波形會在需要時重新產生，不會動到你的音樂。
 close	Close	关闭	關閉	關閉
+cloud_drives	Cloud Drives	网盘	網盤	雲端硬碟
 comment	Comment	备注	備註	備註
 composer	Composer	作曲	作曲	作曲
 composers	Composers	作曲家	作曲家	作曲家
@@ -51,6 +56,7 @@ convert_text	Converts %ld songs into the "Converted" folder inside Overtone. Ori
 converted	Converted	已转换	已轉換	已轉換
 converted_n	Converted %ld songs	已转换 %ld 首	已轉換 %ld 首	已轉換 %ld 首
 converting_n	Converting %ld of %ld	正在转换第 %ld 首，共 %ld 首	轉換緊第 %ld 首，共 %ld 首	正在轉換第 %ld 首，共 %ld 首
+copy_open	Copy Code and Open Page	复制授权码并打开网页	複製授權碼並打開網頁	複製授權碼並開啟網頁
 create	Create	创建	建立	建立
 crossfade	Crossfade	交叉淡化	交叉淡化	交叉淡化
 crossfeed	Crossfeed	交叉馈送	交叉饋送	交叉饋送
@@ -59,41 +65,99 @@ cue	Cue Sheet	CUE 分轨	CUE 分軌	CUE 分軌
 cue_embedded	Embedded	内嵌	內嵌	內嵌
 date	Date	日期	日期	日期
 delete	Delete	删除	刪除	刪除
+descending	Descending	降序	由大到細	遞減
+direction	Direction	方向	方向	方向
 disc_n	Disc %ld	第 %ld 碟	第 %ld 碟	第 %ld 片
 disc_no	Disc No.	碟号	碟號	片號
 done	Done	完成	完成	完成
 dop	Send DSD as DoP	DSD 以 DoP 直送	DSD 以 DoP 直送	DSD 以 DoP 直送
 dop_text	DoP needs a USB DAC that understands it, with the volume at maximum. Otherwise DSD is converted to PCM at the rate above.	DoP 需要支持它的 USB DAC，并把音量开到最大。否则 DSD 会按上面的采样率转成 PCM。	DoP 需要支援佢嘅 USB DAC，並且將音量開到最大。唔係嘅話 DSD 會按上面嘅取樣率轉成 PCM。	DoP 需要支援它的 USB DAC，並把音量開到最大。否則 DSD 會按上面的取樣率轉成 PCM。
+download	Download	下载	下載	下載
+download_all	Download This Folder	下载整个文件夹	下載成個資料夾	下載整個資料夾
+downloaded_n	Downloaded %ld files	已下载 %ld 个文件	已下載 %ld 個檔案	已下載 %ld 個檔案
+downloaded_some	Downloaded %ld files, %ld failed	已下载 %ld 个文件，%ld 个失败	已下載 %ld 個檔案，%ld 個失敗	已下載 %ld 個檔案，%ld 個失敗
+downloading	Downloading %ld of %ld	正在下载第 %ld 个，共 %ld 个	下載緊第 %ld 個，共 %ld 個	正在下載第 %ld 個，共 %ld 個
 dsd_rate	Convert DSD To	DSD 转换为	DSD 轉換為	DSD 轉換為
+dup_ask	Delete %ld files?	删除 %ld 个文件？	刪除 %ld 個檔案？	刪除 %ld 個檔案？
+dup_ask_text	The files are deleted for good. Playlists, play counts and stars move to the copy that stays.	文件会被永久删除。播放列表、播放次数和收藏会转到留下的那一份。	檔案會永久刪除。播放清單、播放次數同收藏會轉去留低嗰份。	檔案會被永久刪除。播放清單、播放次數和收藏會轉到留下的那一份。
+dup_delete_copy	Delete this copy	删除这一份	刪除呢一份	刪除這一份
+dup_delete_n	Delete %ld (%@)	删除 %ld 首（%@）	刪除 %ld 首（%@）	刪除 %ld 首（%@）
+dup_deleted	Deleted %ld files	已删除 %ld 个文件	已刪除 %ld 個檔案	已刪除 %ld 個檔案
+dup_exact	Identical files	文件完全相同	檔案完全一樣	檔案完全相同
+dup_failed	%ld files could not be deleted	有 %ld 个文件删除不了	有 %ld 個檔案刪除唔到	有 %ld 個檔案無法刪除
+dup_keep_one	One copy has to stay	至少要留一份	至少要留一份	至少要留一份
+dup_mark	Mark All but the Best	除最好的外全部标记	除咗最好嘅全部標記	除最好的外全部標記
+dup_none	No Duplicates	没有重复歌曲	冇重複歌曲	沒有重複歌曲
+dup_none_text	Songs with the same title, artist and length would show up here.	标题、艺人和时长都相同的歌会出现在这里。	標題、歌手同長度都一樣嘅歌會喺呢度出現。	標題、藝人和長度都相同的歌會出現在這裡。
+dup_text	Same title and artist, and nearly the same length. The best copy comes first. Live or remastered versions can look alike, so listen before you delete: tap a cover to play.	标题和艺人相同、时长几乎一样的歌。质量最好的排在最前。现场版或重制版也可能看起来一样，删除前请先听一下：点封面播放。	標題同歌手一樣、長度幾乎一樣嘅歌。質素最好嘅排最前。現場版或者重製版都可能睇落一樣，刪除之前請先聽下：撳封面播放。	標題和藝人相同、長度幾乎一樣的歌。品質最好的排在最前。現場版或重製版也可能看起來一樣，刪除前請先聽一下：點封面播放。
+dup_unmark	Unmark All	全部取消标记	全部取消標記	全部取消標記
+duplicates	Duplicates	重复歌曲	重複歌曲	重複歌曲
 duration	Length	时长	長度	長度
 dynamic_range	Dynamic Range	动态范围	動態範圍	動態範圍
 edit	Edit	编辑	編輯	編輯
 edit_album	Edit Tags	编辑标签	編輯標籤	編輯標籤
+email	Email	邮箱	電郵	電子郵件
 eq_curve	Equalizer Curve	均衡曲线	均衡曲線	均衡曲線
 equalizer	Equalizer	参量均衡	參量均衡	參量均衡
 err_address	That address isn't valid	这个地址无效	呢個地址無效	這個位址無效
 err_archive	This archive can't be unpacked. It may be damaged, password-protected or split into parts.	这个压缩包解不开，可能已损坏、有密码或分了卷	呢個壓縮檔解唔開，可能已經損壞、有密碼或者分咗卷	這個壓縮檔解不開，可能已損壞、有密碼或分了卷
 err_archive_empty	Nothing usable in this archive	这个压缩包里没有可用的文件	呢個壓縮檔入面冇用得嘅檔案	這個壓縮檔裡沒有可用的檔案
 err_audio_session	The audio device can't be used right now	音频设备暂时用不了	音訊裝置暫時用唔到	音訊裝置暫時無法使用
+err_blocked	This account is blocked	这个账号已被停用	呢個帳號已經停用	這個帳號已被停用
+err_code	Enter the code from your authenticator app	请输入验证器 App 里的两步验证码	請輸入驗證器 App 嘅兩步驗證碼	請輸入驗證器 App 裡的兩步驟驗證碼
+err_code_wrong	That code isn't right	两步验证码不对	兩步驗證碼唔啱	兩步驟驗證碼不對
 err_damaged	Damaged, or not a supported format	文件损坏，或格式不受支持	檔案損壞，或者格式唔支援	檔案損壞，或格式不受支援
 err_empty_audio	No audio in this file	文件里没有声音数据	檔案入面冇聲音資料	檔案裡沒有聲音資料
 err_eq	No equalizer settings found in this file	文件里没有找到均衡设置	檔案入面搵唔到均衡設定	檔案裡沒有找到均衡設定
 err_folder	That folder can't be reached	打不开那个文件夹	開唔到嗰個資料夾	打不開那個資料夾
+err_hostkey	The server shows a different host key than before (%@). If you reinstalled it, edit the server and connect again to accept the new key. Otherwise someone may be listening in.	服务器的主机密钥和以前不同（%@）。如果你重装过它，请编辑这个服务器并重新连接来接受新密钥；否则可能有人在窃听。	伺服器嘅主機密鑰同以前唔同（%@）。如果你重裝過佢，請編輯呢個伺服器再連一次嚟接受新密鑰；唔係嘅話可能有人偷聽。	伺服器的主機金鑰和以前不同（%@）。如果你重裝過它，請編輯這個伺服器並重新連線來接受新金鑰；否則可能有人在竊聽。
 err_http	The server answered with error %ld	服务器返回错误 %ld	伺服器回傳錯誤 %ld	伺服器回傳錯誤 %ld
 err_impulse	That impulse response can't be read	读不了这个脉冲响应	讀唔到呢個脈衝響應	讀不了這個脈衝響應
 err_login	Wrong user name or password	用户名或密码不对	用戶名或者密碼唔啱	使用者名稱或密碼不對
+err_mega	MEGA answered with error %ld	MEGA 返回错误 %ld	MEGA 回傳錯誤 %ld	MEGA 回傳錯誤 %ld
 err_missing	The file is no longer there	文件已经不在了	檔案已經唔喺度	檔案已經不在了
 err_network	The connection was lost	连接断开了	連線斷咗	連線中斷了
+err_no_access	The drive refused access to this	网盘拒绝了访问	網盤拒絕咗存取	雲端硬碟拒絕了存取
+err_not_jellyfin	That address isn't a Jellyfin server	那个地址不是 Jellyfin 服务器	嗰個地址唔係 Jellyfin 伺服器	那個位址不是 Jellyfin 伺服器
 err_not_subsonic	That address isn't a Subsonic server	那个地址不是 Subsonic 服务器	嗰個地址唔係 Subsonic 伺服器	那個位址不是 Subsonic 伺服器
 err_open	This file can't be opened	打不开这个文件	開唔到呢個檔案	打不開這個檔案
+err_quota	The drive's transfer limit is used up. Try again later.	网盘的流量用完了，请稍后再试	網盤嘅流量用晒，請遲啲再試	雲端硬碟的流量用完了，請稍後再試
 err_server_gone	This server was removed	这个服务器已被移除	呢個伺服器已經移除	這個伺服器已被移除
+err_signin	Sign-in failed (%@)	登录失败（%@）	登入失敗（%@）	登入失敗（%@）
+err_signin_again	Please sign in again under Sources	登录已过期，请在“来源”里重新登录	登入已過期，請喺「來源」重新登入	登入已過期，請在「來源」裡重新登入
+err_signin_cancelled	Sign-in was cancelled	已取消登录	已取消登入	已取消登入
+err_ssh_key	That file isn't a private key	那个文件不是私钥	嗰個檔案唔係私鑰	那個檔案不是私密金鑰
 err_timeout	The server didn't answer	服务器没有回应	伺服器冇回應	伺服器沒有回應
 err_type	This kind of file isn't supported	不支持这种文件	唔支援呢種檔案	不支援這種檔案
+err_unreachable	Nobody answers at that address: %@	那个地址没有回应：%@	嗰個地址冇回應：%@	那個位址沒有回應：%@
 export_m3u	Export as M3U8	导出为 M3U8	匯出做 M3U8	匯出為 M3U8
 favourite	Favourite	收藏	收藏	收藏
 favourites	Favourites	收藏	收藏	收藏
+field_added	Date Added	添加日期	加入日期	加入日期
+field_album	Album	专辑	專輯	專輯
+field_albumartist	Album Artist	专辑艺人	專輯歌手	專輯藝人
+field_artist	Artist	艺人	歌手	藝人
+field_bitrate	Bit Rate	码率	位元率	位元率
+field_bits	Bit Depth	位深	位元深度	位元深度
+field_codec	Format	格式	格式	格式
+field_comment	Comment	注释	註解	註解
+field_composer	Composer	作曲	作曲	作曲
+field_dsd	DSD	DSD	DSD	DSD
+field_duration	Length	时长	長度	長度
+field_favourite	Starred	已收藏	已收藏	已收藏
+field_folder	Folder	文件夹	資料夾	資料夾
+field_genre	Genre	流派	類型	類型
+field_hires	Hi-Res	高解析	高解析	高解析
+field_lossless	Lossless	无损	無損	無損
+field_ondevice	Stored on Device	存在本机	存喺本機	存在本機
+field_played	Last Played	上次播放	上次播放	上次播放
+field_plays	Play Count	播放次数	播放次數	播放次數
+field_samplerate	Sample Rate	采样率	取樣率	取樣率
+field_title	Title	标题	標題	標題
+field_year	Year	年份	年份	年份
 file_info	File Info	文件信息	檔案資訊	檔案資訊
 file_size	Size	大小	大小	大小
+files_app_text	Drives that appear in the Files app can also be linked under Sources › Link a Folder, and play without copying.	能在“文件”App 里看到的网盘，也可以在“来源”›“连接文件夹”里连接，不复制也能播。	喺「檔案」App 見到嘅網盤，亦都可以喺「來源」›「連接資料夾」連接，唔使複製都播得。	能在「檔案」App 裡看到的雲端硬碟，也可以在「來源」›「連接資料夾」裡連接，不複製也能播放。
 filter_0	Peak	峰值	峰值	峰值
 filter_1	Low Shelf	低架	低架	低架
 filter_2	High Shelf	高架	高架	高架
@@ -103,7 +167,6 @@ filter_5	Notch	陷波	陷波	陷波
 filter_type	Filter Type	滤波类型	濾波類型	濾波類型
 folder_offline	Can't be reached right now	暂时访问不到	暫時存取唔到	暫時存取不到
 folders	Folders	文件夹	資料夾	資料夾
-follow_rate	Follow the File's Sample Rate	跟随文件采样率	跟隨檔案取樣率	跟隨檔案取樣率
 format	Format	格式	格式	格式
 formats	File Types	文件类型	檔案類型	檔案類型
 forward_15	Forward 15 Seconds	前进 15 秒	前進 15 秒	快轉 15 秒
@@ -112,6 +175,7 @@ gain	Gain	增益	增益	增益
 gapless	Gapless	无缝衔接	無縫銜接	無縫銜接
 genre	Genre	流派	類型	類型
 genres	Genres	流派	類型	類型
+get_key	Where to Get This	去哪里取得	去邊度攞	去哪裡取得
 go_album	Go to Album	前往专辑	去專輯	前往專輯
 haptics	Haptics	触感反馈	觸感回饋	觸覺回饋
 import_eq	Import AutoEq File	导入 AutoEq 文件	匯入 AutoEq 檔案	匯入 AutoEq 檔案
@@ -121,6 +185,7 @@ importing	Importing…	正在导入…	匯入緊…	正在匯入…
 impulse	Impulse Response	卷积脉冲响应	卷積脈衝響應	卷積脈衝響應
 impulse_text	Room or headphone correction from a WAV file	用 WAV 文件校正房间或耳机	用 WAV 檔案校正房間或者耳機	用 WAV 檔案校正房間或耳機
 integrity	Integrity	完整性	完整性	完整性
+jellyfin_text	The address of your Jellyfin server with its port, and your account there.	你的 Jellyfin 服务器地址（含端口），以及那里的账号。	你嘅 Jellyfin 伺服器地址（連埠號），同嗰度嘅帳號。	你的 Jellyfin 伺服器位址（含連接埠），以及那裡的帳號。
 just_added	just added	刚刚加入	啱啱加入	剛剛加入
 keep	Keep Original	保持原样	保持原樣	保持原樣
 keep_awake	Keep Screen On While Playing	播放时屏幕常亮	播放時螢幕長開	播放時螢幕恆亮
@@ -156,6 +221,7 @@ measure_text	Reads the whole file, checks it for errors and saves its loudness f
 measuring	Measuring…	正在测量…	量度緊…	正在測量…
 more	More	更多	更多	更多
 most_played	Most Played	最常播放	最常播放	最常播放
+music_servers	Music Servers	音乐服务器	音樂伺服器	音樂伺服器
 my_preset	My Preset	我的预设	我嘅預設	我的預設
 n_albums	%ld albums	%ld 张专辑	%ld 張專輯	%ld 張專輯
 n_errors	%ld errors	%ld 处错误	%ld 處錯誤	%ld 處錯誤
@@ -165,38 +231,85 @@ n_songs	%ld songs	%ld 首	%ld 首	%ld 首
 n_unreadable	%ld files couldn't be read	%ld 个文件读不了	%ld 個檔案讀唔到	%ld 個檔案讀不了
 name	Name	名称	名稱	名稱
 name_optional	Name (optional)	名称（可选）	名稱（可選）	名稱（可選）
+nearby	Nearby	附近	附近	附近
 new_playlist	New Playlist	新建播放列表	新增播放清單	新增播放清單
+new_smart	New Smart Playlist	新建智能播放列表	新增智能播放清單	新增智慧播放清單
 next	Next	下一首	下一首	下一首
 no_device	No Output	没有输出设备	冇輸出裝置	沒有輸出裝置
 no_edit	Tags in this format can't be edited.	这种格式的标签不能编辑。	呢種格式嘅標籤唔可以編輯。	這種格式的標籤不能編輯。
 no_edit_cue	This song is cut from a longer file. Edit its cue sheet instead.	这首歌是从整轨里切出来的，请改它的 CUE 文件。	呢首歌係由整軌切出嚟，請改佢嘅 CUE 檔案。	這首歌是從整軌裡切出來的，請改它的 CUE 檔案。
 no_errors	No errors	没有错误	冇錯誤	沒有錯誤
+no_group_text	This copy was signed without a shared App Group, so Home Screen widgets can't show the song. Their buttons and the Live Activity still work.	这个安装包签名时没有带上共享的 App Group，所以主屏幕小组件显示不了歌曲；它的按钮和实时活动照常可用。	呢個安裝包簽名嗰陣冇帶共享嘅 App Group，所以主畫面小工具顯示唔到歌曲；佢嘅按鈕同即時動態照用得。	這個安裝檔簽名時沒有帶上共用的 App Group，所以主畫面小工具無法顯示歌曲；它的按鈕和即時動態照常可用。
 no_lyrics	No Lyrics	没有歌词	冇歌詞	沒有歌詞
 no_lyrics_text	Put an .lrc file with the same name next to the song, or add lyrics in File Info.	把同名 .lrc 文件放在歌曲旁边，或在文件信息里添加。	將同名 .lrc 檔案放喺歌曲旁邊，或者喺檔案資訊入面加入。	把同名 .lrc 檔案放在歌曲旁邊，或在檔案資訊裡加入。
 no_playlists	No Playlists	没有播放列表	冇播放清單	沒有播放清單
 no_playlists_text	M3U, PLS and XSPF files in your folders appear here too.	文件夹里的 M3U、PLS、XSPF 也会出现在这里。	資料夾入面嘅 M3U、PLS、XSPF 都會喺呢度出現。	資料夾裡的 M3U、PLS、XSPF 也會出現在這裡。
 none	None	无	冇	無
+note_app_password	Use an app password created in the service's security settings, not your normal password.	密码要用在该服务安全设置里生成的“应用密码”，不是登录密码。	密碼要用喺該服務安全設定入面產生嘅「應用程式密碼」，唔係登入密碼。	密碼要用在該服務安全設定裡產生的「應用程式密碼」，不是登入密碼。
+note_baidu	Baidu asks for a verified developer account. Create an app on the Baidu Netdisk open platform and paste its AppKey and SecretKey here. Speed follows your Baidu membership.	百度要求先完成开发者认证。在百度网盘开放平台创建应用，把 AppKey 和 SecretKey 粘贴到这里。速度取决于你的百度网盘会员。	百度要求先完成開發者認證。喺百度網盤開放平台建立應用，將 AppKey 同 SecretKey 貼到呢度。速度要睇你嘅百度網盤會員。	百度要求先完成開發者認證。在百度網盤開放平台建立應用，把 AppKey 和 SecretKey 貼到這裡。速度取決於你的百度網盤會員。
+note_dropbox	In the Dropbox App Console, create an app with scoped access, allow files.metadata.read and files.content.read, add the redirect address above, and paste the App key here.	在 Dropbox App Console 创建一个 scoped access 应用，勾选 files.metadata.read 和 files.content.read，加入上面的回调地址，再把 App key 粘贴到这里。	喺 Dropbox App Console 建立一個 scoped access 應用程式，剔選 files.metadata.read 同 files.content.read，加入上面嘅回傳地址，再將 App key 貼到呢度。	在 Dropbox App Console 建立一個 scoped access 應用程式，勾選 files.metadata.read 和 files.content.read，加入上面的回呼位址，再把 App key 貼到這裡。
+note_gdrive	Google wants every app registered. In Google Cloud, turn on the Google Drive API, create an OAuth client of type iOS with any bundle ID, and paste its Client ID here. Overtone only asks to read files. While your registration is in testing, Google asks you to sign in again every 7 days.	Google 要求每个 App 先登记。在 Google Cloud 启用 Google Drive API，创建类型为 iOS 的 OAuth 客户端（Bundle ID 随意填），把 Client ID 粘贴到这里。泛音只申请读取文件。登记处于“测试”状态时，Google 每 7 天会要求重新登录。	Google 要求每個 App 先登記。喺 Google Cloud 啟用 Google Drive API，建立類型係 iOS 嘅 OAuth 用戶端（Bundle ID 隨便填），將 Client ID 貼到呢度。泛音只會申請讀取檔案。登記喺「測試」狀態嗰陣，Google 每 7 日會要求重新登入。	Google 要求每個 App 先登記。在 Google Cloud 啟用 Google Drive API，建立類型為 iOS 的 OAuth 用戶端（Bundle ID 隨意填），把 Client ID 貼到這裡。泛音只申請讀取檔案。登記處於「測試」狀態時，Google 每 7 天會要求重新登入。
+note_infini	Turn on Apps Connection in InfiniCLOUD, then copy the address and app password shown there.	在 InfiniCLOUD 里开启 Apps Connection，把那里显示的地址和应用密码填进来。	喺 InfiniCLOUD 開啟 Apps Connection，將嗰度顯示嘅地址同應用程式密碼填入嚟。	在 InfiniCLOUD 裡開啟 Apps Connection，把那裡顯示的位址和應用程式密碼填進來。
+note_mega	Sign in with your account, or leave it empty and paste a public folder link. The password stays on this device.	用账号登录，或留空并粘贴公开文件夹链接。密码只保存在本机。	用帳號登入，或者留空並貼上公開資料夾連結。密碼只會儲存喺本機。	用帳號登入，或留空並貼上公開資料夾連結。密碼只儲存在本機。
+note_onedrive	In Microsoft Entra, register an app that allows personal accounts, add the redirect address above under Mobile and desktop applications, and paste the Client ID here.	在 Microsoft Entra 登记一个允许个人账号的应用，在“移动和桌面应用程序”下加入上面的回调地址，再把 Client ID 粘贴到这里。	喺 Microsoft Entra 登記一個允許個人帳號嘅應用程式，喺「行動及桌面應用程式」加入上面嘅回傳地址，再將 Client ID 貼到呢度。	在 Microsoft Entra 登記一個允許個人帳號的應用程式，在「行動裝置與傳統型應用程式」下加入上面的回呼位址，再把 Client ID 貼到這裡。
+note_openlist	Enter the address of your OpenList or AList with /dav at the end, and the account you use there. WebDAV must be allowed for that account.	填你的 OpenList 或 AList 地址，末尾加 /dav，再填那里的账号。该账号需要开启 WebDAV 权限。	填你嘅 OpenList 或 AList 地址，尾加 /dav，再填嗰度嘅帳號。該帳號要開咗 WebDAV 權限。	填你的 OpenList 或 AList 位址，結尾加 /dav，再填那裡的帳號。該帳號需要開啟 WebDAV 權限。
+note_pcloud	European accounts use https://ewebdav.pcloud.com. pCloud turns WebDAV off for accounts with two-step verification and may ask for a paid plan.	欧洲账号请改用 https://ewebdav.pcloud.com。开了两步验证的账号会被 pCloud 停用 WebDAV，也可能需要付费方案。	歐洲帳號請改用 https://ewebdav.pcloud.com。開咗兩步驗證嘅帳號會畀 pCloud 停用 WebDAV，亦可能需要付費計劃。	歐洲帳號請改用 https://ewebdav.pcloud.com。開了兩步驟驗證的帳號會被 pCloud 停用 WebDAV，也可能需要付費方案。
 nothing_here	Nothing Here	这里还没有内容	呢度仲未有內容	這裡還沒有內容
 nothing_playing	Nothing Playing	没有在播放	冇播放緊	沒有在播放
 nothing_playing_text	Pick a song and it appears here.	选一首歌，它就会出现在这里。	揀首歌，佢就會喺呢度出現。	選一首歌，它就會出現在這裡。
 now_playing	Now Playing	正在播放	播放緊	正在播放
+nutstore	Nutstore	坚果云	堅果雲	堅果雲
 off	Off	关	關	關
 ok	OK	好	好	好
 on	On	开	開	開
 on_device	On This Device	在本机	喺本機	在本機
+op_before	not in the last	早于最近	早過最近	早於最近
+op_contains	contains	包含	包含	包含
+op_differs	is not	不是	唔係	不是
+op_ends	ends with	结尾是	結尾係	結尾是
+op_equals	is	是	係	是
+op_lacks	does not contain	不包含	唔包含	不包含
+op_least	is at least	至少	至少	至少
+op_most	is at most	至多	最多	至多
+op_no	no	否	唔係	否
+op_starts	starts with	开头是	開頭係	開頭是
+op_within	in the last	在最近	喺最近	在最近
+op_yes	yes	是	係	是
 open_address	Open Address	打开网址	打開網址	開啟網址
 open_player	Now playing: %@. Open player	正在播放：%@。打开播放页	播放緊：%@。打開播放頁	正在播放：%@。開啟播放頁
+openlist_covers	For Aliyun Drive, Quark, Xunlei, 115, 123, TeraBox, PikPak and many more: they offer no sign-in for other apps, but OpenList or AList on a computer or NAS can pass them on.	适用于阿里云盘、夸克、迅雷、115、123、TeraBox、PikPak 等。它们不给其他 App 提供登录，但在电脑或 NAS 上运行 OpenList 或 AList 就能转接过来。	適用於阿里雲盤、夸克、迅雷、115、123、TeraBox、PikPak 等。佢哋唔俾其他 App 登入，但喺電腦或者 NAS 行 OpenList 或 AList 就可以轉接過嚟。	適用於阿里雲盤、夸克、迅雷、115、123、TeraBox、PikPak 等。它們不提供其他 App 登入，但在電腦或 NAS 上執行 OpenList 或 AList 就能轉接過來。
+or_public_link	Or a Public Folder Link	或公开文件夹链接	或者公開資料夾連結	或公開資料夾連結
+order_added	Date Added	添加日期	加入日期	加入日期
+order_album	Album	专辑	專輯	專輯
+order_artist	Artist	艺人	歌手	藝人
+order_duration	Length	时长	長度	長度
+order_played	Last Played	上次播放	上次播放	上次播放
+order_plays	Play Count	播放次数	播放次數	播放次數
+order_random	Random, New Every Day	随机，每天更换	隨機，每日更換	隨機，每天更換
+order_title	Title	标题	標題	標題
+order_year	Year	年份	年份	年份
+other_apps	From Another Drive's App	从其他网盘 App 导入	由其他網盤 App 匯入	從其他雲端硬碟 App 匯入
+other_apps_1	In the drive's own app, download the song if it asks you to.	在网盘自己的 App 里，按需要先把歌曲下载好。	喺網盤自己嘅 App，按需要先下載好首歌。	在雲端硬碟自己的 App 裡，視需要先把歌曲下載好。
+other_apps_2	Open its menu and choose Share, or Open in Another App.	打开它的菜单，选“共享”或“用其他应用打开”。	打開佢嘅選單，揀「分享」或者「用其他應用程式打開」。	開啟它的選單，選「分享」或「用其他應用程式打開」。
+other_apps_3	Choose Overtone. The song, folder archive, lyrics or cue sheet lands in your library.	选“泛音”。歌曲、压缩包、歌词或 CUE 会直接进资料库。	揀「泛音」。歌曲、壓縮檔、歌詞或者 CUE 會直接入資料庫。	選「泛音」。歌曲、壓縮檔、歌詞或 CUE 會直接進資料庫。
+other_apps_note	Works with Aliyun Drive, Quark, Xunlei and any other app that can share files. The wording differs from app to app.	阿里云盘、夸克、迅雷和其他能共享文件的 App 都适用，各家菜单的叫法会有不同。	阿里雲盤、夸克、迅雷同其他可以分享檔案嘅 App 都適用，各家選單嘅叫法會有唔同。	阿里雲盤、夸克、迅雷和其他能分享檔案的 App 都適用，各家選單的叫法會有不同。
 other_fields	Other Fields	其他字段	其他欄位	其他欄位
+other_webdav	Nextcloud, NAS or Other	Nextcloud、NAS 或其他	Nextcloud、NAS 或者其他	Nextcloud、NAS 或其他
 output	Output	输出	輸出	輸出
 password	Password	密码	密碼	密碼
 path_codec	Codec	编码	編碼	編碼
-path_direct	Direct	直通	直通	直通
 path_dop	DoP	DoP 直通	DoP 直通	DoP 直通
+path_downmix	Downmix	混为双声道	混為雙聲道	混為雙聲道
 path_dsp	Effects	音效处理	音效處理	音效處理
+path_exact	Bit-Perfect	位完美	位元完美	位元完美
+path_none	No Processing	无处理	無處理	無處理
 path_process	Processing	处理	處理	處理
 path_resample	Resampled	重采样	重新取樣	重新取樣
 path_source	Source	来源	來源	來源
+path_to_dsd	PCM to DSD%ld	PCM 转 DSD%ld	PCM 轉 DSD%ld	PCM 轉 DSD%ld
 pause	Pause	暂停	暫停	暫停
+pcm_dsd	Convert PCM to DSD	PCM 转 DSD	PCM 轉 DSD	PCM 轉 DSD
+pcm_dsd_text	Turns every song into DSD before it goes to a USB DAC that takes DoP. Needs the volume at maximum, and works only without equalizer, speed change and while effects are not bypassed.	把所有歌曲转成 DSD，再送给支持 DoP 的 USB DAC。音量要开到最大；开着均衡器、变速或“略过全部音效”时不会转换。	將所有歌曲轉成 DSD，再送去支援 DoP 嘅 USB DAC。音量要開到最大；開咗均衡器、變速或者「略過全部音效」就唔會轉換。	把所有歌曲轉成 DSD，再送給支援 DoP 的 USB DAC。音量要開到最大；開著等化器、變速或「略過全部音效」時不會轉換。
 per_device	Separate Sound per Device	每台设备独立音效	每部裝置獨立音效	每台裝置獨立音效
 place	Location	位置	位置	位置
 play	Play	播放	播放	播放
@@ -222,6 +335,7 @@ queue_empty	The queue is empty	队列是空的	佇列係空嘅	佇列是空的
 radio	Radio and Web Addresses	电台与网址	電台同網址	電台與網址
 ready	Ready	就绪	就緒	就緒
 recently_added	Recently Added	最近加入	最近加入	最近加入
+redirect	Redirect Address	回调地址	回傳地址	回呼位址
 remove	Remove	移除	移除	移除
 rename	Rename	重命名	重新命名	重新命名
 repeat	Repeat	循环播放	循環播放	循環播放
@@ -247,12 +361,40 @@ search_prompt	Songs, artists, albums	歌曲、艺人、专辑	歌曲、歌手、
 servers	Drives and Servers	网盘与服务器	網盤同伺服器	雲端硬碟與伺服器
 servers_text	Google Drive, Dropbox, OneDrive, MEGA, Baidu Netdisk, WebDAV, Windows shares (SMB), SFTP, Jellyfin and Subsonic. Songs stream from there or download into the app.	Google Drive、Dropbox、OneDrive、MEGA、百度网盘、WebDAV、Windows 共享（SMB）、SFTP、Jellyfin 和 Subsonic。歌曲可直接串流，也能下载到本机。	Google Drive、Dropbox、OneDrive、MEGA、百度網盤、WebDAV、Windows 共享（SMB）、SFTP、Jellyfin 同 Subsonic。歌曲可以直接串流，亦可以下載到本機。	Google Drive、Dropbox、OneDrive、MEGA、百度網盤、WebDAV、Windows 共用（SMB）、SFTP、Jellyfin 和 Subsonic。歌曲可直接串流，也能下載到本機。
 settings	Settings	设置	設定	設定
+sftp_text	Any computer or server with SSH. Starts in the home folder, or in the path you add after a slash.	任何开了 SSH 的电脑或服务器。默认从主目录开始，也可以在斜杠后面写路径。	任何開咗 SSH 嘅電腦或者伺服器。預設由主目錄開始，亦可以喺斜線後面寫路徑。	任何開了 SSH 的電腦或伺服器。預設從家目錄開始，也可以在斜線後面寫路徑。
+shared_with_me	Shared with Me	与我共享	同我共享	與我共用
+shares	Computers and NAS	电脑和 NAS	電腦同 NAS	電腦和 NAS
 shuffle	Shuffle	随机播放	隨機播放	隨機播放
 shuffle_all	Shuffle All	全部随机播放	全部隨機播放	全部隨機播放
 sid_8580	Newer C64 Sound Chip (8580)	C64 使用新版音源芯片（8580）	C64 用新版音源晶片（8580）	C64 使用新版音源晶片（8580）
+sign_in	Sign In	登录	登入	登入
 signal_path	Signal Path	信号路径	訊號路徑	訊號路徑
+signin_code	Code	授权码	授權碼	授權碼
+signin_code_text	Enter this code on the page that opens, allow access, then come back. Keep this screen open.	在打开的网页里输入这个授权码并同意，然后回到这里。请不要关闭这个页面。	喺打開嘅網頁輸入呢個授權碼並同意，然後返嚟呢度。請唔好閂呢版。	在開啟的網頁裡輸入這個授權碼並同意，然後回到這裡。請不要關閉這個頁面。
 sleep_timer	Sleep Timer	睡眠定时	睡眠定時	睡眠定時
 sleep_until	Stops at %@	%@ 停止	%@ 停止	%@ 停止
+smart_add	Add Rule	添加条件	加入條件	加入條件
+smart_all	All Rules	全部条件	全部條件	全部條件
+smart_any	Any Rule	任一条件	任何一個條件	任一條件
+smart_condition	Condition	条件	條件	條件
+smart_field	Field	字段	欄位	欄位
+smart_forgotten	Forgotten Favourites	久违的常听	好耐冇聽嘅常聽	久違的常聽
+smart_freeze	Save as Normal Playlist	存为普通播放列表	存做普通播放清單	存成一般播放清單
+smart_frozen	Saved "%@" as a normal playlist	已把“%@”存为普通播放列表	已將「%@」存做普通播放清單	已把「%@」存成一般播放清單
+smart_hires	Hi-Res and DSD	高解析与 DSD	高解析同 DSD	高解析與 DSD
+smart_hits	%ld songs match right now. The list keeps itself up to date.	现在有 %ld 首符合，列表会自动更新。	而家有 %ld 首符合，清單會自動更新。	現在有 %ld 首符合，清單會自動更新。
+smart_limit	Limit	数量上限	數量上限	數量上限
+smart_lists	Smart Playlists	智能播放列表	智能播放清單	智慧播放清單
+smart_match	Match	满足	符合	符合
+smart_mix	Daily Star Mix	每日收藏混播	每日收藏混播	每日收藏混播
+smart_no_limit	No Limit	不限	不限	不限
+smart_ready	Ready-Made	现成的	現成嘅	現成的
+smart_recent	Added This Month	这个月新加的	呢個月新加嘅	這個月新加的
+smart_rules	Rules	条件	條件	條件
+smart_text	Text	文字	文字	文字
+smart_unplayed	Never Played	从没播放过	從未播過	從沒播過
+smb_name	Windows Share (SMB)	Windows 共享（SMB）	Windows 共享（SMB）	Windows 共用（SMB）
+smb_text	A Windows PC, Mac or NAS. Add the share after a slash, or leave it out to see all shares. Leave the user empty for guest access.	Windows 电脑、Mac 或 NAS。斜杠后面可以写共享名，不写会列出全部共享。用户名留空就以访客身份连接。	Windows 電腦、Mac 或者 NAS。斜線後面可以寫共享名，唔寫會列出全部共享。用戶名留空就用訪客身分連接。	Windows 電腦、Mac 或 NAS。斜線後面可以寫共用名稱，不寫會列出全部共用。使用者名稱留空就以訪客身分連線。
 songs	Songs	歌曲	歌曲	歌曲
 sort	Sort	排序	排序	排序
 sort_added	Recently Added	最近加入	最近加入	最近加入
@@ -266,6 +408,9 @@ specs	Codecs and Quality	编码与规格	編碼同規格	編碼與規格
 spectrum	Spectrum	频谱	頻譜	頻譜
 spectrum_to	Energy up to %@ kHz	能量延伸到 %@ kHz	能量延伸到 %@ kHz	能量延伸到 %@ kHz
 speed	Speed	速度	速度	速度
+ssh_key	Use a Private Key	使用私钥	使用私鑰	使用私密金鑰
+ssh_key_set	Private key added	已添加私钥	已加入私鑰	已加入私密金鑰
+ssh_key_text	Optional. If the key has a passphrase, enter it as the password.	可选。私钥有口令的话，填在密码栏。	可選。私鑰有口令嘅話，填喺密碼欄。	選填。金鑰有密語的話，填在密碼欄。
 start	Start	开始	開始	開始
 stereo_width	Stereo Width	声场宽度	聲場闊度	聲場寬度
 storage	Storage	存储	儲存空間	儲存空間
@@ -282,170 +427,26 @@ title	Title	标题	標題	標題
 track_n	Track %ld	音轨 %ld	音軌 %ld	音軌 %ld
 track_no	Track No.	音轨号	音軌號	音軌號
 true_peak	True Peak	真峰值	真峰值	真峰值
+two_step_code	Two-Step Code	两步验证码	兩步驗證碼	兩步驟驗證碼
 unfavourite	Remove Favourite	取消收藏	取消收藏	取消收藏
+unit_days	days	天	日	天
+unit_minutes	minutes	分钟	分鐘	分鐘
 unknown_album	Unknown Album	未知专辑	未知專輯	未知專輯
 unknown_artist	Unknown Artist	未知艺人	未知歌手	未知藝人
 unreadable	Unreadable Files	读不了的文件	讀唔到嘅檔案	讀不了的檔案
 up_next	Up Next · %ld	接下来 · %ld	跟住落嚟 · %ld	接下來 · %ld
 user	User Name	用户名	用戶名	使用者名稱
 various_artists	Various Artists	群星	群星	群星
+visual_bars	Spectrum	频谱	頻譜	頻譜
+visual_meters	VU Meters	VU 表	VU 錶	VU 表
+visual_scope	Oscilloscope	示波器	示波器	示波器
+visual_waterfall	Spectrogram	频谱瀑布图	頻譜瀑布圖	頻譜瀑布圖
+w_control_text	Starts and pauses Overtone.	播放或暂停 Overtone。	播放或者暫停 Overtone。	播放或暫停 Overtone。
+w_idle	Nothing playing	没有在播放	冇播緊	沒有在播放
+w_now	Now Playing	正在播放	正在播放	正在播放
+w_now_text	The current song with playback buttons.	当前歌曲和播放按钮。	而家播緊嘅歌同播放按鈕。	目前的歌曲和播放按鈕。
+w_play	Play or Pause	播放或暂停	播放或者暫停	播放或暫停
 web	Web	网络	網絡	網路
 webdav_text	Nextcloud, a NAS or any other WebDAV address. Include the folder path if you know it.	Nextcloud、NAS 或任何 WebDAV 地址。知道文件夹路径的话请一并填上。	Nextcloud、NAS 或者任何 WebDAV 地址。知道資料夾路徑嘅話請一齊填上。	Nextcloud、NAS 或任何 WebDAV 位址。知道資料夾路徑的話請一併填上。
 welcome_text	Nearly every audio format plays, from FLAC and DSD to old console music.	从 FLAC、DSD 到老游戏机音乐，几乎所有音频格式都能播。	由 FLAC、DSD 到舊遊戲機音樂，幾乎所有音訊格式都播得。	從 FLAC、DSD 到老遊戲機音樂，幾乎所有音訊格式都能播。
 welcome_title	Bring Your Music	把音乐放进来	將音樂放入嚟	把音樂放進來
-baidu	Baidu Netdisk	百度网盘	百度網盤	百度網盤
-nutstore	Nutstore	坚果云	堅果雲	堅果雲
-cloud_drives	Cloud Drives	网盘	網盤	雲端硬碟
-music_servers	Music Servers	音乐服务器	音樂伺服器	音樂伺服器
-other_webdav	Nextcloud, NAS or Other	Nextcloud、NAS 或其他	Nextcloud、NAS 或者其他	Nextcloud、NAS 或其他
-openlist_covers	For Aliyun Drive, Quark, Xunlei, 115, 123, TeraBox, PikPak and many more: they offer no sign-in for other apps, but OpenList or AList on a computer or NAS can pass them on.	适用于阿里云盘、夸克、迅雷、115、123、TeraBox、PikPak 等。它们不给其他 App 提供登录，但在电脑或 NAS 上运行 OpenList 或 AList 就能转接过来。	適用於阿里雲盤、夸克、迅雷、115、123、TeraBox、PikPak 等。佢哋唔俾其他 App 登入，但喺電腦或者 NAS 行 OpenList 或 AList 就可以轉接過嚟。	適用於阿里雲盤、夸克、迅雷、115、123、TeraBox、PikPak 等。它們不提供其他 App 登入，但在電腦或 NAS 上執行 OpenList 或 AList 就能轉接過來。
-note_openlist	Enter the address of your OpenList or AList with /dav at the end, and the account you use there. WebDAV must be allowed for that account.	填你的 OpenList 或 AList 地址，末尾加 /dav，再填那里的账号。该账号需要开启 WebDAV 权限。	填你嘅 OpenList 或 AList 地址，尾加 /dav，再填嗰度嘅帳號。該帳號要開咗 WebDAV 權限。	填你的 OpenList 或 AList 位址，結尾加 /dav，再填那裡的帳號。該帳號需要開啟 WebDAV 權限。
-note_app_password	Use an app password created in the service's security settings, not your normal password.	密码要用在该服务安全设置里生成的“应用密码”，不是登录密码。	密碼要用喺該服務安全設定入面產生嘅「應用程式密碼」，唔係登入密碼。	密碼要用在該服務安全設定裡產生的「應用程式密碼」，不是登入密碼。
-note_pcloud	European accounts use https://ewebdav.pcloud.com. pCloud turns WebDAV off for accounts with two-step verification and may ask for a paid plan.	欧洲账号请改用 https://ewebdav.pcloud.com。开了两步验证的账号会被 pCloud 停用 WebDAV，也可能需要付费方案。	歐洲帳號請改用 https://ewebdav.pcloud.com。開咗兩步驗證嘅帳號會畀 pCloud 停用 WebDAV，亦可能需要付費計劃。	歐洲帳號請改用 https://ewebdav.pcloud.com。開了兩步驟驗證的帳號會被 pCloud 停用 WebDAV，也可能需要付費方案。
-note_infini	Turn on Apps Connection in InfiniCLOUD, then copy the address and app password shown there.	在 InfiniCLOUD 里开启 Apps Connection，把那里显示的地址和应用密码填进来。	喺 InfiniCLOUD 開啟 Apps Connection，將嗰度顯示嘅地址同應用程式密碼填入嚟。	在 InfiniCLOUD 裡開啟 Apps Connection，把那裡顯示的位址和應用程式密碼填進來。
-note_mega	Sign in with your account, or leave it empty and paste a public folder link. The password stays on this device.	用账号登录，或留空并粘贴公开文件夹链接。密码只保存在本机。	用帳號登入，或者留空並貼上公開資料夾連結。密碼只會儲存喺本機。	用帳號登入，或留空並貼上公開資料夾連結。密碼只儲存在本機。
-note_gdrive	Google wants every app registered. In Google Cloud, turn on the Google Drive API, create an OAuth client of type iOS with any bundle ID, and paste its Client ID here. Overtone only asks to read files. While your registration is in testing, Google asks you to sign in again every 7 days.	Google 要求每个 App 先登记。在 Google Cloud 启用 Google Drive API，创建类型为 iOS 的 OAuth 客户端（Bundle ID 随意填），把 Client ID 粘贴到这里。泛音只申请读取文件。登记处于“测试”状态时，Google 每 7 天会要求重新登录。	Google 要求每個 App 先登記。喺 Google Cloud 啟用 Google Drive API，建立類型係 iOS 嘅 OAuth 用戶端（Bundle ID 隨便填），將 Client ID 貼到呢度。泛音只會申請讀取檔案。登記喺「測試」狀態嗰陣，Google 每 7 日會要求重新登入。	Google 要求每個 App 先登記。在 Google Cloud 啟用 Google Drive API，建立類型為 iOS 的 OAuth 用戶端（Bundle ID 隨意填），把 Client ID 貼到這裡。泛音只申請讀取檔案。登記處於「測試」狀態時，Google 每 7 天會要求重新登入。
-note_dropbox	In the Dropbox App Console, create an app with scoped access, allow files.metadata.read and files.content.read, add the redirect address above, and paste the App key here.	在 Dropbox App Console 创建一个 scoped access 应用，勾选 files.metadata.read 和 files.content.read，加入上面的回调地址，再把 App key 粘贴到这里。	喺 Dropbox App Console 建立一個 scoped access 應用程式，剔選 files.metadata.read 同 files.content.read，加入上面嘅回傳地址，再將 App key 貼到呢度。	在 Dropbox App Console 建立一個 scoped access 應用程式，勾選 files.metadata.read 和 files.content.read，加入上面的回呼位址，再把 App key 貼到這裡。
-note_onedrive	In Microsoft Entra, register an app that allows personal accounts, add the redirect address above under Mobile and desktop applications, and paste the Client ID here.	在 Microsoft Entra 登记一个允许个人账号的应用，在“移动和桌面应用程序”下加入上面的回调地址，再把 Client ID 粘贴到这里。	喺 Microsoft Entra 登記一個允許個人帳號嘅應用程式，喺「行動及桌面應用程式」加入上面嘅回傳地址，再將 Client ID 貼到呢度。	在 Microsoft Entra 登記一個允許個人帳號的應用程式，在「行動裝置與傳統型應用程式」下加入上面的回呼位址，再把 Client ID 貼到這裡。
-note_baidu	Baidu asks for a verified developer account. Create an app on the Baidu Netdisk open platform and paste its AppKey and SecretKey here. Speed follows your Baidu membership.	百度要求先完成开发者认证。在百度网盘开放平台创建应用，把 AppKey 和 SecretKey 粘贴到这里。速度取决于你的百度网盘会员。	百度要求先完成開發者認證。喺百度網盤開放平台建立應用，將 AppKey 同 SecretKey 貼到呢度。速度要睇你嘅百度網盤會員。	百度要求先完成開發者認證。在百度網盤開放平台建立應用，把 AppKey 和 SecretKey 貼到這裡。速度取決於你的百度網盤會員。
-redirect	Redirect Address	回调地址	回傳地址	回呼位址
-get_key	Where to Get This	去哪里取得	去邊度攞	去哪裡取得
-sign_in	Sign In	登录	登入	登入
-signin_code	Code	授权码	授權碼	授權碼
-signin_code_text	Enter this code on the page that opens, allow access, then come back. Keep this screen open.	在打开的网页里输入这个授权码并同意，然后回到这里。请不要关闭这个页面。	喺打開嘅網頁輸入呢個授權碼並同意，然後返嚟呢度。請唔好閂呢版。	在開啟的網頁裡輸入這個授權碼並同意，然後回到這裡。請不要關閉這個頁面。
-copy_open	Copy Code and Open Page	复制授权码并打开网页	複製授權碼並打開網頁	複製授權碼並開啟網頁
-email	Email	邮箱	電郵	電子郵件
-two_step_code	Two-Step Code	两步验证码	兩步驗證碼	兩步驟驗證碼
-or_public_link	Or a Public Folder Link	或公开文件夹链接	或者公開資料夾連結	或公開資料夾連結
-shared_with_me	Shared with Me	与我共享	同我共享	與我共用
-download	Download	下载	下載	下載
-download_all	Download This Folder	下载整个文件夹	下載成個資料夾	下載整個資料夾
-downloading	Downloading %ld of %ld	正在下载第 %ld 个，共 %ld 个	下載緊第 %ld 個，共 %ld 個	正在下載第 %ld 個，共 %ld 個
-downloaded_n	Downloaded %ld files	已下载 %ld 个文件	已下載 %ld 個檔案	已下載 %ld 個檔案
-downloaded_some	Downloaded %ld files, %ld failed	已下载 %ld 个文件，%ld 个失败	已下載 %ld 個檔案，%ld 個失敗	已下載 %ld 個檔案，%ld 個失敗
-other_apps	From Another Drive's App	从其他网盘 App 导入	由其他網盤 App 匯入	從其他雲端硬碟 App 匯入
-other_apps_1	In the drive's own app, download the song if it asks you to.	在网盘自己的 App 里，按需要先把歌曲下载好。	喺網盤自己嘅 App，按需要先下載好首歌。	在雲端硬碟自己的 App 裡，視需要先把歌曲下載好。
-other_apps_2	Open its menu and choose Share, or Open in Another App.	打开它的菜单，选“共享”或“用其他应用打开”。	打開佢嘅選單，揀「分享」或者「用其他應用程式打開」。	開啟它的選單，選「分享」或「用其他應用程式打開」。
-other_apps_3	Choose Overtone. The song, folder archive, lyrics or cue sheet lands in your library.	选“泛音”。歌曲、压缩包、歌词或 CUE 会直接进资料库。	揀「泛音」。歌曲、壓縮檔、歌詞或者 CUE 會直接入資料庫。	選「泛音」。歌曲、壓縮檔、歌詞或 CUE 會直接進資料庫。
-other_apps_note	Works with Aliyun Drive, Quark, Xunlei and any other app that can share files. The wording differs from app to app.	阿里云盘、夸克、迅雷和其他能共享文件的 App 都适用，各家菜单的叫法会有不同。	阿里雲盤、夸克、迅雷同其他可以分享檔案嘅 App 都適用，各家選單嘅叫法會有唔同。	阿里雲盤、夸克、迅雷和其他能分享檔案的 App 都適用，各家選單的叫法會有不同。
-files_app_text	Drives that appear in the Files app can also be linked under Sources › Link a Folder, and play without copying.	能在“文件”App 里看到的网盘，也可以在“来源”›“连接文件夹”里连接，不复制也能播。	喺「檔案」App 見到嘅網盤，亦都可以喺「來源」›「連接資料夾」連接，唔使複製都播得。	能在「檔案」App 裡看到的雲端硬碟，也可以在「來源」›「連接資料夾」裡連接，不複製也能播放。
-err_signin	Sign-in failed (%@)	登录失败（%@）	登入失敗（%@）	登入失敗（%@）
-err_signin_again	Please sign in again under Sources	登录已过期，请在“来源”里重新登录	登入已過期，請喺「來源」重新登入	登入已過期，請在「來源」裡重新登入
-err_signin_cancelled	Sign-in was cancelled	已取消登录	已取消登入	已取消登入
-err_no_access	The drive refused access to this	网盘拒绝了访问	網盤拒絕咗存取	雲端硬碟拒絕了存取
-err_quota	The drive's transfer limit is used up. Try again later.	网盘的流量用完了，请稍后再试	網盤嘅流量用晒，請遲啲再試	雲端硬碟的流量用完了，請稍後再試
-err_blocked	This account is blocked	这个账号已被停用	呢個帳號已經停用	這個帳號已被停用
-err_code	Enter the code from your authenticator app	请输入验证器 App 里的两步验证码	請輸入驗證器 App 嘅兩步驗證碼	請輸入驗證器 App 裡的兩步驟驗證碼
-err_code_wrong	That code isn't right	两步验证码不对	兩步驗證碼唔啱	兩步驟驗證碼不對
-err_mega	MEGA answered with error %ld	MEGA 返回错误 %ld	MEGA 回傳錯誤 %ld	MEGA 回傳錯誤 %ld
-err_unreachable	Nobody answers at that address: %@	那个地址没有回应：%@	嗰個地址冇回應：%@	那個位址沒有回應：%@
-err_hostkey	The server shows a different host key than before (%@). If you reinstalled it, edit the server and connect again to accept the new key. Otherwise someone may be listening in.	服务器的主机密钥和以前不同（%@）。如果你重装过它，请编辑这个服务器并重新连接来接受新密钥；否则可能有人在窃听。	伺服器嘅主機密鑰同以前唔同（%@）。如果你重裝過佢，請編輯呢個伺服器再連一次嚟接受新密鑰；唔係嘅話可能有人偷聽。	伺服器的主機金鑰和以前不同（%@）。如果你重裝過它，請編輯這個伺服器並重新連線來接受新金鑰；否則可能有人在竊聽。
-err_not_jellyfin	That address isn't a Jellyfin server	那个地址不是 Jellyfin 服务器	嗰個地址唔係 Jellyfin 伺服器	那個位址不是 Jellyfin 伺服器
-err_ssh_key	That file isn't a private key	那个文件不是私钥	嗰個檔案唔係私鑰	那個檔案不是私密金鑰
-shares	Computers and NAS	电脑和 NAS	電腦同 NAS	電腦和 NAS
-smb_name	Windows Share (SMB)	Windows 共享（SMB）	Windows 共享（SMB）	Windows 共用（SMB）
-nearby	Nearby	附近	附近	附近
-smb_text	A Windows PC, Mac or NAS. Add the share after a slash, or leave it out to see all shares. Leave the user empty for guest access.	Windows 电脑、Mac 或 NAS。斜杠后面可以写共享名，不写会列出全部共享。用户名留空就以访客身份连接。	Windows 電腦、Mac 或者 NAS。斜線後面可以寫共享名，唔寫會列出全部共享。用戶名留空就用訪客身分連接。	Windows 電腦、Mac 或 NAS。斜線後面可以寫共用名稱，不寫會列出全部共用。使用者名稱留空就以訪客身分連線。
-sftp_text	Any computer or server with SSH. Starts in the home folder, or in the path you add after a slash.	任何开了 SSH 的电脑或服务器。默认从主目录开始，也可以在斜杠后面写路径。	任何開咗 SSH 嘅電腦或者伺服器。預設由主目錄開始，亦可以喺斜線後面寫路徑。	任何開了 SSH 的電腦或伺服器。預設從家目錄開始，也可以在斜線後面寫路徑。
-jellyfin_text	The address of your Jellyfin server with its port, and your account there.	你的 Jellyfin 服务器地址（含端口），以及那里的账号。	你嘅 Jellyfin 伺服器地址（連埠號），同嗰度嘅帳號。	你的 Jellyfin 伺服器位址（含連接埠），以及那裡的帳號。
-ssh_key	Use a Private Key	使用私钥	使用私鑰	使用私密金鑰
-ssh_key_set	Private key added	已添加私钥	已加入私鑰	已加入私密金鑰
-ssh_key_text	Optional. If the key has a passphrase, enter it as the password.	可选。私钥有口令的话，填在密码栏。	可選。私鑰有口令嘅話，填喺密碼欄。	選填。金鑰有密語的話，填在密碼欄。
-smart_lists	Smart Playlists	智能播放列表	智能播放清單	智慧播放清單
-new_smart	New Smart Playlist	新建智能播放列表	新增智能播放清單	新增智慧播放清單
-smart_ready	Ready-Made	现成的	現成嘅	現成的
-smart_recent	Added This Month	这个月新加的	呢個月新加嘅	這個月新加的
-smart_unplayed	Never Played	从没播放过	從未播過	從沒播過
-smart_forgotten	Forgotten Favourites	久违的常听	好耐冇聽嘅常聽	久違的常聽
-smart_hires	Hi-Res and DSD	高解析与 DSD	高解析同 DSD	高解析與 DSD
-smart_mix	Daily Star Mix	每日收藏混播	每日收藏混播	每日收藏混播
-smart_freeze	Save as Normal Playlist	存为普通播放列表	存做普通播放清單	存成一般播放清單
-smart_frozen	Saved "%@" as a normal playlist	已把“%@”存为普通播放列表	已將「%@」存做普通播放清單	已把「%@」存成一般播放清單
-smart_match	Match	满足	符合	符合
-smart_all	All Rules	全部条件	全部條件	全部條件
-smart_any	Any Rule	任一条件	任何一個條件	任一條件
-smart_rules	Rules	条件	條件	條件
-smart_add	Add Rule	添加条件	加入條件	加入條件
-smart_hits	%ld songs match right now. The list keeps itself up to date.	现在有 %ld 首符合，列表会自动更新。	而家有 %ld 首符合，清單會自動更新。	現在有 %ld 首符合，清單會自動更新。
-smart_limit	Limit	数量上限	數量上限	數量上限
-smart_no_limit	No Limit	不限	不限	不限
-smart_field	Field	字段	欄位	欄位
-smart_condition	Condition	条件	條件	條件
-smart_text	Text	文字	文字	文字
-direction	Direction	方向	方向	方向
-ascending	Ascending	升序	由細到大	遞增
-descending	Descending	降序	由大到細	遞減
-unit_days	days	天	日	天
-unit_minutes	minutes	分钟	分鐘	分鐘
-order_title	Title	标题	標題	標題
-order_artist	Artist	艺人	歌手	藝人
-order_album	Album	专辑	專輯	專輯
-order_year	Year	年份	年份	年份
-order_added	Date Added	添加日期	加入日期	加入日期
-order_played	Last Played	上次播放	上次播放	上次播放
-order_plays	Play Count	播放次数	播放次數	播放次數
-order_duration	Length	时长	長度	長度
-order_random	Random, New Every Day	随机，每天更换	隨機，每日更換	隨機，每天更換
-field_title	Title	标题	標題	標題
-field_artist	Artist	艺人	歌手	藝人
-field_album	Album	专辑	專輯	專輯
-field_albumartist	Album Artist	专辑艺人	專輯歌手	專輯藝人
-field_composer	Composer	作曲	作曲	作曲
-field_genre	Genre	流派	類型	類型
-field_comment	Comment	注释	註解	註解
-field_folder	Folder	文件夹	資料夾	資料夾
-field_codec	Format	格式	格式	格式
-field_year	Year	年份	年份	年份
-field_duration	Length	时长	長度	長度
-field_bitrate	Bit Rate	码率	位元率	位元率
-field_samplerate	Sample Rate	采样率	取樣率	取樣率
-field_bits	Bit Depth	位深	位元深度	位元深度
-field_plays	Play Count	播放次数	播放次數	播放次數
-field_added	Date Added	添加日期	加入日期	加入日期
-field_played	Last Played	上次播放	上次播放	上次播放
-field_favourite	Starred	已收藏	已收藏	已收藏
-field_lossless	Lossless	无损	無損	無損
-field_hires	Hi-Res	高解析	高解析	高解析
-field_dsd	DSD	DSD	DSD	DSD
-field_ondevice	Stored on Device	存在本机	存喺本機	存在本機
-op_contains	contains	包含	包含	包含
-op_lacks	does not contain	不包含	唔包含	不包含
-op_equals	is	是	係	是
-op_differs	is not	不是	唔係	不是
-op_starts	starts with	开头是	開頭係	開頭是
-op_ends	ends with	结尾是	結尾係	結尾是
-op_least	is at least	至少	至少	至少
-op_most	is at most	至多	最多	至多
-op_within	in the last	在最近	喺最近	在最近
-op_before	not in the last	早于最近	早過最近	早於最近
-op_yes	yes	是	係	是
-op_no	no	否	唔係	否
-duplicates	Duplicates	重复歌曲	重複歌曲	重複歌曲
-dup_text	Same title and artist, and nearly the same length. The best copy comes first. Live or remastered versions can look alike, so listen before you delete: tap a cover to play.	标题和艺人相同、时长几乎一样的歌。质量最好的排在最前。现场版或重制版也可能看起来一样，删除前请先听一下：点封面播放。	標題同歌手一樣、長度幾乎一樣嘅歌。質素最好嘅排最前。現場版或者重製版都可能睇落一樣，刪除之前請先聽下：撳封面播放。	標題和藝人相同、長度幾乎一樣的歌。品質最好的排在最前。現場版或重製版也可能看起來一樣，刪除前請先聽一下：點封面播放。
-dup_mark	Mark All but the Best	除最好的外全部标记	除咗最好嘅全部標記	除最好的外全部標記
-dup_unmark	Unmark All	全部取消标记	全部取消標記	全部取消標記
-dup_exact	Identical files	文件完全相同	檔案完全一樣	檔案完全相同
-dup_none	No Duplicates	没有重复歌曲	冇重複歌曲	沒有重複歌曲
-dup_none_text	Songs with the same title, artist and length would show up here.	标题、艺人和时长都相同的歌会出现在这里。	標題、歌手同長度都一樣嘅歌會喺呢度出現。	標題、藝人和長度都相同的歌會出現在這裡。
-dup_keep_one	One copy has to stay	至少要留一份	至少要留一份	至少要留一份
-dup_delete_copy	Delete this copy	删除这一份	刪除呢一份	刪除這一份
-dup_delete_n	Delete %ld (%@)	删除 %ld 首（%@）	刪除 %ld 首（%@）	刪除 %ld 首（%@）
-dup_ask	Delete %ld files?	删除 %ld 个文件？	刪除 %ld 個檔案？	刪除 %ld 個檔案？
-dup_ask_text	The files are deleted for good. Playlists, play counts and stars move to the copy that stays.	文件会被永久删除。播放列表、播放次数和收藏会转到留下的那一份。	檔案會永久刪除。播放清單、播放次數同收藏會轉去留低嗰份。	檔案會被永久刪除。播放清單、播放次數和收藏會轉到留下的那一份。
-dup_deleted	Deleted %ld files	已删除 %ld 个文件	已刪除 %ld 個檔案	已刪除 %ld 個檔案
-dup_failed	%ld files could not be deleted	有 %ld 个文件删除不了	有 %ld 個檔案刪除唔到	有 %ld 個檔案無法刪除
-visual_bars	Spectrum	频谱	頻譜	頻譜
-visual_waterfall	Spectrogram	频谱瀑布图	頻譜瀑布圖	頻譜瀑布圖
-visual_scope	Oscilloscope	示波器	示波器	示波器
-visual_meters	VU Meters	VU 表	VU 錶	VU 表
-pcm_dsd	Convert PCM to DSD	PCM 转 DSD	PCM 轉 DSD	PCM 轉 DSD
-pcm_dsd_text	Turns every song into DSD before it goes to a USB DAC that takes DoP. Needs the volume at maximum, and works only without equalizer, speed change or bit-perfect mode.	把所有歌曲转成 DSD，再送给支持 DoP 的 USB DAC。音量要开到最大；开着均衡器、变速或位完美时不会转换。	將所有歌曲轉成 DSD，再送去支援 DoP 嘅 USB DAC。音量要開到最大；開咗均衡器、變速或者位元完美就唔會轉換。	把所有歌曲轉成 DSD，再送給支援 DoP 的 USB DAC。音量要開到最大；開著等化器、變速或位元完美時不會轉換。
-path_to_dsd	PCM to DSD%ld	PCM 转 DSD%ld	PCM 轉 DSD%ld	PCM 轉 DSD%ld
-activity	Live Activity	实时活动	即時動態	即時動態
-activity_text	Shows the song, its lyrics and the signal path on the Lock Screen and in the Dynamic Island while music plays.	播放时在锁屏和灵动岛显示歌曲、歌词和信号路径。	播放嗰陣喺鎖定畫面同動態島顯示歌曲、歌詞同訊號路徑。	播放時在鎖定畫面和動態島顯示歌曲、歌詞和訊號路徑。
-w_now	Now Playing	正在播放	正在播放	正在播放
-w_now_text	The current song with playback buttons.	当前歌曲和播放按钮。	而家播緊嘅歌同播放按鈕。	目前的歌曲和播放按鈕。
-w_idle	Nothing playing	没有在播放	冇播緊	沒有在播放
-w_play	Play or Pause	播放或暂停	播放或者暫停	播放或暫停
-w_control_text	Starts and pauses Overtone.	播放或暂停 Overtone。	播放或者暫停 Overtone。	播放或暫停 Overtone。
-no_group_text	This copy was signed without a shared App Group, so Home Screen widgets can't show the song. Their buttons and the Live Activity still work.	这个安装包签名时没有带上共享的 App Group，所以主屏幕小组件显示不了歌曲；它的按钮和实时活动照常可用。	呢個安裝包簽名嗰陣冇帶共享嘅 App Group，所以主畫面小工具顯示唔到歌曲；佢嘅按鈕同即時動態照用得。	這個安裝檔簽名時沒有帶上共用的 App Group，所以主畫面小工具無法顯示歌曲；它的按鈕和即時動態照常可用。

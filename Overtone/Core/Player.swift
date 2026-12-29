@@ -10,7 +10,11 @@ enum RepeatMode: Int, Codable { case off, all, one }
     static let shared = Player()
     enum State { case idle, loading, playing, paused }
     struct Item: Identifiable, Hashable { let id = UUID(); var track: Track; static func == (a: Item, b: Item) -> Bool { a.id == b.id }; func hash(into h: inout Hasher) { h.combine(id) } }
-    struct Path: Equatable { var source = "", process = "", output = "", device = "", direct = false }
+    struct Path: Equatable {
+        var source = "", process = "", output = "", device = "", direct = false
+        /// For the narrow line on the player: the first two steps and how many more there are.
+        var short: String { let a = process.components(separatedBy: " · "); return a.count > 2 ? a.prefix(2).joined(separator: " · ") + " +\(a.count - 2)" : process }
+    }
 
     private(set) var queue: [Item] = []
     private(set) var index: Int? = nil
@@ -40,6 +44,7 @@ enum RepeatMode: Int, Codable { case off, all, one }
     @ObservationIgnored private var currentSerial: Int32 = -1
     @ObservationIgnored private var nextSerial: Int32? = nil
     @ObservationIgnored private var nextItem: UUID? = nil
+    @ObservationIgnored private var playing: (info: OTInfo, gain: Float)? = nil, nextPlaying: (info: OTInfo, gain: Float)? = nil, engineSpeed = 1.0
     @ObservationIgnored private var preparing = false
     @ObservationIgnored private var nextBlocked = false
     @ObservationIgnored private var streams: [Int32: ByteStream] = [:]
@@ -153,17 +158,19 @@ enum RepeatMode: Int, Codable { case off, all, one }
     }
     private struct Plan: Sendable, Equatable { var rate: Double; var dop: Bool }
     private func plan(_ info: OTInfo, wantDoP: Bool, wantSDM: Bool) -> Plan {
-        let s = Settings.shared; if !s.followRate { return Plan(rate: 48000, dop: false) }
+        let s = Settings.shared
         if info.is_dsd { return wantDoP && info.dop_capable ? Plan(rate: Double(info.dsd_rate) / 16, dop: true) : Plan(rate: Double(s.dsdRate), dop: false) }
         if wantSDM { return Plan(rate: Double(176400 * s.pcmDSD / 64), dop: true) }
         return Plan(rate: Double(min(max(info.sample_rate, 8000), 768000)), dop: false)
     }
-    private var dopWanted: Bool { Settings.shared.dop && output.route.isUSB && !(Settings.shared.sound.touchesSignal && !Settings.shared.bitPerfect) && Settings.shared.speed == 1 }
-    /// Turning PCM into DSD changes the signal, so it stays off in bit-perfect mode.
-    private var sdmWanted: Bool { let s = Settings.shared; return s.pcmDSD > 0 && !s.bitPerfect && s.followRate && !s.sound.touchesSignal && s.speed == 1 && (output.route.isUSB || Self.pretendUSB) }
+    private var speedNow: Double { Settings.shared.bitPerfect ? 1 : Settings.shared.speed }
+    private var effectsOn: Bool { Settings.shared.sound.touchesSignal && !Settings.shared.bitPerfect }
+    private var dopWanted: Bool { Settings.shared.dop && output.route.isUSB && !effectsOn && speedNow == 1 }
+    /// Turning PCM into DSD changes the signal, so it stays off while effects are passed over.
+    private var sdmWanted: Bool { let s = Settings.shared; return s.pcmDSD > 0 && !s.bitPerfect && !s.sound.touchesSignal && s.speed == 1 && (output.route.isUSB || Self.pretendUSB) }
     static let pretendUSB = ProcessInfo.processInfo.arguments.contains("-pretend-usb")   // the checks have no DAC
 
-    private struct Opened: @unchecked Sendable { var voice: OpaquePointer; var info: OTInfo; var stream: ByteStream? }
+    private struct Opened: @unchecked Sendable { var voice: OpaquePointer; var info: OTInfo; var stream: ByteStream?; var gain: Float }
     private struct OpenError: Error { var text: String; var refused = false }
     private nonisolated static func openVoice(_ what: Playable, _ t: Track, serial: Int32, gain: Float, raw: Bool, register: @escaping @Sendable (ByteStream) -> Void) -> Result<Opened, OpenError> {
         var stream: ByteStream? = nil, path: String? = nil
@@ -181,7 +188,7 @@ enum RepeatMode: Int, Codable { case off, all, one }
             return ot_voice_open(&i, &info, &err, 256)
         } }
         guard let v else { return .failure(OpenError(text: TagReader.explain(TagReader.Failure(message: String(cString: err))))) }
-        return .success(Opened(voice: v, info: info, stream: stream))
+        return .success(Opened(voice: v, info: info, stream: stream, gain: gain))
     }
     private func open(_ t: Track, raw: Bool, serial n: Int32, again: Bool = false) async -> Result<Opened, OpenError> {
         var what = Sources.shared.playable(t.location); let g = gain(t)
@@ -233,7 +240,7 @@ enum RepeatMode: Int, Codable { case off, all, one }
             currentSerial = use; serialOfLoaded = use; outRate = actual; outDoP = dop; live = o.info.live; failuresInRow = 0
             prune(keep: [use]); if o.info.duration > 0, t.end <= t.start { duration = max(0, o.info.duration - t.start) }
             if t.duration <= 0 || t.sampleRate == 0 || t.codec.isEmpty { adopt(o.info, i) }
-            describe(o.info, actual, dop); applyImpulse()
+            playing = (o.info, dop ? 0 : o.gain); describe(); applyImpulse()
             let want = wantsPlay, running = want ? await onEngine { out.start() } : false; guard my == token else { return }
             state = .paused
             if wantsPlay { if running { ot_player_pause(pl, false); state = .playing } else if want { wantsPlay = false; message = L("err_audio_session") } else { resume() } }
@@ -267,7 +274,7 @@ enum RepeatMode: Int, Codable { case off, all, one }
             guard case .success(let o) = r else { nextBlocked = true; return }
             let p = plan(o.info, wantDoP: raw, wantSDM: sdm); let rate = p.rate == outRate ? outRate : learned["\(output.route.uid)|\(Int(p.rate))"] ?? -1
             guard abs(rate - outRate) < 1, p.dop == outDoP else { discard(r, n); nextBlocked = true; return }
-            nextSerial = n; nextItem = id; let v = o.voice, pl = output.player, hz = Int32(outRate), dop = p.dop
+            nextSerial = n; nextItem = id; nextPlaying = (o.info, p.dop ? 0 : o.gain); let v = o.voice, pl = output.player, hz = Int32(outRate), dop = p.dop
             engine.async { ot_voice_set_output(v, hz, 2, dop); ot_player_set_next(pl, v) }
         }
     }
@@ -299,7 +306,7 @@ enum RepeatMode: Int, Codable { case off, all, one }
         currentSerial = n; serialOfLoaded = n; nextSerial = nil; nextItem = nil; nextBlocked = false; token += 1; let my = token
         let same = index == i; index = i; let t = queue[i].track; position = 0; duration = t.duration; counted = false; loop = nil; loopStart = nil
         if !same { waveform = []; chapters = []; lyrics = nil }
-        path.source = t.spec; prune(keep: [n]); publish(art: !same); persist(); if !same { loadSide(t, my) }
+        if let x = nextPlaying { playing = x; nextPlaying = nil }; describe(); prune(keep: [n]); publish(art: !same); persist(); if !same { loadSide(t, my) }
     }
     private func ended() {
         // a dropped connection looks like an early end
@@ -313,24 +320,27 @@ enum RepeatMode: Int, Codable { case off, all, one }
 
     private func reopen() { applySound(); guard index != nil, serialOfLoaded == currentSerial else { return }; start(index!, from: position, play: isPlaying) }
     private func applySound() {
-        let s = Settings.shared; var p = s.sound.params; if s.bitPerfect { p.enabled = false }
-        ot_player_set_dsp(output.player, &p); ot_player_set_crossfade(output.player, s.bitPerfect ? 0 : s.crossfade); applyImpulse()
-        path.direct = s.bitPerfect || !s.sound.touchesSignal; if serialOfLoaded == currentSerial { path.process = processText }
+        let s = Settings.shared; var p = s.sound.params; p.enabled = effectsOn   // nothing set: not even the limiter touches the signal
+        ot_player_set_dsp(output.player, &p); ot_player_set_crossfade(output.player, s.bitPerfect ? 0 : s.crossfade); setSpeed(); applyImpulse(); label()
     }
+    private func setSpeed() { if speedNow != engineSpeed { engineSpeed = speedNow; ot_player_set_speed(output.player, engineSpeed) } }
     private func applyImpulse() {
         let want = Settings.shared.sound.impulse.map { "\($0)|\(Int(outRate))" }; guard want != loadedImpulse, outRate > 0 || want == nil else { return }; loadedImpulse = want
         let p = output.player, f = Settings.shared.sound.impulse.map { Paths.impulses.appendingPathComponent($0).path }
         engine.async { if let f { if !ot_player_load_ir(p, f) { Task { @MainActor in Player.shared.message = L("err_impulse"); Settings.shared.sound.impulse = nil } } } else { _ = ot_player_load_ir(p, nil) } }
     }
-    private func applySpeed() { ot_player_set_speed(output.player, Settings.shared.bitPerfect ? 1 : Settings.shared.speed); if outDoP && Settings.shared.speed != 1 { reopen() }; publish() }
-    private var processText: String {
-        let s = Settings.shared; if outDoP { return current?.isDSD == false ? L("path_to_dsd", s.pcmDSD) : L("path_dop") }; if s.bitPerfect { return L("path_direct") }
-        var a: [String] = []; if let t = current, t.isDSD { a.append("PCM") }; if s.sound.touchesSignal { a.append(L("path_dsp")) }; if s.speed != 1 { a.append(times(s.speed)) }
-        return a.isEmpty ? L("path_direct") : a.joined(separator: " · ")
-    }
-    private func describe(_ i: OTInfo, _ rate: Double, _ dop: Bool) {
-        let r = output.route; path = Path(source: current?.spec ?? "", process: processText, output: "\(Track.khz(Int(rate))) kHz", device: r.name, direct: dop && i.is_dsd || !dop && (Settings.shared.bitPerfect || !Settings.shared.sound.touchesSignal))
-        if !dop, !i.is_dsd, abs(Double(i.sample_rate) - rate) > 1 { path.process = path.process == L("path_direct") ? L("path_resample") : path.process + " · " + L("path_resample"); path.direct = false }
+    private func applySpeed() { setSpeed(); label(); if outDoP != (dopWanted && current?.isDSD == true || sdmWanted && current?.isDSD == false), outDoP || Settings.shared.dop || Settings.shared.pcmDSD > 0 { reopen() }; publish() }
+    private func describe() { path = Path(source: current?.spec ?? "", output: "\(Track.khz(Int(outRate))) kHz", device: output.route.name); label() }
+    /// Says everything that happens to the samples on their way out, and calls them bit-perfect only when nothing does.
+    private func label() {
+        guard let (i, gain) = playing, serialOfLoaded == currentSerial else { return }; let s = Settings.shared
+        if outDoP { path.process = i.is_dsd ? L("path_dop") : L("path_to_dsd", s.pcmDSD); path.direct = i.is_dsd; return }
+        var a: [String] = []
+        if i.is_dsd { a.append("PCM") }; if effectsOn { a.append(L("path_dsp")) }; if gain != 0 { a.append(L("loudness")) }; if speedNow != 1 { a.append(times(speedNow)) }
+        if s.crossfade > 0, !s.bitPerfect { a.append(L("crossfade")) }; if i.channels > 2 { a.append(L("path_downmix")) }
+        if !i.is_dsd, abs(Double(i.sample_rate) - outRate) > 1 { a.append(L("path_resample")) }
+        let exact = i.lossless && (i.is_float ? i.bits <= 32 : i.bits <= 24) && output.route.isUSB
+        path.direct = a.isEmpty; path.process = !a.isEmpty ? a.joined(separator: " · ") : exact ? L("path_exact") : L("path_none")
     }
 
     // MARK: lyrics, chapters, outline

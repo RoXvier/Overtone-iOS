@@ -34,6 +34,7 @@ struct OTVoice {
         swr_alloc_set_opts2(&swr, &b, AV_SAMPLE_FMT_FLT, pcmRate, &a, AV_SAMPLE_FMT_FLT, info.sample_rate, 0, nullptr);
         av_opt_set_int(swr, "filter_size", 64, 0); av_opt_set_int(swr, "phase_shift", 10, 0); av_opt_set_double(swr, "cutoff", 0.97, 0); av_opt_set_int(swr, "linear_interp", 1, 0);
         av_opt_set_double(swr, "rematrix_maxval", 1.0, 0); av_opt_set_double(swr, "lfe_mix_level", 0.5, 0);
+        if (info.channels == 1 && ch == 2) { const double both[2] = {1, 1}; swr_set_matrix(swr, both, 1); } // mono goes to both sides as it is, not 3 dB down
         if (swr_init(swr) < 0) swr_free(&swr);
     }
     bool seekTo(double t) {

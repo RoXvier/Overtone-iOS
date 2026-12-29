@@ -11,7 +11,7 @@ struct SoundView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 Button { router.sheet = .output } label: { PathStrip() }.buttonStyle(.plain)
-                card { Toggle(isOn: $s.bitPerfect) { title(L("bit_perfect"), L("bit_perfect_short")) }.tint(Color.signal) }
+                card { Toggle(isOn: $s.bitPerfect) { title(L("bypass"), L("bypass_short")) }.tint(Color.signal) }
                 VStack(alignment: .leading, spacing: 14) {
                     HStack { Text(L("equalizer")).font(.title2.weight(.semibold)); Spacer(); Toggle(L("equalizer"), isOn: $s.sound.enabled).labelsHidden().fixedSize().tint(Color.signal).padding(.trailing, 4) }
                     EQGraph(bands: $s.sound.bands, pick: $pick, on: settings.sound.enabled).frame(height: 210)
@@ -75,7 +75,7 @@ struct PathStrip: View {
         VStack(spacing: 10) {
             HStack(spacing: 8) { dot(.signal); c.opacity(0.4).frame(height: 2); dot(p.direct ? Color.quiet : .primary); c.opacity(0.4).frame(height: 2); dot(.signal) }.accessibilityHidden(true)
             HStack(alignment: .top) {
-                item(p.source.isEmpty ? "–" : p.source, L("path_source"), .leading); Spacer(); item(p.process.isEmpty ? "–" : p.process, L("path_process"), .center); Spacer(); item(p.output.isEmpty ? "–" : p.output, p.device.isEmpty ? L("output") : p.device, .trailing)
+                item(p.source.isEmpty ? "–" : p.source, L("path_source"), .leading); Spacer(); item(p.process.isEmpty ? "–" : p.short, L("path_process"), .center); Spacer(); item(p.output.isEmpty ? "–" : p.output, p.device.isEmpty ? L("output") : p.device, .trailing)
             }
         }.contentShape(Rectangle()).accessibilityElement(children: .combine).accessibilityHint(L("output"))
     }

@@ -200,7 +200,7 @@ struct Controls: View {
     }
     private var signal: some View {
         Button { router.sheet = .output } label: {
-            HStack(spacing: 8) { Text(player.path.source.isEmpty ? track.spec : player.path.source); line; if !player.path.process.isEmpty { Text(player.path.process); line }; Text(player.path.output.isEmpty ? L("ready") : player.path.output) }
+            HStack(spacing: 8) { Text(player.path.source.isEmpty ? track.spec : player.path.source); line; if !player.path.process.isEmpty { Text(player.path.short); line }; Text(player.path.output.isEmpty ? L("ready") : player.path.output) }
                 .font(.caption.weight(.semibold).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7).dynamicTypeSize(...DynamicTypeSize.large).frame(height: 28).contentShape(Rectangle())
         }.accessibilityLabel(L("signal_path")).accessibilityValue([player.path.source, player.path.process, player.path.output, player.path.device].joined(separator: ", "))
     }
@@ -338,8 +338,8 @@ struct OutputView: View {
         @Bindable var s = settings; let r = player.output.route
         Form {
             Section { HStack(spacing: 14) { Image(systemName: r.isUSB ? "cable.connector" : r.isWireless ? "wave.3.right" : r.type == "Speaker" ? "speaker.wave.2" : "headphones").font(.title2).frame(width: 34); VStack(alignment: .leading) { Text(r.name.isEmpty ? L("no_device") : r.name).font(.headline); Text(player.path.output.isEmpty ? L("ready") : player.path.output).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary) }; Spacer(); RoutePicker().frame(width: 44, height: 44).accessibilityLabel(L("choose_device")) } }
-            Section(L("signal_path")) { LabeledContent(L("path_source"), value: player.path.source.isEmpty ? "–" : player.path.source); LabeledContent(L("path_process"), value: player.path.process.isEmpty ? "–" : player.path.process); LabeledContent(L("output"), value: player.path.output.isEmpty ? "–" : player.path.output) }
-            Section { Toggle(L("bit_perfect"), isOn: $s.bitPerfect).tint(Color.signal); Toggle(L("follow_rate"), isOn: $s.followRate).tint(Color.signal) } footer: { Text(L("bit_perfect_text")) }
+            Section(L("signal_path")) { LabeledContent(L("path_source"), value: player.path.source.isEmpty ? "–" : player.path.source); LabeledContent(L("path_process"), value: player.path.process.isEmpty ? "–" : player.path.process).multilineTextAlignment(.trailing); LabeledContent(L("output"), value: player.path.output.isEmpty ? "–" : player.path.output) }
+            Section { Toggle(L("bypass"), isOn: $s.bitPerfect).tint(Color.signal) } footer: { Text(L("bypass_text")) }
             Section { Toggle(L("dop"), isOn: $s.dop).tint(Color.signal); Picker(L("dsd_rate"), selection: $s.dsdRate) { Text("88.2 kHz").tag(88200); Text("176.4 kHz").tag(176400); Text("352.8 kHz").tag(352800) } } header: { Text("DSD") } footer: { Text(L("dop_text")) }
             Section { Picker(L("pcm_dsd"), selection: $s.pcmDSD) { Text(L("off")).tag(0); Text("DSD64").tag(64); Text("DSD128").tag(128) }.disabled(settings.bitPerfect) } footer: { Text(L("pcm_dsd_text")) }
         }.navigationTitle(L("output")).toolbarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("done"), systemImage: "checkmark") { dismiss() } } }

@@ -1,18 +1,4 @@
-iPhone_18_Pro 18p-home home zh-Hans light
+iPhone_18_Pro 18p-output output zh-Hant dark
+iPhone_18_Pro 18p-output-en output en light
+iPhone_18_Pro 18p-sound sound zh-Hans dark
 iPhone_18_Pro 18p-player player zh-Hant light
-iPhone_18_Pro 18p-lyrics lyrics zh-Hans dark
-iPhone_18_Pro 18p-queue playerqueue zh-Hans light
-iPhone_18_Pro 18p-player-xl player zh-Hans light:accessibility-large
-iPhone_18_Pro 18p-empty home zh-Hant dark -empty
-iPad_Pro_13-inch_(M5) pad-home home zh-Hans light
-iPad_Pro_13-inch_(M5) pad-player player zh-Hans dark
-iPad_Pro_13-inch_(M5) pad-queue playerqueue zh-Hans light
-iPad_Pro_13-inch_(M5) pad-empty home zh-Hant dark -empty
-iPad_Pro_13-inch_(M5) pad-sound sound en light
-iPad_Pro_13-inch_(M5) wide-home home zh-Hans dark -frame 951x669
-iPad_Pro_13-inch_(M5) wide-album album zh-Hans light -frame 951x669
-iPad_Pro_13-inch_(M5) tall-home home zh-Hans light -frame 669x951
-iPad_Pro_13-inch_(M5) tall-player player zh-Hans light -frame 669x951
-iPad_Pro_13-inch_(M5) land-player player zh-Hans light -frame 874x402
-iPad_Pro_13-inch_(M5) small-art player zh-Hans light -frame 375x667 -playerMode art
-iPad_Pro_13-inch_(M5) small-empty home en dark -frame 375x667 -empty
