@@ -44,7 +44,9 @@ enum RepeatMode: Int, Codable { case off, all, one }
     @ObservationIgnored private var currentSerial: Int32 = -1
     @ObservationIgnored private var nextSerial: Int32? = nil
     @ObservationIgnored private var nextItem: UUID? = nil
-    @ObservationIgnored private var playing: (info: OTInfo, gain: Float)? = nil, nextPlaying: (info: OTInfo, gain: Float)? = nil, engineSpeed = 1.0
+    @ObservationIgnored private var playing: (info: OTInfo, gain: Float)? = nil
+    @ObservationIgnored private var nextPlaying: (info: OTInfo, gain: Float)? = nil
+    @ObservationIgnored private var engineSpeed = 1.0
     @ObservationIgnored private var preparing = false
     @ObservationIgnored private var nextBlocked = false
     @ObservationIgnored private var streams: [Int32: ByteStream] = [:]
