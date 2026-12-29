@@ -30,7 +30,7 @@
 "bit_rate" = "码率";
 "bypass" = "略过全部音效";
 "bypass_short" = "均衡、响度、淡入淡出和变速";
-"bypass_text" = "没有使用音效时，本来就是位完美播放，采样率也跟随文件，不用开任何开关。这个开关会略过均衡、响度、淡入淡出和变速，但保留它们的设置。有些 DAC 的音量由 iPhone 调节，这时音量开到最大才完全原样。";
+"bypass_text" = "没有使用音效时，本来就是比特完美播放，采样率也跟随文件，不用开任何开关。这个开关会略过均衡、响度、淡入淡出和变速，但保留它们的设置。有些 DAC 的音量由 iPhone 调节，这时音量开到最大才完全原样。";
 "cancel" = "取消";
 "cancel_timer" = "取消定时";
 "cannot_connect" = "连不上";
@@ -301,7 +301,7 @@
 "path_dop" = "DoP 直通";
 "path_downmix" = "混为双声道";
 "path_dsp" = "音效处理";
-"path_exact" = "位完美";
+"path_exact" = "比特完美";
 "path_none" = "无处理";
 "path_process" = "处理";
 "path_resample" = "重采样";

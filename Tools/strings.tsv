@@ -30,7 +30,7 @@ bit_depth	Bit Depth	位深	位元深度	位元深度
 bit_rate	Bit Rate	码率	位元率	位元率
 bypass	Bypass All Effects	略过全部音效	略過全部音效	略過全部音效
 bypass_short	Equalizer, loudness, crossfade and speed	均衡、响度、淡入淡出和变速	均衡、響度、淡入淡出同變速	均衡、響度、淡入淡出和變速
-bypass_text	With no effect in use, music already plays bit-perfect and at the file's own sample rate; you need no switch for that. This one passes over the equalizer, loudness, crossfade and speed without changing their settings. Some DACs leave the volume to the iPhone: only maximum volume keeps every bit there.	没有使用音效时，本来就是位完美播放，采样率也跟随文件，不用开任何开关。这个开关会略过均衡、响度、淡入淡出和变速，但保留它们的设置。有些 DAC 的音量由 iPhone 调节，这时音量开到最大才完全原样。	冇用音效嗰陣，本來就係位元完美播放，取樣率亦跟住檔案，唔使開任何開關。呢個開關會略過均衡、響度、淡入淡出同變速，但保留佢哋嘅設定。有啲 DAC 嘅音量由 iPhone 調節，咁音量開到最大先至完全原樣。	沒有使用音效時，本來就是位元完美播放，取樣率也跟隨檔案，不用開任何開關。這個開關會略過均衡、響度、淡入淡出和變速，但保留它們的設定。有些 DAC 的音量由 iPhone 調節，這時音量開到最大才完全原樣。
+bypass_text	With no effect in use, music already plays bit-perfect and at the file's own sample rate; you need no switch for that. This one passes over the equalizer, loudness, crossfade and speed without changing their settings. Some DACs leave the volume to the iPhone: only maximum volume keeps every bit there.	没有使用音效时，本来就是比特完美播放，采样率也跟随文件，不用开任何开关。这个开关会略过均衡、响度、淡入淡出和变速，但保留它们的设置。有些 DAC 的音量由 iPhone 调节，这时音量开到最大才完全原样。	冇用音效嗰陣，本來就係位元完美播放，取樣率亦跟住檔案，唔使開任何開關。呢個開關會略過均衡、響度、淡入淡出同變速，但保留佢哋嘅設定。有啲 DAC 嘅音量由 iPhone 調節，咁音量開到最大先至完全原樣。	沒有使用音效時，本來就是位元完美播放，取樣率也跟隨檔案，不用開任何開關。這個開關會略過均衡、響度、淡入淡出和變速，但保留它們的設定。有些 DAC 的音量由 iPhone 調節，這時音量開到最大才完全原樣。
 cancel	Cancel	取消	取消	取消
 cancel_timer	Cancel Timer	取消定时	取消定時	取消定時
 cannot_connect	Can't Connect	连不上	連唔到	無法連線
@@ -301,7 +301,7 @@ path_codec	Codec	编码	編碼	編碼
 path_dop	DoP	DoP 直通	DoP 直通	DoP 直通
 path_downmix	Downmix	混为双声道	混為雙聲道	混為雙聲道
 path_dsp	Effects	音效处理	音效處理	音效處理
-path_exact	Bit-Perfect	位完美	位元完美	位元完美
+path_exact	Bit-Perfect	比特完美	位元完美	位元完美
 path_none	No Processing	无处理	無處理	無處理
 path_process	Processing	处理	處理	處理
 path_resample	Resampled	重采样	重新取樣	重新取樣
