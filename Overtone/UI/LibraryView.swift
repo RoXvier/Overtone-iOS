@@ -155,7 +155,7 @@ struct AlbumView: View {
             }
         }
         private var titles: some View { VStack(alignment: .leading, spacing: 4) { Text(album.title).font(.wide(28, relativeTo: .title)).lineLimit(3); Text([album.artist, album.year].filter { !$0.isEmpty }.joined(separator: " · ")).font(.callout).foregroundStyle(Color.quiet); Text(album.spec).font(.subheadline.weight(.medium)).foregroundStyle(Color.quiet) } }
-        private var buttons: some View { HStack(spacing: 10) { Button { player.play(album.tracks) } label: { Label(L("play"), systemImage: "play.fill").font(.body.weight(.semibold)).padding(.horizontal, 10).frame(height: 30).foregroundStyle(Color.ground) }.buttonStyle(.glassProminent).tint(.primary); Button { player.play(album.tracks, shuffled: true) } label: { Label(L("shuffle"), systemImage: "shuffle").font(.body.weight(.semibold)).padding(.horizontal, 6).frame(height: 30).foregroundStyle(Color.primary) }.buttonStyle(.glass) } }
+        private var buttons: some View { HStack(spacing: 10) { Button { player.play(album.tracks) } label: { Label(L("play"), systemImage: "play.fill").lineLimit(1).fixedSize().font(.body.weight(.semibold)).padding(.horizontal, 10).frame(height: 30).foregroundStyle(Color.ground) }.buttonStyle(.glassProminent).tint(.primary); Button { player.play(album.tracks, shuffled: true) } label: { Label(L("shuffle"), systemImage: "shuffle").lineLimit(1).fixedSize().font(.body.weight(.semibold)).padding(.horizontal, 6).frame(height: 30).foregroundStyle(Color.primary) }.buttonStyle(.glass) } }
     }
 }
 

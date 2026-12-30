@@ -165,16 +165,21 @@ struct Backdrop: View {
     }
     /// Only the outermost rim gives way, and only where the picture does not end with the screen.
     private func edges(_ clear: Bool) -> some View {
-        let k = clear ? 0 : 0.035, a = frame.minX > 1 ? k : 0, b = frame.maxX < size.width - 1 ? k : 0, c = frame.minY > 1 ? k : 0, d = frame.maxY < size.height - 1 ? k : 0
+        let k = clear ? 0 : 0.02, a = frame.minX > 1 ? k : 0, b = frame.maxX < size.width - 1 ? k : 0, c = frame.minY > 1 ? k : 0, d = frame.maxY < size.height - 1 ? k : 0
         return LinearGradient(stops: [.init(color: a > 0 ? .clear : .black, location: 0), .init(color: .black, location: a), .init(color: .black, location: 1 - b), .init(color: b > 0 ? .clear : .black, location: 1)], startPoint: .leading, endPoint: .trailing)
             .mask { LinearGradient(stops: [.init(color: c > 0 ? .clear : .black, location: 0), .init(color: .black, location: c), .init(color: .black, location: 1 - d), .init(color: d > 0 ? .clear : .black, location: 1)], startPoint: .top, endPoint: .bottom) }
     }
-    /// The cover, small and far out of focus, in the middle of twice its size of ground. Large on screen this is a soft light around it.
+    /// The cover with its mirror images around it, soft, and gone a short way out. At its edges both are the same, so there is no seam.
     nonisolated private static func glow(_ i: UIImage, _ ground: UIColor) -> UIImage? {
-        let n: CGFloat = 128, f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true
-        let small = UIGraphicsImageRenderer(size: CGSize(width: n, height: n), format: f).image { c in ground.setFill(); c.fill(CGRect(x: 0, y: 0, width: n, height: n)); i.draw(in: CGRect(x: n / 4, y: n / 4, width: n / 2, height: n / 2)) }
-        guard let x = CIImage(image: small) else { return nil }
-        guard let o = CIContext().createCGImage(x.clampedToExtent().applyingGaussianBlur(sigma: 7).cropped(to: x.extent), from: x.extent) else { return nil }; return UIImage(cgImage: o)
+        let n: CGFloat = 384, h = n / 2, f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true; let all = CGRect(x: 0, y: 0, width: n, height: n)
+        let tiles = UIGraphicsImageRenderer(size: all.size, format: f).image { c in
+            for x in -1...1 { for y in -1...1 { c.cgContext.saveGState(); c.cgContext.translateBy(x: h + CGFloat(x) * h, y: h + CGFloat(y) * h); c.cgContext.scaleBy(x: x == 0 ? 1 : -1, y: y == 0 ? 1 : -1); i.draw(in: CGRect(x: -h / 2, y: -h / 2, width: h, height: h)); c.cgContext.restoreGState() } }
+        }
+        let hole = UIGraphicsImageRenderer(size: all.size, format: f).image { c in UIColor.black.setFill(); c.fill(all); UIColor.white.setFill(); c.fill(CGRect(x: h / 2, y: h / 2, width: h, height: h).insetBy(dx: -10, dy: -10)) }
+        guard let t = CIImage(image: tiles), let m = CIImage(image: hole) else { return nil }
+        let soft = t.clampedToExtent().applyingGaussianBlur(sigma: 3).cropped(to: t.extent), mask = m.clampedToExtent().applyingGaussianBlur(sigma: 15).cropped(to: t.extent)
+        let o = soft.applyingFilter("CIBlendWithMask", parameters: [kCIInputBackgroundImageKey: CIImage(color: CIColor(color: ground)).cropped(to: t.extent), kCIInputMaskImageKey: mask])
+        return CIContext().createCGImage(o, from: t.extent).map { UIImage(cgImage: $0) }
     }
 }
 
@@ -222,7 +227,7 @@ struct Controls: View {
     }
     private var signal: some View {
         Button { router.sheet = .output } label: {
-            HStack(spacing: 8) { Text(player.path.source.isEmpty ? track.spec : player.path.source); line; if !player.path.process.isEmpty { Text(player.path.short); line }; Text(player.path.output.isEmpty ? L("ready") : player.path.output) }
+            HStack(spacing: 8) { Text(player.path.source.isEmpty ? track.spec : player.path.source).layoutPriority(1); line; if !player.path.process.isEmpty { Text(player.path.short).layoutPriority(1); line }; Text(player.path.output.isEmpty ? L("ready") : player.path.output).layoutPriority(1) }
                 .font(.caption.weight(.semibold).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7).dynamicTypeSize(...DynamicTypeSize.large).frame(height: 28).contentShape(Rectangle())
         }.accessibilityLabel(L("signal_path")).accessibilityValue([player.path.source, player.path.process, player.path.output, player.path.device].joined(separator: ", "))
     }

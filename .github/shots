@@ -1,23 +1,10 @@
 iPhone_Duo+closed duo-c-imm player zh-Hans dark -coverStyle immersive
-iPhone_Duo+closed duo-c-whole player zh-Hans dark -coverStyle whole
 iPhone_Duo+land duo-l-imm player zh-Hans dark -coverStyle immersive
-iPhone_Duo+land duo-l-whole player zh-Hans dark -coverStyle whole
 iPhone_Duo+open duo-o-half player zh-Hans dark -coverStyle immersive
-iPhone_Duo+open duo-o-half-whole player zh-Hans light -coverStyle whole
-iPhone_Duo+open duo-o-side player zh-Hans dark -coverStyle immersive -layoutSplit side
+iPhone_Duo+open duo-o-side album zh-Hans light -coverStyle immersive -layoutSplit side
+iPhone_Duo+open duo-o-sources sources zh-Hans dark -coverStyle immersive
+iPhone_Duo+open duo-o-sound sound zh-Hans light -coverStyle whole
+iPhone_Duo+open duo-o-search search zh-Hans dark -coverStyle immersive -layoutSplit side
 iPhone_Duo+open duo-o-full player zh-Hans dark -coverStyle immersive -layoutFull YES
-iPhone_Duo+open duo-o-full-whole player zh-Hans dark -coverStyle whole -layoutFull YES
-iPhone_Duo+half duo-h-side player zh-Hans dark -coverStyle immersive -layoutSplit side
-iPhone_Duo+half duo-h-full player zh-Hans dark -coverStyle immersive -layoutFull YES
 iPhone_Duo+tall duo-p-imm player zh-Hans dark -coverStyle immersive
-iPhone_Duo+tall duo-p-whole player zh-Hans dark -coverStyle whole
 iPhone_Duo+halftall duo-hp-imm player zh-Hans dark -coverStyle immersive
-iPhone_Duo+halftall duo-hp-lyrics lyrics zh-Hans dark -coverStyle immersive
-iPhone_Duo+closed ui-c-home home zh-Hans dark
-iPhone_Duo+closed ui-c-home-l home zh-Hans light
-iPhone_Duo+closed ui-c-sources sources zh-Hans dark
-iPhone_Duo+closed ui-c-sound sound zh-Hans dark
-iPhone_Duo+closed ui-c-search search zh-Hans dark
-iPhone_Duo+closed ui-c-album album zh-Hans light
-iPhone_Duo+open ui-o-home home zh-Hans light
-iPhone_Duo+open ui-o-album album zh-Hans dark -layoutSplit side

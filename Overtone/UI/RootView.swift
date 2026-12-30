@@ -60,9 +60,9 @@ private struct Book<Content: View>: View {
     @Environment(Router.self) private var router; @Environment(\.horizontalSizeClass) private var hSize
     var body: some View {
         HStack(spacing: 0) {
-            content().environment(\.horizontalSizeClass, on ? .compact : hSize).frame(width: on ? left : nil)
-            if on { if router.pane == tab, !router.playing { NowPlayingView(pane: true, page: true) } else { Color.ground.ignoresSafeArea() } }
-        }.background { if on { Color.ground.ignoresSafeArea() } }
+            content().environment(\.horizontalSizeClass, on ? .compact : hSize).environment(\.leftPage, on).frame(width: on ? left : nil)
+            if on { if router.pane == tab, !router.playing { NowPlayingView(pane: true, page: true) } else { Color.clear } }
+        }.background { if on { Ambience() } }
     }
 }
 
@@ -87,10 +87,15 @@ struct Message: ViewModifier {
     }
 }
 
+/// The system keeps the room of the column of tabs free on every page, also on the left one, which does not touch it.
+private struct FullPage: ViewModifier { let on: Bool; func body(content: Content) -> some View { content.ignoresSafeArea(.container, edges: on ? .trailing : []) } }
+extension EnvironmentValues { @Entry var leftPage = false }
+
 /// One tab.
 struct Shell<Content: View>: View {
     @Binding var path: NavigationPath; @ViewBuilder var content: () -> Content
-    var body: some View { NavigationStack(path: $path) { content().navigationDestination(for: Route.self) { Destination(route: $0) } } }
+    @Environment(\.leftPage) private var left
+    var body: some View { NavigationStack(path: $path) { content().modifier(FullPage(on: left)).navigationDestination(for: Route.self) { Destination(route: $0).modifier(FullPage(on: left)) } } }
 }
 
 struct Destination: View {
