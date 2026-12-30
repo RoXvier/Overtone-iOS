@@ -102,6 +102,7 @@ enum Pane: Hashable { case library, sources, sound, search }
     var sources = NavigationPath()
     var search = NavigationPath()
     var playing = false
+    var tone = Tone.plain    // of the player beside the pages; the tabs float on it
     var sheet: SheetKind? = nil
     var newPlaylist: [String]? = nil
     var wide = false       // a now-playing pane is already on screen

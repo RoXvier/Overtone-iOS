@@ -3,7 +3,7 @@ import SwiftUI
 struct LibraryHome: View {
     @Environment(Library.self) private var library; @Environment(Router.self) private var router; @Environment(Player.self) private var player
     @Environment(\.dynamicTypeSize) private var type
-    @State private var importing = false
+    @State private var importing = false; @State private var room: CGFloat = 0
     var body: some View {
         ScrollView {
             if library.loaded && (library.tracks.isEmpty || Demo.empty) { Welcome(importing: $importing).padding(.top, 36).padding(.bottom, 32) }
@@ -13,7 +13,7 @@ struct LibraryHome: View {
                     let recent = Array(library.recentAlbums.prefix(13))
                     if let f = recent.first { FeatureCard(album: f) }
                     GlassEffectContainer(spacing: 12) {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: type.isAccessibilitySize ? 240 : 126), spacing: 12)], spacing: 12) {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: type.isAccessibilitySize ? 1 : room >= 600 ? 4 : 2), spacing: 12) {
                             tile("albums", "square.stack.fill", .albums, library.index.albums.count); tile("artists", "music.mic", .artists, library.index.artists.count)
                             tile("songs", "music.note", .songs, library.tracks.count); tile("playlists", "music.note.list", .playlists, library.playlists.count + library.smart.count)
                         }
@@ -25,7 +25,7 @@ struct LibraryHome: View {
                         } }.padding(.horizontal, 20)
                     }.scrollIndicators(.hidden).scrollClipDisabled().padding(.horizontal, -20)
                     if recent.count > 1 { VStack(alignment: .leading, spacing: 14) { NavigationLink(value: Route.recent) { HStack(spacing: 6) { Text(L("recently_added")).font(.title2.weight(.semibold)); Image(systemName: "chevron.forward").font(.body.weight(.semibold)).foregroundStyle(Color.quiet) } }.buttonStyle(.plain); AlbumGrid(albums: Array(recent.dropFirst())) } }
-                }.padding(.horizontal, 20).padding(.bottom, 24)
+                }.padding(.horizontal, 20).padding(.bottom, 24).onGeometryChange(for: CGFloat.self) { $0.size.width } action: { room = $0 }
             }
         }
         .scrollEdgeEffectHidden(true, for: .bottom) // dark covers would turn the fade behind the bars into a grey smudge
@@ -155,7 +155,7 @@ struct AlbumView: View {
             }
         }
         private var titles: some View { VStack(alignment: .leading, spacing: 4) { Text(album.title).font(.wide(28, relativeTo: .title)).lineLimit(3); Text([album.artist, album.year].filter { !$0.isEmpty }.joined(separator: " · ")).font(.callout).foregroundStyle(Color.quiet); Text(album.spec).font(.subheadline.weight(.medium)).foregroundStyle(Color.quiet) } }
-        private var buttons: some View { HStack(spacing: 10) { Button { player.play(album.tracks) } label: { Label(L("play"), systemImage: "play.fill").lineLimit(1).fixedSize().font(.body.weight(.semibold)).padding(.horizontal, 10).frame(height: 30).foregroundStyle(Color.ground) }.buttonStyle(.glassProminent).tint(.primary); Button { player.play(album.tracks, shuffled: true) } label: { Label(L("shuffle"), systemImage: "shuffle").lineLimit(1).fixedSize().font(.body.weight(.semibold)).padding(.horizontal, 6).frame(height: 30).foregroundStyle(Color.primary) }.buttonStyle(.glass) } }
+        private var buttons: some View { HStack(spacing: 10) { Button { player.play(album.tracks) } label: { HStack(spacing: 8) { Image(systemName: "play.fill"); Text(L("play")).lineLimit(1).fixedSize() }.font(.body.weight(.semibold)).padding(.horizontal, 10).frame(height: 30).foregroundStyle(Color.ground) }.buttonStyle(.glassProminent).tint(.primary); Button { player.play(album.tracks, shuffled: true) } label: { HStack(spacing: 8) { Image(systemName: "shuffle"); Text(L("shuffle")).lineLimit(1).fixedSize() }.font(.body.weight(.semibold)).padding(.horizontal, 6).frame(height: 30).foregroundStyle(Color.primary) }.buttonStyle(.glass) } }
     }
 }
 

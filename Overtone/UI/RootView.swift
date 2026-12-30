@@ -16,10 +16,10 @@ struct RootView: View {
             let half = router.split == .half || g.crease.map { $0.height > $0.width } == true, left = half ? full / 2 - g.safeAreaInsets.leading : Self.phone ? 316 : 380
             HStack(spacing: 0) {
                 TabView(selection: $router.pane) {
-                    Tab(L("library"), systemImage: "books.vertical", value: Pane.library) { Book(on: book, tab: .library, left: left) { Shell(path: $router.library) { LibraryHome() } } }
-                    Tab(L("sources"), systemImage: "externaldrive.connected.to.line.below", value: Pane.sources) { Book(on: book, tab: .sources, left: left) { Shell(path: $router.sources) { SourcesView() } } }
-                    Tab(L("sound"), systemImage: "slider.vertical.3", value: Pane.sound) { Book(on: book, tab: .sound, left: left) { Shell(path: .constant(NavigationPath())) { SoundView() } } }
-                    Tab(value: Pane.search, role: .search) { Book(on: book, tab: .search, left: left) { Shell(path: $router.search) { SearchView() } } }
+                    Tab(L("library"), systemImage: "books.vertical", value: Pane.library) { Book(on: book, tab: .library, left: left, column: g.safeAreaInsets.trailing) { Shell(path: $router.library) { LibraryHome() } } }
+                    Tab(L("sources"), systemImage: "externaldrive.connected.to.line.below", value: Pane.sources) { Book(on: book, tab: .sources, left: left, column: g.safeAreaInsets.trailing) { Shell(path: $router.sources) { SourcesView() } } }
+                    Tab(L("sound"), systemImage: "slider.vertical.3", value: Pane.sound) { Book(on: book, tab: .sound, left: left, column: g.safeAreaInsets.trailing) { Shell(path: .constant(NavigationPath())) { SoundView() } } }
+                    Tab(value: Pane.search, role: .search) { Book(on: book, tab: .search, left: left, column: g.safeAreaInsets.trailing) { Shell(path: $router.search) { SearchView() } } }
                 }
                 .modifier(TabLook()).tabBarMinimizeBehavior(.onScrollDown)
                 .modifier(Accessory(on: !pages && player.current != nil, zoom: zoom, scheme: scheme))
@@ -56,13 +56,13 @@ private struct TabLook: ViewModifier { func body(content: Content) -> some View 
 
 /// The opened book: pages on the left, the player on the right, and the tabs keep the edge they have when iPhone Duo is closed.
 private struct Book<Content: View>: View {
-    let on: Bool, tab: Pane, left: CGFloat; @ViewBuilder var content: () -> Content
+    let on: Bool, tab: Pane, left: CGFloat, column: CGFloat; @ViewBuilder var content: () -> Content
     @Environment(Router.self) private var router; @Environment(\.horizontalSizeClass) private var hSize
     var body: some View {
         HStack(spacing: 0) {
             content().environment(\.horizontalSizeClass, on ? .compact : hSize).environment(\.leftPage, on).frame(width: on ? left : nil)
-            if on { if router.pane == tab, !router.playing { NowPlayingView(pane: true, page: true) } else { Color.clear } }
-        }.background { if on { Ambience() } }
+            if on { if router.pane == tab, !router.playing { NowPlayingView(pane: true, page: true, column: column) } else { Color.clear } }
+        }.background { if on { Ambience() } }.toolbarColorScheme(on && !router.playing ? router.tone.scheme : nil, for: .tabBar)
     }
 }
 

@@ -5,7 +5,7 @@ import Accelerate
 
 struct NowPlayingView: View {
     enum Mode: String { case art, lyrics, spectrum }
-    let pane: Bool; var page = false   // `page`: beside the pages of an opened iPhone Duo, with buttons of its own, because the edge belongs to the tabs there
+    let pane: Bool; var page = false, column: CGFloat = 0   // `page`: beside the pages of an opened iPhone Duo, with buttons of its own, because the edge belongs to the tabs there
     @Environment(Player.self) private var player; @Environment(Library.self) private var library; @Environment(Router.self) private var router
     @AppStorage("playerMode") private var mode = Mode.art
     @AppStorage("coverStyle") private var style = CoverStyle.immersive
@@ -14,7 +14,7 @@ struct NowPlayingView: View {
 
     var body: some View {
         Group {
-            if page { Group { if let t = player.current { content(t) } else { idle } }.clipped().ignoresSafeArea(.container, edges: .vertical) }
+            if page { Group { if let t = player.current { content(t) } else { idle } }.clipped().ignoresSafeArea(.container, edges: [.vertical, .trailing]) }
             else {
                 NavigationStack {
                     Group { if let t = player.current { content(t) } else { idle } }.toolbar { bars }.toolbarTitleDisplayMode(.inline)
@@ -22,6 +22,7 @@ struct NowPlayingView: View {
             }
         }
         .environment(\.colorScheme, player.current == nil ? .dark : tone.scheme)
+        .onChange(of: tone, initial: true) { _, t in if page { router.tone = t } }
         .task(id: player.current?.art(1200)) {
             guard let r = player.current?.art(1200) else { cover = nil; tone = .plain; return }
             let c = await ArtworkStore.shared.cover(r); guard !Task.isCancelled else { return }
@@ -36,11 +37,11 @@ struct NowPlayingView: View {
     private func content(_ t: Track) -> some View {
         GeometryReader { g in
             let i = g.safeAreaInsets, row: CGFloat = page ? 46 + Self.edge + 4 : 0
-            let e = page ? EdgeInsets(top: Self.edge, leading: 0, bottom: row, trailing: 0) : i
+            let e = page ? EdgeInsets(top: Self.edge, leading: 0, bottom: row, trailing: column) : i
             let s = Stage(size: page ? g.size : CGSize(width: g.size.width + i.leading + i.trailing, height: g.size.height + i.top + i.bottom), insets: e, crease: g.crease.map { page ? $0 : $0.offsetBy(dx: i.leading, dy: i.top) }, style: style)
             let o = page ? .zero : CGPoint(x: i.leading, y: i.top)
             ZStack(alignment: .topLeading) {
-                Backdrop(cover: cover, tone: tone, hidden: mode != .art, frame: s.cover, size: s.size, style: style).offset(x: -o.x, y: -o.y)
+                Backdrop(cover: cover, tone: tone, hidden: mode != .art, frame: s.cover, size: s.size, style: style, across: s.across).offset(x: -o.x, y: -o.y)
                 upper(t).frame(width: s.first.width, height: s.first.height).offset(x: s.first.minX - o.x, y: s.first.minY - o.y)
                 Controls(track: t, tone: tone, centred: s.across).frame(width: s.second.width, height: s.second.height).offset(x: s.second.minX - o.x, y: s.second.minY - o.y)
                 if page {
@@ -145,41 +146,45 @@ struct Stage {
 
 /// The whole cover, either melting into the colours it throws on everything around it, or as a clean square on its ground.
 struct Backdrop: View {
-    let cover: Cover?; let tone: Tone; let hidden: Bool; let frame: CGRect, size: CGSize, style: CoverStyle
+    let cover: Cover?; let tone: Tone; let hidden: Bool; let frame: CGRect, size: CGSize, style: CoverStyle, across: Bool
     @State private var glow: UIImage? = nil; @State private var glowOf: ObjectIdentifier? = nil
     var body: some View {
         let clear = style == .whole
         ZStack(alignment: .topLeading) {
             tone.color
             if let c = cover {
-                if !clear, let glow, glowOf == ObjectIdentifier(c.image) { Image(uiImage: glow).resizable().interpolation(.high).frame(width: frame.width * 2, height: frame.height * 2).offset(x: frame.minX - frame.width / 2, y: frame.minY - frame.height / 2).opacity(hidden ? 0 : 1) }
+                if !clear, let glow, glowOf == ObjectIdentifier(c.image) { Image(uiImage: glow).resizable().interpolation(.high).frame(width: frame.width * 2, height: frame.height * 2).mask { around }.offset(x: frame.minX - frame.width / 2, y: frame.minY - frame.height / 2).opacity(hidden ? 0 : 1) }
                 Image(uiImage: c.image).resizable().interpolation(.high).aspectRatio(contentMode: .fit).frame(width: frame.width, height: frame.height)
                     .clipShape(RoundedRectangle(cornerRadius: clear ? 14 : 0, style: .continuous)).overlay { if clear { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(tone.ink.opacity(0.16), lineWidth: 1) } }.mask { edges(clear) }.offset(x: frame.minX, y: frame.minY).opacity(hidden ? 0 : 1)
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading).clipped().animation(.smooth(duration: 0.35), value: hidden).accessibilityHidden(true).allowsHitTesting(false)
         .task(id: cover.map { ObjectIdentifier($0.image) }) {
-            guard let i = cover?.image else { return }; let ground = UIColor(tone.color)
-            let g = await Task.detached(priority: .userInitiated) { Self.glow(i, ground) }.value; if !Task.isCancelled { glow = g; glowOf = ObjectIdentifier(i) }
+            guard let i = cover?.image else { return }
+            let g = await Task.detached(priority: .userInitiated) { Self.glow(i) }.value; if !Task.isCancelled { glow = g; glowOf = ObjectIdentifier(i) }
         }
     }
     /// Only the outermost rim gives way, and only where the picture does not end with the screen.
     private func edges(_ clear: Bool) -> some View {
-        let k = clear ? 0 : 0.02, a = frame.minX > 1 ? k : 0, b = frame.maxX < size.width - 1 ? k : 0, c = frame.minY > 1 ? k : 0, d = frame.maxY < size.height - 1 ? k : 0
+        let k = clear ? 0 : 0.012, a = frame.minX > 1 ? k : 0, b = frame.maxX < size.width - 1 ? k : 0, c = frame.minY > 1 ? k : 0, d = frame.maxY < size.height - 1 ? k : 0
         return LinearGradient(stops: [.init(color: a > 0 ? .clear : .black, location: 0), .init(color: .black, location: a), .init(color: .black, location: 1 - b), .init(color: b > 0 ? .clear : .black, location: 1)], startPoint: .leading, endPoint: .trailing)
             .mask { LinearGradient(stops: [.init(color: c > 0 ? .clear : .black, location: 0), .init(color: .black, location: c), .init(color: .black, location: 1 - d), .init(color: d > 0 ? .clear : .black, location: 1)], startPoint: .top, endPoint: .bottom) }
     }
-    /// The cover with its mirror images around it, soft, and gone a short way out. At its edges both are the same, so there is no seam.
-    nonisolated private static func glow(_ i: UIImage, _ ground: UIColor) -> UIImage? {
-        let n: CGFloat = 384, h = n / 2, f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true; let all = CGRect(x: 0, y: 0, width: n, height: n)
-        let tiles = UIGraphicsImageRenderer(size: all.size, format: f).image { c in
+    /// On the sides without controls the picture runs on into its own reflection and fades. Towards the controls it simply ends, so no text ever lies on it.
+    private var around: some View {
+        func out(_ far: CGFloat, _ near: CGFloat) -> [Gradient.Stop] { [(1, 0), (0.75, 0.1), (0.5, 0.34), (0.25, 0.68), (0, 1)].map { Gradient.Stop(color: .black.opacity($0.1), location: near + (far - near) * $0.0) } }
+        let cut: [Gradient.Stop] = [.init(color: .black, location: 0.745), .init(color: .clear, location: 0.752)]
+        return LinearGradient(stops: out(0, 0.25) + (across ? cut : out(1, 0.75).reversed()), startPoint: .leading, endPoint: .trailing)
+            .mask { LinearGradient(stops: out(0, 0.25) + (across ? out(1, 0.75).reversed() : cut), startPoint: .top, endPoint: .bottom) }
+    }
+    /// The cover with its mirror images around it, a little soft. At its edges both are the same, so there is no seam.
+    nonisolated private static func glow(_ i: UIImage) -> UIImage? {
+        let n: CGFloat = 512, h = n / 2, f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true
+        let tiles = UIGraphicsImageRenderer(size: CGSize(width: n, height: n), format: f).image { c in
             for x in -1...1 { for y in -1...1 { c.cgContext.saveGState(); c.cgContext.translateBy(x: h + CGFloat(x) * h, y: h + CGFloat(y) * h); c.cgContext.scaleBy(x: x == 0 ? 1 : -1, y: y == 0 ? 1 : -1); i.draw(in: CGRect(x: -h / 2, y: -h / 2, width: h, height: h)); c.cgContext.restoreGState() } }
         }
-        let hole = UIGraphicsImageRenderer(size: all.size, format: f).image { c in UIColor.black.setFill(); c.fill(all); UIColor.white.setFill(); c.fill(CGRect(x: h / 2, y: h / 2, width: h, height: h).insetBy(dx: -10, dy: -10)) }
-        guard let t = CIImage(image: tiles), let m = CIImage(image: hole) else { return nil }
-        let soft = t.clampedToExtent().applyingGaussianBlur(sigma: 3).cropped(to: t.extent), mask = m.clampedToExtent().applyingGaussianBlur(sigma: 15).cropped(to: t.extent)
-        let o = soft.applyingFilter("CIBlendWithMask", parameters: [kCIInputBackgroundImageKey: CIImage(color: CIColor(color: ground)).cropped(to: t.extent), kCIInputMaskImageKey: mask])
-        return CIContext().createCGImage(o, from: t.extent).map { UIImage(cgImage: $0) }
+        guard let t = CIImage(image: tiles) else { return nil }
+        return CIContext().createCGImage(t.clampedToExtent().applyingGaussianBlur(sigma: 2.5), from: t.extent).map { UIImage(cgImage: $0) }
     }
 }
 
@@ -202,7 +207,7 @@ struct Controls: View {
                 Scrubber(ink: tone.ink, height: tight ? 40 : 54)
                 transport(tight, slim)
                 if g.size.height > (type > .large ? 310 : 278) { signal }
-                Spacer(minLength: 0).frame(maxHeight: centred ? .infinity : tight ? 4 : 14)
+                if centred { Spacer(minLength: 0) } else { Spacer(minLength: 0).frame(maxHeight: tight ? 4 : 14) }
             }
             .buttonStyle(.plain).dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(.horizontal, slim ? 12 : narrow ? 16 : 24).frame(maxWidth: 560).frame(maxWidth: .infinity, maxHeight: .infinity)
         }
