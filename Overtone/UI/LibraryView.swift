@@ -2,26 +2,34 @@ import SwiftUI
 
 struct LibraryHome: View {
     @Environment(Library.self) private var library; @Environment(Router.self) private var router; @Environment(Player.self) private var player
+    @Environment(\.dynamicTypeSize) private var type
     @State private var importing = false
     var body: some View {
         ScrollView {
             if library.loaded && (library.tracks.isEmpty || Demo.empty) { Welcome(importing: $importing).padding(.top, 36).padding(.bottom, 32) }
             else {
-                VStack(alignment: .leading, spacing: 26) {
+                VStack(alignment: .leading, spacing: 22) {
                     if library.scanning { ScanBar() }
-                    let recent = Array(library.recentAlbums.prefix(9))
-                    if let f = recent.first { NavigationLink(value: Route.album(f.id)) { FeatureCard(album: f) }.buttonStyle(.plain) }
-                    if recent.count > 1 { AlbumGrid(albums: Array(recent.dropFirst())) }
-                    VStack(spacing: 0) {
-                        row("albums", "square.stack", .albums, library.index.albums.count); row("artists", "music.mic", .artists, library.index.artists.count); row("songs", "music.note", .songs, library.tracks.count)
-                        row("playlists", "music.note.list", .playlists, library.playlists.count + library.smart.count); row("favourites", "star", .favourites, library.favourites.count); row("most_played", "chart.bar", .mostPlayed, nil)
-                        row("composers", "music.quarternote.3", .composers, library.index.composers.count); row("genres", "guitars", .genres, library.index.genres.count); row("folders", "folder", .folder(""), nil); row("specs", "cpu", .specs, library.index.specs.count); row("duplicates", "square.on.square", .duplicates, nil)
+                    let recent = Array(library.recentAlbums.prefix(13))
+                    if let f = recent.first { FeatureCard(album: f) }
+                    GlassEffectContainer(spacing: 12) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: type.isAccessibilitySize ? 240 : 126), spacing: 12)], spacing: 12) {
+                            tile("albums", "square.stack.fill", .albums, library.index.albums.count); tile("artists", "music.mic", .artists, library.index.artists.count)
+                            tile("songs", "music.note", .songs, library.tracks.count); tile("playlists", "music.note.list", .playlists, library.playlists.count + library.smart.count)
+                        }
                     }
+                    ScrollView(.horizontal) {
+                        GlassEffectContainer(spacing: 8) { HStack(spacing: 8) {
+                            chip("favourites", "star.fill", .favourites); chip("most_played", "chart.bar.fill", .mostPlayed); chip("genres", "guitars.fill", .genres); chip("composers", "music.quarternote.3", .composers)
+                            chip("folders", "folder.fill", .folder("")); chip("specs", "cpu", .specs); chip("duplicates", "square.on.square", .duplicates)
+                        } }.padding(.horizontal, 20)
+                    }.scrollIndicators(.hidden).scrollClipDisabled().padding(.horizontal, -20)
+                    if recent.count > 1 { VStack(alignment: .leading, spacing: 14) { NavigationLink(value: Route.recent) { HStack(spacing: 6) { Text(L("recently_added")).font(.title2.weight(.semibold)); Image(systemName: "chevron.forward").font(.body.weight(.semibold)).foregroundStyle(Color.quiet) } }.buttonStyle(.plain); AlbumGrid(albums: Array(recent.dropFirst())) } }
                 }.padding(.horizontal, 20).padding(.bottom, 24)
             }
         }
         .scrollEdgeEffectHidden(true, for: .bottom) // dark covers would turn the fade behind the bars into a grey smudge
-        .background(Color.ground).navigationTitle(L("library")).toolbarTitleDisplayMode(.inlineLarge)
+        .background { Ambience() }.navigationTitle(L("library")).toolbarTitleDisplayMode(.inlineLarge)
         .refreshable { library.rescan() }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { Button(L("import_files"), systemImage: "plus") { importing = true } }
@@ -33,11 +41,16 @@ struct LibraryHome: View {
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.item, .folder], allowsMultipleSelection: true) { r in if case .success(let u) = r { Importer.take(u) } }
     }
-    private func row(_ k: String, _ icon: String, _ r: Route, _ n: Int?) -> some View {
+    private func tile(_ k: String, _ icon: String, _ r: Route, _ n: Int) -> some View {
         NavigationLink(value: r) {
-            HStack(spacing: 14) { Image(systemName: icon).frame(width: 26).foregroundStyle(Color.quiet); Text(L(k)).font(.body.weight(.medium)); Spacer(); if let n { Text("\(n)").font(.subheadline.monospacedDigit()).foregroundStyle(Color.quiet) }; Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Color.quiet.opacity(0.7)) }
-                .frame(minHeight: 54).contentShape(Rectangle()).overlay(alignment: .top) { Color.hair.frame(height: 1) }
-        }.buttonStyle(.plain)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top) { Image(systemName: icon).font(.title3.weight(.semibold)).foregroundStyle(Color.signal); Spacer(minLength: 4); Text("\(n)").font(.wide(22, relativeTo: .title2).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6) }
+                Spacer(minLength: 14); Text(L(k)).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+            }.padding(16).frame(maxWidth: .infinity, minHeight: 92, alignment: .leading).contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        }.buttonStyle(.plain).glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 26, style: .continuous)).accessibilityElement(children: .combine)
+    }
+    private func chip(_ k: String, _ icon: String, _ r: Route) -> some View {
+        NavigationLink(value: r) { Label(L(k), systemImage: icon).font(.subheadline.weight(.semibold)).padding(.horizontal, 16).frame(height: 44).contentShape(Capsule()) }.buttonStyle(.plain).glassEffect(.regular.interactive(), in: .capsule)
     }
 }
 
@@ -61,17 +74,18 @@ struct ScanBar: View {
     var body: some View { VStack(alignment: .leading, spacing: 8) { Text(L("scanning", library.scanned, library.total)).font(.subheadline.weight(.medium).monospacedDigit()); ProgressView(value: Double(library.scanned), total: Double(max(library.total, 1))).tint(.primary) }.padding(16).background(Color.raised, in: RoundedRectangle(cornerRadius: 20, style: .continuous)) }
 }
 
+/// The newest album: its cover as large as the page allows, and a pane of glass on it with the name and a play button.
 struct FeatureCard: View {
-    let album: AlbumRef; @Environment(\.dynamicTypeSize) private var type
+    let album: AlbumRef; @Environment(Player.self) private var player; @Environment(\.dynamicTypeSize) private var type
     var body: some View {
-        ZStack(alignment: .bottom) {
-            GeometryReader { g in FeatureArt(track: album.tracks.first).frame(width: g.size.width, height: g.size.height) }
-            let row = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-            row {
-                VStack(alignment: .leading, spacing: 2) { Text(album.title).font(.headline).lineLimit(1); Text(album.artist + " · " + L("just_added")).font(.footnote).opacity(0.8).lineLimit(1) }.frame(maxWidth: .infinity, alignment: .leading)
-                Text(album.spec).font(.caption.weight(.semibold)).lineLimit(1)
-            }.foregroundStyle(.white).padding(.horizontal, 18).padding(.vertical, 13).background(Color(red: 0.06, green: 0.065, blue: 0.08))
-        }.frame(height: 216).clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous)).contentShape(Rectangle()).accessibilityElement(children: .combine)
+        let shape = RoundedRectangle(cornerRadius: 36, style: .continuous)
+        NavigationLink(value: Route.album(album.id)) { Color.clear.frame(height: 300).overlay { FeatureArt(track: album.tracks.first) }.clipShape(shape).contentShape(shape) }.buttonStyle(.plain).accessibilityLabel(album.title + ", " + album.artist)
+            .overlay(alignment: .bottom) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) { Text(album.title).font(.headline).lineLimit(type.isAccessibilitySize ? 2 : 1); Text(album.artist).font(.subheadline).opacity(0.85).lineLimit(1) }.frame(maxWidth: .infinity, alignment: .leading).allowsHitTesting(false).accessibilityHidden(true)
+                    Button { player.play(album.tracks) } label: { Image(systemName: "play.fill").font(.title3).frame(width: 46, height: 46).foregroundStyle(.black).background(.white, in: Circle()).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(L("play"))
+                }.foregroundStyle(.white).padding(.leading, 20).padding(.trailing, 10).padding(.vertical, 10).glassEffect(.regular.tint(.black.opacity(0.42)), in: .rect(cornerRadius: 28)).environment(\.colorScheme, .dark).padding(8)
+            }
     }
 }
 private struct FeatureArt: View { let track: Track?; @State private var c: Cover? = nil; var body: some View { ZStack { Color.quiet.opacity(0.2); if let c { Image(uiImage: c.image).resizable().scaledToFill() } }.clipped().task(id: track?.art(1200)) { if let r = track?.art(1200) { c = await ArtworkStore.shared.cover(r) } } } }
@@ -107,7 +121,7 @@ struct AlbumsView: View {
     @Environment(Library.self) private var library; @AppStorage("albumOrder") private var order = Order.title.rawValue
     var body: some View {
         let o = Order(rawValue: order) ?? .title
-        ScrollView { AlbumGrid(albums: sorted(o)).padding(20) }.background(Color.ground).navigationTitle(L("albums")).toolbarTitleDisplayMode(.inline)
+        ScrollView { AlbumGrid(albums: sorted(o)).padding(20) }.background { Ambience() }.navigationTitle(L("albums")).toolbarTitleDisplayMode(.inline)
             .toolbar { Menu(L("sort"), systemImage: "line.3.horizontal.decrease") { Picker(L("sort"), selection: $order) { ForEach(Order.allCases, id: \.rawValue) { Text(L("sort_" + $0.rawValue)).tag($0.rawValue) } } } }
     }
     private func sorted(_ o: Order) -> [AlbumRef] { switch o { case .title: return library.index.albums; case .artist: return library.index.albums.sorted { ($0.artist, $0.year, $0.title) < ($1.artist, $1.year, $1.title) }; case .year: return library.index.albums.sorted { ($0.year, $0.title) > ($1.year, $1.title) }; case .added: return library.recentAlbums } }
@@ -124,11 +138,11 @@ struct AlbumView: View {
                 Header(album: a, cover: min(460, room * 0.6)).listRowSeparator(.hidden).listRowBackground(Color.clear).listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 14, trailing: 20))
                 ForEach(Array(a.tracks.enumerated()), id: \.element.id) { i, t in
                     if discs, i == 0 || a.tracks[i - 1].discNo != t.discNo { Text(L("disc_n", t.discNo)).font(.subheadline.weight(.semibold)).foregroundStyle(Color.quiet).listRowBackground(Color.clear).listRowSeparator(.hidden) }
-                    TrackRow(track: t, number: t.trackNo, showArt: false) { player.play(a.tracks, at: i) }.listRowBackground(Color.clear).listRowSeparatorTint(Color.hair)
+                    TrackRow(track: t, number: t.trackNo, showArt: false) { player.play(a.tracks, at: i) }.listRowBackground(Color.clear).listRowSeparator(.hidden)
                         .swipeActions(edge: .leading) { Button(L("play_next"), systemImage: "text.line.first.and.arrowtriangle.forward") { player.playNext([t]) }.tint(.gray) }
                 }
                 Text([L("n_songs", a.tracks.count), clock(a.duration), a.tracks.first.map { Sources.shared.rootName($0.location) } ?? ""].joined(separator: " · ")).font(.footnote).foregroundStyle(Color.quiet).listRowBackground(Color.clear).listRowSeparator(.hidden)
-            }.plainList().onGeometryChange(for: CGFloat.self) { $0.size.height } action: { room = $0 }.navigationTitle(a.title).toolbarTitleDisplayMode(.inline)
+            }.listStyle(.plain).scrollContentBackground(.hidden).background { Ambience(track: a.tracks.first) }.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { room = $0 }.navigationTitle(a.title).toolbarTitleDisplayMode(.inline)
                 .toolbar { Menu(L("more"), systemImage: "ellipsis") { AlbumMenu(album: a); if let t = a.tracks.first, !t.location.isRemote { Button(L("edit_album"), systemImage: "pencil") { router.sheet = .info(t) } } } }
         } else { EmptyNote(icon: "square.stack", title: L("album_gone")) }
     }
@@ -151,16 +165,17 @@ struct SongsView: View {
     var body: some View {
         List {
             if !tracks.isEmpty { HStack(spacing: 10) { Button { player.play(tracks) } label: { Label(L("play"), systemImage: "play.fill").frame(maxWidth: .infinity).frame(height: 30).foregroundStyle(Color.ground) }.buttonStyle(.glassProminent).tint(.primary); Button { player.play(tracks, shuffled: true) } label: { Label(L("shuffle"), systemImage: "shuffle").frame(maxWidth: .infinity).frame(height: 30).foregroundStyle(Color.primary) }.buttonStyle(.glass) }.font(.body.weight(.semibold)).listRowBackground(Color.clear).listRowSeparator(.hidden) }
-            ForEach(Array(tracks.enumerated()), id: \.offset) { i, t in TrackRow(track: t) { player.play(tracks, at: i) }.listRowBackground(Color.clear).listRowSeparatorTint(Color.hair).swipeActions(edge: .leading) { Button(L("play_next"), systemImage: "text.line.first.and.arrowtriangle.forward") { player.playNext([t]) }.tint(.gray) } }
+            ForEach(Array(tracks.enumerated()), id: \.offset) { i, t in TrackRow(track: t) { player.play(tracks, at: i) }.listRowBackground(Color.clear).listRowSeparator(.hidden).swipeActions(edge: .leading) { Button(L("play_next"), systemImage: "text.line.first.and.arrowtriangle.forward") { player.playNext([t]) }.tint(.gray) } }
         }.plainList().navigationTitle(title).toolbarTitleDisplayMode(.inline).overlay { if tracks.isEmpty { EmptyNote(icon: "music.note", title: L("nothing_here")) } }
     }
 }
 
 struct GroupsView: View {
     let kind: String; let groups: [LibraryIndex.Group]
+    @Environment(Library.self) private var library
     var body: some View {
         List(groups) { g in
-            NavigationLink(value: Route.group(kind, g.name)) { HStack { Text(g.name).font(.body.weight(.medium)).lineLimit(1); Spacer(); Text(kind == "specs" || kind == "genres" ? L("n_songs", g.tracks.count) : L("n_albums", g.albums)).font(.footnote).foregroundStyle(Color.quiet) }.frame(minHeight: 44) }.listRowBackground(Color.clear).listRowSeparatorTint(Color.hair)
+            NavigationLink(value: Route.group(kind, g.name)) { HStack(spacing: 14) { if kind == "artists" || kind == "composers" { ArtView(track: library.resolve(Array(g.tracks.prefix(1))).first, size: 50, radius: 25).frame(width: 50, height: 50) }; VStack(alignment: .leading, spacing: 2) { Text(g.name).font(.body.weight(.semibold)).lineLimit(1); Text(kind == "specs" || kind == "genres" ? L("n_songs", g.tracks.count) : L("n_albums", g.albums)).font(.footnote).foregroundStyle(Color.quiet) } }.frame(minHeight: 54) }.listRowBackground(Color.clear).listRowSeparator(.hidden)
         }.plainList().navigationTitle(L(kind)).toolbarTitleDisplayMode(.inline).overlay { if groups.isEmpty { EmptyNote(icon: "music.note", title: L("nothing_here")) } }
     }
 }
@@ -171,7 +186,7 @@ struct GroupView: View {
         let ts = library.resolve(all.first { $0.name == name }?.tracks ?? [])
         if kind == "artists" {
             let keys = Set(ts.map(\.albumKey)), al = library.index.albums.filter { keys.contains($0.id) }.sorted { ($0.year, $0.title) > ($1.year, $1.title) }
-            ScrollView { VStack(alignment: .leading, spacing: 20) { HStack(spacing: 10) { Button { player.play(ts) } label: { Label(L("play"), systemImage: "play.fill").padding(.horizontal, 10).frame(height: 30).foregroundStyle(Color.ground) }.buttonStyle(.glassProminent).tint(.primary); Button { player.play(ts, shuffled: true) } label: { Label(L("shuffle"), systemImage: "shuffle").padding(.horizontal, 6).frame(height: 30).foregroundStyle(Color.primary) }.buttonStyle(.glass); NavigationLink(value: Route.group("artist_songs", name)) { Text(L("all_songs")).padding(.horizontal, 6).frame(height: 30) }.buttonStyle(.glass) }.font(.body.weight(.semibold)); AlbumGrid(albums: al) }.padding(20) }.background(Color.ground).navigationTitle(name).toolbarTitleDisplayMode(.inline)
+            ScrollView { VStack(alignment: .leading, spacing: 20) { HStack(spacing: 10) { Button { player.play(ts) } label: { Label(L("play"), systemImage: "play.fill").padding(.horizontal, 10).frame(height: 30).foregroundStyle(Color.ground) }.buttonStyle(.glassProminent).tint(.primary); Button { player.play(ts, shuffled: true) } label: { Label(L("shuffle"), systemImage: "shuffle").padding(.horizontal, 6).frame(height: 30).foregroundStyle(Color.primary) }.buttonStyle(.glass); NavigationLink(value: Route.group("artist_songs", name)) { Text(L("all_songs")).padding(.horizontal, 6).frame(height: 30) }.buttonStyle(.glass) }.font(.body.weight(.semibold)); AlbumGrid(albums: al) }.padding(20) }.background { Ambience() }.navigationTitle(name).toolbarTitleDisplayMode(.inline)
         } else { SongsView(title: name, tracks: kind == "artist_songs" ? library.resolve(library.index.artists.first { $0.name == name }?.tracks ?? []) : ts) }
     }
 }
@@ -180,8 +195,8 @@ struct PlaylistsView: View {
     @Environment(Library.self) private var library; @Environment(Router.self) private var router
     var body: some View {
         List {
-            if !library.smart.isEmpty { Section { ForEach(library.smart) { s in NavigationLink(value: Route.smart(s.id)) { SmartRow(list: s) }.listRowBackground(Color.clear).listRowSeparatorTint(Color.hair).swipeActions { Button(L("delete"), systemImage: "trash", role: .destructive) { library.smart.removeAll { $0.id == s.id } }; Button(L("edit"), systemImage: "pencil") { router.sheet = .smart(s) } } } } header: { Text(L("smart_lists")) } }
-            Section { ForEach(library.playlists) { p in NavigationLink(value: Route.playlist(p.id)) { HStack(spacing: 13) { ArtView(track: library.resolve(p.tracks).first, size: 46, radius: 11).frame(width: 46, height: 46); VStack(alignment: .leading) { Text(p.name).font(.body.weight(.medium)); Text(L("n_songs", p.tracks.count)).font(.footnote).foregroundStyle(Color.quiet) } } }.listRowBackground(Color.clear).listRowSeparatorTint(Color.hair) }.onDelete { library.playlists.remove(atOffsets: $0) }.onMove { library.playlists.move(fromOffsets: $0, toOffset: $1) } } header: { if !library.smart.isEmpty, !library.playlists.isEmpty { Text(L("playlists")) } }
+            if !library.smart.isEmpty { Section { ForEach(library.smart) { s in NavigationLink(value: Route.smart(s.id)) { SmartRow(list: s) }.listRowBackground(Color.clear).listRowSeparator(.hidden).swipeActions { Button(L("delete"), systemImage: "trash", role: .destructive) { library.smart.removeAll { $0.id == s.id } }; Button(L("edit"), systemImage: "pencil") { router.sheet = .smart(s) } } } } header: { Text(L("smart_lists")) } }
+            Section { ForEach(library.playlists) { p in NavigationLink(value: Route.playlist(p.id)) { HStack(spacing: 13) { ArtView(track: library.resolve(p.tracks).first, size: 46, radius: 11).frame(width: 46, height: 46); VStack(alignment: .leading) { Text(p.name).font(.body.weight(.medium)); Text(L("n_songs", p.tracks.count)).font(.footnote).foregroundStyle(Color.quiet) } } }.listRowBackground(Color.clear).listRowSeparator(.hidden) }.onDelete { library.playlists.remove(atOffsets: $0) }.onMove { library.playlists.move(fromOffsets: $0, toOffset: $1) } } header: { if !library.smart.isEmpty, !library.playlists.isEmpty { Text(L("playlists")) } }
         }.plainList().navigationTitle(L("playlists")).toolbarTitleDisplayMode(.inline).toolbar { Menu(L("new_playlist"), systemImage: "plus") { Button(L("new_playlist"), systemImage: "music.note.list") { router.newPlaylist = [] }; Button(L("new_smart"), systemImage: "gearshape") { router.sheet = .smart(nil) }; Menu(L("smart_ready"), systemImage: "sparkles") { ForEach(SmartList.templates) { t in Button(t.name) { library.smart.append(t); router.open(.smart(t.id)) } } } } }
             .overlay { if library.playlists.isEmpty, library.smart.isEmpty { EmptyNote(icon: "music.note.list", title: L("no_playlists"), text: L("no_playlists_text")) } }
     }
@@ -192,7 +207,7 @@ struct PlaylistView: View {
         if let i = library.playlists.firstIndex(where: { $0.id == id }) {
             let p = library.playlists[i], rows = p.tracks.enumerated().compactMap { k, t in library.tracks[t].map { (k, $0) } }, ts = rows.map(\.1)
             List {
-                ForEach(Array(rows.enumerated()), id: \.offset) { n, r in TrackRow(track: r.1) { player.play(ts, at: n) }.listRowBackground(Color.clear).listRowSeparatorTint(Color.hair) }
+                ForEach(Array(rows.enumerated()), id: \.offset) { n, r in TrackRow(track: r.1) { player.play(ts, at: n) }.listRowBackground(Color.clear).listRowSeparator(.hidden) }
                     .onDelete { s in let gone = s.map { rows[$0].0 }; for g in gone.sorted(by: >) { library.playlists[i].tracks.remove(at: g) } }
                     .onMove { a, b in var o = rows.map { p.tracks[$0.0] }; o.move(fromOffsets: a, toOffset: b); library.playlists[i].tracks = o }
             }.plainList().navigationTitle(p.name).toolbarTitleDisplayMode(.inline)
@@ -214,8 +229,8 @@ struct FolderView: View {
     var body: some View {
         let (dirs, files) = contents()
         List {
-            ForEach(dirs, id: \.0) { d in NavigationLink(value: Route.folder(d.0)) { Label { Text(d.1).lineLimit(1) } icon: { Image(systemName: path.isEmpty ? "externaldrive" : "folder").foregroundStyle(Color.quiet) }.frame(minHeight: 44) }.listRowBackground(Color.clear).listRowSeparatorTint(Color.hair) }
-            ForEach(Array(files.enumerated()), id: \.element.id) { i, t in TrackRow(track: t, number: t.trackNo, showArt: false) { player.play(files, at: i) }.listRowBackground(Color.clear).listRowSeparatorTint(Color.hair) }
+            ForEach(dirs, id: \.0) { d in NavigationLink(value: Route.folder(d.0)) { Label { Text(d.1).lineLimit(1) } icon: { Image(systemName: path.isEmpty ? "externaldrive" : "folder").foregroundStyle(Color.quiet) }.frame(minHeight: 44) }.listRowBackground(Color.clear).listRowSeparator(.hidden) }
+            ForEach(Array(files.enumerated()), id: \.element.id) { i, t in TrackRow(track: t, number: t.trackNo, showArt: false) { player.play(files, at: i) }.listRowBackground(Color.clear).listRowSeparator(.hidden) }
         }.plainList().navigationTitle(path.isEmpty ? L("folders") : name).toolbarTitleDisplayMode(.inline)
     }
     private var name: String { let p = path.split(separator: "/"); return p.count > 1 ? String(p.last!) : (root(String(p.first ?? ""))) }
@@ -233,10 +248,32 @@ struct SearchView: View {
     @State private var q = ""; @State private var hits: [Track] = []; @State private var albums: [AlbumRef] = []
     var body: some View {
         List {
+            if q.isEmpty, !library.tracks.isEmpty {
+                VStack(alignment: .leading, spacing: 18) {
+                    Text(L("search_hint")).font(.subheadline).foregroundStyle(Color.quiet)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 126), spacing: 12)], spacing: 12) {
+                        ForEach(library.index.genres.sorted { $0.tracks.count > $1.tracks.count }.prefix(8)) { g in DoorTile(name: g.name, track: library.resolve(Array(g.tracks.prefix(1))).first) { router.search.append(Route.group("genres", g.name)) } }
+                        ForEach(library.index.artists.sorted { $0.tracks.count > $1.tracks.count }.prefix(8)) { g in DoorTile(name: g.name, track: library.resolve(Array(g.tracks.suffix(1))).first) { router.search.append(Route.group("artists", g.name)) } }
+                    }
+                }.listRowInsets(EdgeInsets(top: 6, leading: 20, bottom: 20, trailing: 20)).listRowBackground(Color.clear).listRowSeparator(.hidden)
+            }
             if !albums.isEmpty { ScrollView(.horizontal) { HStack(alignment: .top, spacing: 14) { ForEach(albums) { a in NavigationLink(value: Route.album(a.id)) { AlbumCell(album: a).frame(width: 140) }.buttonStyle(.plain) } }.padding(.horizontal, 20) }.scrollIndicators(.hidden).listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 12, trailing: 0)).listRowBackground(Color.clear).listRowSeparator(.hidden) }
-            ForEach(Array(hits.prefix(300).enumerated()), id: \.element.id) { i, t in TrackRow(track: t) { player.play(hits, at: i) }.listRowBackground(Color.clear).listRowSeparatorTint(Color.hair) }
+            ForEach(Array(hits.prefix(300).enumerated()), id: \.element.id) { i, t in TrackRow(track: t) { player.play(hits, at: i) }.listRowBackground(Color.clear).listRowSeparator(.hidden) }
         }.plainList().navigationTitle(L("search")).searchable(text: $q, prompt: L("search_prompt"))
-            .overlay { if q.isEmpty { EmptyNote(icon: "magnifyingglass", title: L("search_empty"), text: L("search_hint")) } else if hits.isEmpty { ContentUnavailableView.search(text: q) } }
+            .overlay { if q.isEmpty, library.tracks.isEmpty { EmptyNote(icon: "magnifyingglass", title: L("search_empty"), text: L("search_hint")) } else if !q.isEmpty, hits.isEmpty { ContentUnavailableView.search(text: q) } }
             .task(id: q) { try? await Task.sleep(for: .milliseconds(140)); guard !Task.isCancelled else { return }; hits = library.search(q); let f = LibraryIndex.fold(q), k = Set(hits.map(\.albumKey)); albums = q.isEmpty ? [] : Array(library.index.albums.filter { k.contains($0.id) && (LibraryIndex.fold($0.title).contains(f) || LibraryIndex.fold($0.artist).contains(f) || LibraryIndex.latin($0.title).replacingOccurrences(of: " ", with: "").contains(f)) }.prefix(12)) }
+    }
+}
+
+/// A way into one genre or artist, in the colours of a cover from there.
+private struct DoorTile: View {
+    let name: String, track: Track?; let go: () -> Void
+    @State private var tone: Tone? = nil
+    var body: some View {
+        Button(action: go) {
+            Text(name).font(.headline).lineLimit(2).multilineTextAlignment(.leading).minimumScaleFactor(0.8).foregroundStyle(tone?.ink ?? .primary).padding(14).frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
+                .background { (tone?.color ?? Color.panel).overlay(alignment: .bottomTrailing) { ArtView(track: track, size: 60, radius: 12) { tone = $0 }.frame(width: 60, height: 60).rotationEffect(.degrees(16)).offset(x: 14, y: 14) } }
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)).contentShape(Rectangle())
+        }.buttonStyle(.plain)
     }
 }

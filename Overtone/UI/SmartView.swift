@@ -95,7 +95,7 @@ struct DuplicatesView: View {
                             Spacer(minLength: 4)
                             if t.cue == nil { Button { if drop.contains(t.id) { drop.remove(t.id) } else if x.tracks.filter({ !drop.contains($0.id) }).count > 1 { drop.insert(t.id) } else { player.message = L("dup_keep_one") } } label: { Image(systemName: drop.contains(t.id) ? "trash.circle.fill" : "circle").font(.title2).foregroundStyle(drop.contains(t.id) ? Color.signal : Color.quiet).frame(width: 44, height: 44) }.buttonStyle(.plain).accessibilityLabel(L("dup_delete_copy")).accessibilityAddTraits(drop.contains(t.id) ? .isSelected : []) }
                         }
-                    }.listRowBackground(Color.clear).listRowSeparatorTint(Color.hair)
+                    }.listRowBackground(Color.clear).listRowSeparator(.hidden)
                 } header: { HStack { Text([x.tracks[0].displayTitle, x.tracks[0].displayArtist].joined(separator: " · ")).lineLimit(1); Spacer(); if x.exact { Text(L("dup_exact")) } } }
             }
         }.plainList().navigationTitle(L("duplicates")).toolbarTitleDisplayMode(.inline)

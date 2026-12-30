@@ -12,7 +12,7 @@ struct SettingsView: View {
             Section { Button { sound = true } label: { LabeledContent(L("sound_bank"), value: Player.soundFont().map { ($0 as NSString).lastPathComponent } ?? L("none")) }.tint(.primary); Toggle(L("sid_8580"), isOn: $s.sid8580).tint(Color.signal) } header: { Text(L("retro")) } footer: { Text(L("retro_text")) }
             Section(L("storage")) { LabeledContent(L("songs"), value: "\(library.tracks.count)"); Button(L("clear_cache"), role: .destructive) { clearing = true } }
             Section(L("about")) { LabeledContent("Overtone 泛音", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""); LabeledContent(L("formats"), value: L("n_formats", Library.audioExtensions.count)); NavigationLink(L("licences")) { Licences() } }
-        }.scrollContentBackground(.hidden).background(Color.ground).navigationTitle(L("settings")).toolbarTitleDisplayMode(.inline)
+        }.scrollContentBackground(.hidden).background { Ambience() }.navigationTitle(L("settings")).toolbarTitleDisplayMode(.inline)
             .fileImporter(isPresented: $sound, allowedContentTypes: [.item]) { if case .success(let u) = $0 { if ["sf2", "sf3"].contains(u.pathExtension.lowercased()) { Importer.take([u]) } else { player.message = L("err_type") } } }
             .confirmationDialog(L("clear_cache"), isPresented: $clearing, titleVisibility: .visible) { Button(L("clear_cache"), role: .destructive) { Task { await ArtworkStore.shared.clear() } } } message: { Text(L("clear_cache_text")) }
     }

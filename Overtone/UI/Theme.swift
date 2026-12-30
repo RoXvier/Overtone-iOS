@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import CoreImage
 
 extension Font {
     /// Wide system letters for names and figures: the app's voice.
@@ -12,6 +13,8 @@ extension Color {
     static let raised = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.102, green: 0.114, blue: 0.133, alpha: 1) : .white })
     static let quiet = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.64, green: 0.663, blue: 0.702, alpha: 1) : UIColor(red: 0.353, green: 0.376, blue: 0.416, alpha: 1) })
     static let hair = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.12) : UIColor(white: 0, alpha: 0.11) })
+    /// Lies on the colours of the page and lets some of them through.
+    static let panel = raised.opacity(0.66)
     static let signal = Color(red: 1, green: 0.357, blue: 0.22)
 }
 
@@ -51,7 +54,7 @@ struct TrackRow: View {
                     Text(clock(track.duration)).font(.footnote.monospacedDigit()).foregroundStyle(Color.quiet)
                     if showArt { Text(track.spec).font(.caption2.weight(.medium)).foregroundStyle(Color.quiet).lineLimit(1) }
                 }
-            }.frame(minHeight: 50).contentShape(Rectangle())
+            }.frame(minHeight: 50).background { if on { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.panel).padding(.horizontal, -10).padding(.vertical, -3) } }.contentShape(Rectangle())
         }.buttonStyle(.plain).contextMenu { TrackMenu(track: track) }.accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
     }
     private var subtitle: String {
@@ -129,8 +132,35 @@ enum Pane: Hashable { case library, sources, sound, search }
 
 struct EmptyNote: View { let icon: String, title: String; var text = ""; var body: some View { ContentUnavailableView { Label(title, systemImage: icon) } description: { if !text.isEmpty { Text(text) } } } }
 
+/// The page takes on the colours of the music: the cover that is playing, far out of focus, from the top down. Glass has something to bend that way.
+/// Pulled towards white or black first, so text stays readable over any cover.
+struct Ambience: View {
+    var track: Track? = nil
+    @Environment(Player.self) private var player; @Environment(Library.self) private var library; @Environment(\.colorScheme) private var scheme; @Environment(\.accessibilityReduceTransparency) private var plain
+    @State private var wash: UIImage? = nil
+    var body: some View {
+        let t = track ?? player.current ?? library.recentAlbums.first?.tracks.first, dark = scheme == .dark
+        ZStack(alignment: .top) {
+            Color.ground
+            if let wash, !plain, !Demo.empty { GeometryReader { g in Image(uiImage: wash).resizable().interpolation(.high).frame(width: g.size.width, height: g.size.height).opacity(dark ? 0.75 : 0.6).mask { LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.75), location: 0.4), .init(color: .black.opacity(0.28), location: 1)], startPoint: .top, endPoint: .bottom) } }.transition(.opacity) }
+        }
+        .ignoresSafeArea().accessibilityHidden(true)
+        .task(id: "\(dark)|\(t?.albumKey ?? "")|\(t?.album.isEmpty == true ? t!.id : "")") {
+            guard let r = t?.art(180) else { return }; let i = await ArtworkStore.shared.cover(r).image; guard !Task.isCancelled else { return }
+            let w = await Task.detached(priority: .utility) { Self.make(i, dark) }.value; if !Task.isCancelled { withAnimation(.smooth(duration: 0.8)) { wash = w } }
+        }
+    }
+    nonisolated private static func make(_ i: UIImage, _ dark: Bool) -> UIImage? {
+        let n = CGSize(width: 72, height: 72), f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true
+        let s = UIGraphicsImageRenderer(size: n, format: f).image { _ in i.draw(in: CGRect(origin: .zero, size: n)) }
+        guard let x = CIImage(image: s), let o = CIContext().createCGImage(x.clampedToExtent().applyingGaussianBlur(sigma: 13).applyingFilter("CIColorControls", parameters: ["inputSaturation": 1.35]).cropped(to: x.extent), from: x.extent) else { return nil }
+        return UIGraphicsImageRenderer(size: n, format: f).image { c in UIImage(cgImage: o).draw(in: CGRect(origin: .zero, size: n)); UIColor(white: dark ? 0 : 1, alpha: dark ? 0.45 : 0.5).setFill(); c.fill(CGRect(origin: .zero, size: n), blendMode: .normal) }
+    }
+}
+
 extension View {
-    @ViewBuilder func plainList() -> some View { listStyle(.plain).scrollContentBackground(.hidden).background(Color.ground) }
+    func panel(_ r: CGFloat = 28) -> some View { background(Color.panel, in: RoundedRectangle(cornerRadius: r, style: .continuous)).overlay { RoundedRectangle(cornerRadius: r, style: .continuous).strokeBorder(LinearGradient(colors: [.white.opacity(0.28), .white.opacity(0.04)], startPoint: .top, endPoint: .bottom), lineWidth: 1).allowsHitTesting(false) } }
+    @ViewBuilder func plainList() -> some View { listStyle(.plain).scrollContentBackground(.hidden).background { Ambience() } }
 }
 
 /// Notices where a finger comes down and lets every other gesture have it.

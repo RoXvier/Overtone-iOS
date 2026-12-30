@@ -105,7 +105,7 @@ struct Destination: View {
         case .songs: SongsView(title: L("songs"), tracks: library.resolve(library.index.songs))
         case .favourites: SongsView(title: L("favourites"), tracks: library.favourites)
         case .mostPlayed: SongsView(title: L("most_played"), tracks: library.mostPlayed)
-        case .recent: ScrollView { AlbumGrid(albums: Array(library.recentAlbums.prefix(60))).padding(20) }.background(Color.ground).navigationTitle(L("recently_added"))
+        case .recent: ScrollView { AlbumGrid(albums: Array(library.recentAlbums.prefix(60))).padding(20) }.background { Ambience() }.navigationTitle(L("recently_added"))
         case .playlists: PlaylistsView()
         case .album(let id): AlbumView(id: id)
         case .group(let k, let n): GroupView(kind: k, name: n)

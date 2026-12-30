@@ -13,3 +13,11 @@ iPhone_Duo+tall duo-p-imm player zh-Hans dark -coverStyle immersive
 iPhone_Duo+tall duo-p-whole player zh-Hans dark -coverStyle whole
 iPhone_Duo+halftall duo-hp-imm player zh-Hans dark -coverStyle immersive
 iPhone_Duo+halftall duo-hp-lyrics lyrics zh-Hans dark -coverStyle immersive
+iPhone_Duo+closed ui-c-home home zh-Hans dark
+iPhone_Duo+closed ui-c-home-l home zh-Hans light
+iPhone_Duo+closed ui-c-sources sources zh-Hans dark
+iPhone_Duo+closed ui-c-sound sound zh-Hans dark
+iPhone_Duo+closed ui-c-search search zh-Hans dark
+iPhone_Duo+closed ui-c-album album zh-Hans light
+iPhone_Duo+open ui-o-home home zh-Hans light
+iPhone_Duo+open ui-o-album album zh-Hans dark -layoutSplit side

@@ -9,8 +9,8 @@ struct SoundView: View {
     var body: some View {
         @Bindable var s = settings
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                Button { router.sheet = .output } label: { PathStrip() }.buttonStyle(.plain)
+            VStack(alignment: .leading, spacing: 14) {
+                Button { router.sheet = .output } label: { PathStrip().padding(18) }.buttonStyle(.plain).glassEffect(.regular.interactive(), in: .rect(cornerRadius: 28))
                 card { Toggle(isOn: $s.bitPerfect) { title(L("bypass"), L("bypass_short")) }.tint(Color.signal) }
                 VStack(alignment: .leading, spacing: 14) {
                     HStack { Text(L("equalizer")).font(.title2.weight(.semibold)); Spacer(); Toggle(L("equalizer"), isOn: $s.sound.enabled).labelsHidden().fixedSize().tint(Color.signal).padding(.trailing, 4) }
@@ -18,7 +18,7 @@ struct SoundView: View {
                     HStack { Text(L("preamp_db", settings.sound.effectivePreamp)).font(.footnote.weight(.semibold).monospacedDigit()).foregroundStyle(Color.quiet); Spacer(); if let i = pick, settings.sound.bands.indices.contains(i) { let b = settings.sound.bands[i]; Text("\(hz(b.freq)) · \(String(format: "%+.1f dB", b.gain)) · Q \(String(format: "%.2f", b.q))").font(.footnote.weight(.semibold).monospacedDigit()) } }
                     if let i = pick, settings.sound.bands.indices.contains(i) { BandEditor(band: $s.sound.bands[i]) { settings.sound.bands.remove(at: i); pick = nil } }
                     presets
-                }.opacity(settings.bitPerfect ? 0.45 : 1).disabled(settings.bitPerfect)
+                }.padding(18).panel().opacity(settings.bitPerfect ? 0.45 : 1).disabled(settings.bitPerfect)
                 VStack(spacing: 0) {
                     line { Toggle(isOn: $s.sound.crossfeed) { title(L("crossfeed"), L("crossfeed_text")) } }
                     if settings.sound.crossfeed { slider(L("amount"), Binding(get: { 13 - settings.sound.crossfeedDB }, set: { settings.sound.crossfeedDB = 13 - $0 }), 1...12, "") }
@@ -27,15 +27,15 @@ struct SoundView: View {
                     slider(L("stereo_width"), $s.sound.width, 0...2, String(format: "%.0f%%", settings.sound.width * 100))
                     line { Toggle(isOn: $s.sound.limiter) { title(L("limiter"), L("limiter_text")) } }
                     line { Toggle(isOn: $s.usePerDevice) { title(L("per_device"), player.output.route.name) } }
-                }.opacity(settings.bitPerfect ? 0.45 : 1).disabled(settings.bitPerfect)
+                }.padding(.horizontal, 18).padding(.vertical, 6).panel().opacity(settings.bitPerfect ? 0.45 : 1).disabled(settings.bitPerfect)
                 VStack(spacing: 0) {
                     line { HStack { title(L("loudness"), L("loudness_text")); Spacer(minLength: 8); Picker(L("loudness"), selection: $s.loudness) { ForEach(LoudnessMode.allCases, id: \.self) { Text(L("loudness_" + $0.rawValue)).tag($0) } }.labelsHidden().fixedSize().tint(.primary) } }
                     line { VStack(alignment: .leading, spacing: 6) { HStack { Text(L("crossfade")); Spacer(); Text(settings.crossfade == 0 ? L("gapless") : String(format: "%.0f s", settings.crossfade)).foregroundStyle(Color.quiet).monospacedDigit() }; Slider(value: $s.crossfade, in: 0...12, step: 1).tint(.primary).accessibilityLabel(L("crossfade")) } }
                     line { HStack { Text(L("speed")); Spacer(); Menu(times(settings.speed)) { SpeedPicker() }.tint(.primary) } }
-                }.font(.body.weight(.medium)).opacity(settings.bitPerfect ? 0.45 : 1).disabled(settings.bitPerfect)
+                }.font(.body.weight(.medium)).padding(.horizontal, 18).padding(.vertical, 6).panel().opacity(settings.bitPerfect ? 0.45 : 1).disabled(settings.bitPerfect)
             }.padding(20).frame(maxWidth: 720).frame(maxWidth: .infinity)
         }
-        .background(Color.ground).navigationTitle(L("sound")).toolbarTitleDisplayMode(sheet ? .inline : .inlineLarge)
+        .background { Ambience() }.navigationTitle(L("sound")).toolbarTitleDisplayMode(sheet ? .inline : .inlineLarge)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { Menu(L("more"), systemImage: "ellipsis") {
                 Button(L("import_eq"), systemImage: "square.and.arrow.down") { importing = .eq }
@@ -57,13 +57,13 @@ struct SoundView: View {
     private var presets: some View {
         ScrollView(.horizontal) { HStack(spacing: 8) { ForEach(Settings.builtIn + settings.presets) { p in
             let on = settings.sound.bands.map { [$0.freq, $0.gain, $0.q] } == p.bands.map { [$0.freq, $0.gain, $0.q] } && settings.sound.enabled
-            Button { apply(p) } label: { Text(p.title).font(.subheadline.weight(.semibold)).padding(.horizontal, 18).frame(height: 44).background(on ? Color.primary : Color.raised, in: Capsule()).foregroundStyle(on ? Color.ground : Color.primary) }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
+            Button { apply(p) } label: { Text(p.title).font(.subheadline.weight(.semibold)).padding(.horizontal, 18).frame(height: 44).background(on ? Color.primary : Color.primary.opacity(0.08), in: Capsule()).foregroundStyle(on ? Color.ground : Color.primary) }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
                 .contextMenu { if p.builtIn == nil { Button(L("delete"), systemImage: "trash", role: .destructive) { settings.presets.removeAll { $0.id == p.id } } } }
-        } } }.scrollIndicators(.hidden).scrollClipDisabled()
+        } } }.scrollIndicators(.hidden).clipShape(Capsule())
     }
     private func title(_ a: String, _ b: String) -> some View { VStack(alignment: .leading, spacing: 2) { Text(a).font(.body.weight(.medium)); if !b.isEmpty { Text(b).font(.footnote).foregroundStyle(Color.quiet) } } }
-    private func card<V: View>(@ViewBuilder _ v: () -> V) -> some View { v().padding(.horizontal, 18).padding(.vertical, 13).background(Color.raised, in: RoundedRectangle(cornerRadius: 24, style: .continuous)) }
-    private func line<V: View>(@ViewBuilder _ v: () -> V) -> some View { v().tint(Color.signal).padding(.vertical, 12).frame(minHeight: 54).overlay(alignment: .top) { Color.hair.frame(height: 1) } }
+    private func card<V: View>(@ViewBuilder _ v: () -> V) -> some View { v().padding(.horizontal, 18).padding(.vertical, 13).panel() }
+    private func line<V: View>(@ViewBuilder _ v: () -> V) -> some View { v().tint(Color.signal).padding(.vertical, 12).frame(minHeight: 54) }
     private func slider(_ t: String, _ v: Binding<Float>, _ r: ClosedRange<Float>, _ x: String) -> some View { line { VStack(alignment: .leading, spacing: 6) { HStack { Text(t).font(.body.weight(.medium)); Spacer(); Text(x).foregroundStyle(Color.quiet).monospacedDigit() }; Slider(value: v, in: r).tint(.primary).accessibilityLabel(t).accessibilityValue(x) } } }
 }
 func hz(_ f: Float) -> String { f >= 1000 ? String(format: f >= 10000 ? "%.0f kHz" : "%.4g kHz", (f / 1000 * 100).rounded() / 100) : String(format: "%.0f Hz", f) }
@@ -119,7 +119,7 @@ struct BandEditor: View {
             row(L("frequency"), Binding(get: { log10(band.freq) }, set: { band.freq = pow(10, $0).rounded() }), log10(20)...log10(20000), hz(band.freq))
             if band.type < 3 { row(L("gain"), $band.gain, -15...15, String(format: "%+.1f dB", band.gain)) }
             row("Q", Binding(get: { log10(band.q) }, set: { band.q = pow(10, $0) }), log10(0.1)...log10(12), String(format: "%.2f", band.q))
-        }.padding(14).background(Color.raised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }.padding(14).background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
     private func row(_ t: String, _ v: Binding<Float>, _ r: ClosedRange<Float>, _ s: String) -> some View { HStack { Text(t).font(.subheadline).frame(width: 74, alignment: .leading); Slider(value: v, in: r).tint(.primary).accessibilityLabel(t).accessibilityValue(s); Text(s).font(.footnote.monospacedDigit()).foregroundStyle(Color.quiet).frame(width: 74, alignment: .trailing) } }
 }
