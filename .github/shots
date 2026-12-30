@@ -1,16 +1,5 @@
-iPhone_18_Pro 18p-home home zh-Hans light
-iPhone_18_Pro 18p-home-d home zh-Hant dark
-iPhone_18_Pro 18p-player player zh-Hant light -coverStyle immersive
-iPhone_18_Pro 18p-whole player zh-Hans dark -coverStyle whole
-iPhone_18_Pro 18p-lyrics lyrics zh-Hans dark
-iPhone_18_Pro 18p-sources sources zh-Hans light
-iPhone_18_Pro 18p-sound sound en dark
-iPhone_18_Pro 18p-search search zh-Hans light
-iPhone_18_Pro 18p-xl home zh-Hans light:accessibility-large
-iPhone_18_Pro 18p-empty home zh-Hant dark -empty
 iPad_Pro_13-inch_(M5) pad-half player zh-Hans dark -coverStyle immersive
 iPad_Pro_13-inch_(M5) pad-side player zh-Hans light -layoutSplit side -coverStyle immersive
-iPad_Pro_13-inch_(M5) pad-full player zh-Hans dark -layoutFull YES -coverStyle immersive
-iPad_Pro_13-inch_(M5) land-player player zh-Hans light -frame 874x402 -coverStyle immersive
-iPad_Pro_13-inch_(M5) small-player player zh-Hans light -frame 375x667 -coverStyle immersive
-iPad_Pro_13-inch_(M5) small-home home en dark -frame 375x667
+iPad_Pro_13-inch_(M5) pad-land-half album zh-Hans light -frame 1000x720 -coverStyle immersive
+iPad_Pro_13-inch_(M5) pad-land-side player zh-Hans dark -frame 1000x720 -layoutSplit side -coverStyle whole
+iPad_Pro_13-inch_(M5) pad-land-full player zh-Hans dark -frame 1000x720 -layoutFull YES -coverStyle immersive

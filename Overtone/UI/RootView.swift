@@ -11,7 +11,7 @@ struct RootView: View {
         GeometryReader { g in
             // chosen by the room there is, never by the model
             let full = g.size.width + g.safeAreaInsets.leading + g.safeAreaInsets.trailing
-            let pages = hSize == .regular && g.size.width >= 820 && g.size.width > g.size.height && g.size.height >= 520, book = pages && Self.phone
+            let pages = hSize == .regular && g.size.width >= 820 && (g.size.width > g.size.height || g.size.width >= 1000) && g.size.height >= 520, book = pages && Self.phone
             // half folded, both parts get a half of their own; otherwise the pages may be a narrow column
             let half = router.split == .half || g.crease.map { $0.height > $0.width } == true, left = half ? full / 2 - g.safeAreaInsets.leading : Self.phone ? 316 : 380
             HStack(spacing: 0) {
