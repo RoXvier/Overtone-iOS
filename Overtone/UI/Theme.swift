@@ -109,14 +109,48 @@ enum Pane: Hashable { case library, sources, sound, search }
         var n = utsname(); uname(&n); let id = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? withUnsafeBytes(of: &n.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
         return UIDevice.current.userInterfaceIdiom == .phone && id != "iPhone19,4"
     }()
-    func open(_ r: Route) { playing = false; sheet = nil; if pane == .search { search.append(r) } else { pane = .library; library.append(r) } }
+    func open(_ r: Route) { playing = false; if wide { full = false; touched = false }; sheet = nil; if pane == .search { search.append(r) } else { pane = .library; library.append(r) } }
     func back() { if pane == .search { if !search.isEmpty { search.removeLast() } } else if !library.isEmpty { library.removeLast() } }
-    func showPlayer() { if !wide { withAnimation(.smooth(duration: 0.4)) { playing = true } } }
-    func hidePlayer() { withAnimation(.smooth(duration: 0.35)) { playing = false } }
+    // MARK: big screens: pages and player side by side, or the player alone
+    enum Split: String { case half, side }
+    private(set) var split = Split(rawValue: UserDefaults.standard.string(forKey: "layoutSplit") ?? "") ?? .half { didSet { UserDefaults.standard.set(split.rawValue, forKey: "layoutSplit") } }
+    private(set) var full = UserDefaults.standard.bool(forKey: "layoutFull") { didSet { UserDefaults.standard.set(full, forKey: "layoutFull") } }
+    /// Which half was touched last while both were there, and what was there before.
+    @ObservationIgnored var touched: Bool? = nil; @ObservationIgnored private var before = false
+    func arrange(_ s: Split?) { withAnimation(.smooth(duration: 0.4)) { if let s { split = s; full = false; playing = false; touched = true } else { full = true; playing = true } } }
+    /// iPhone Duo opens or closes, or turns: whoever was on the player finds the player again, and whoever was in the library the library.
+    func resize(wide w: Bool, music: Bool) {
+        guard w != wide else { return }; wide = w; var still = Transaction(); still.disablesAnimations = true
+        withTransaction(still) { if w { before = playing; touched = nil; playing = full && music } else { playing = music && (playing || touched ?? before) } }
+    }
+    func showPlayer() { if !wide || full { withAnimation(.smooth(duration: 0.4)) { playing = true } } }
+    func hidePlayer() { withAnimation(.smooth(duration: 0.35)) { playing = false; if wide { full = false; touched = nil; before = false } } }
 }
 
 struct EmptyNote: View { let icon: String, title: String; var text = ""; var body: some View { ContentUnavailableView { Label(title, systemImage: icon) } description: { if !text.isEmpty { Text(text) } } } }
 
 extension View {
     @ViewBuilder func plainList() -> some View { listStyle(.plain).scrollContentBackground(.hidden).background(Color.ground) }
+}
+
+/// Notices where a finger comes down and lets every other gesture have it.
+struct TouchWatch: UIGestureRecognizerRepresentable {
+    let seen: (CGPoint) -> Void
+    final class Watch: UIGestureRecognizer {
+        var seen: ((CGPoint) -> Void)?
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) { if let t = touches.first { seen?(t.location(in: nil)) }; state = .failed }
+    }
+    func makeUIGestureRecognizer(context: Context) -> Watch { let w = Watch(); w.cancelsTouchesInView = false; w.delaysTouchesEnded = false; w.seen = seen; return w }
+    func updateUIGestureRecognizer(_ w: Watch, context: Context) { w.seen = seen }
+}
+
+extension GeometryProxy {
+    /// The crease of a half folded iPhone Duo, in this view. Nothing while the phone is flat or closed.
+    @MainActor var crease: CGRect? {
+        if let c = Demo.crease, let s = Demo.size { let f = frame(in: .global), w = UIScreen.main.bounds; return c ? CGRect(x: w.midX - 20 - f.minX, y: w.midY - s.height / 2 - f.minY, width: 40, height: s.height) : CGRect(x: w.midX - s.width / 2 - f.minX, y: w.midY - 20 - f.minY, width: s.width, height: 40) }
+        #if !OLD_SDK
+        if #available(iOS 27.1, *) { return reservedRegions(kind: .division).first { $0.isActive }?.frame }
+        #endif
+        return nil
+    }
 }

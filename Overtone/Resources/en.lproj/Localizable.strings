@@ -57,6 +57,8 @@
 "converted_n" = "Converted %ld songs";
 "converting_n" = "Converting %ld of %ld";
 "copy_open" = "Copy Code and Open Page";
+"cover_immersive" = "Immersive Cover";
+"cover_whole" = "Framed Cover";
 "create" = "Create";
 "crossfade" = "Crossfade";
 "crossfeed" = "Crossfeed";
@@ -190,6 +192,10 @@
 "keep" = "Keep Original";
 "keep_awake" = "Keep Screen On While Playing";
 "language" = "Language";
+"layout" = "Layout";
+"layout_full" = "Full-Screen Player";
+"layout_half" = "Half and Half";
+"layout_side" = "Sidebar";
 "left" = "Left";
 "library" = "Library";
 "licences" = "Licences";

@@ -57,6 +57,8 @@ converted	Converted	已转换	已轉換	已轉換
 converted_n	Converted %ld songs	已转换 %ld 首	已轉換 %ld 首	已轉換 %ld 首
 converting_n	Converting %ld of %ld	正在转换第 %ld 首，共 %ld 首	轉換緊第 %ld 首，共 %ld 首	正在轉換第 %ld 首，共 %ld 首
 copy_open	Copy Code and Open Page	复制授权码并打开网页	複製授權碼並打開網頁	複製授權碼並開啟網頁
+cover_immersive	Immersive Cover	沉浸式封面	沉浸式封面	沉浸式封面
+cover_whole	Framed Cover	完整封面	完整封面	完整封面
 create	Create	创建	建立	建立
 crossfade	Crossfade	交叉淡化	交叉淡化	交叉淡化
 crossfeed	Crossfeed	交叉馈送	交叉饋送	交叉饋送
@@ -190,6 +192,10 @@ just_added	just added	刚刚加入	啱啱加入	剛剛加入
 keep	Keep Original	保持原样	保持原樣	保持原樣
 keep_awake	Keep Screen On While Playing	播放时屏幕常亮	播放時螢幕長開	播放時螢幕恆亮
 language	Language	语言	語言	語言
+layout	Layout	布局	佈局	版面
+layout_full	Full-Screen Player	全屏播放	全螢幕播放	全螢幕播放
+layout_half	Half and Half	一半一半	一半一半	一半一半
+layout_side	Sidebar	侧栏	側欄	側欄
 left	Left	左	左	左
 library	Library	资料库	資料庫	資料庫
 licences	Licences	开源许可	開源授權	開源授權

@@ -9,25 +9,27 @@ struct RootView: View {
     var body: some View {
         @Bindable var router = router
         GeometryReader { g in
-            // three arrangements, chosen by the room there is, never by the model
-            let regular = hSize == .regular, halves = regular && g.size.width >= 820 && g.size.width < 1000 && g.size.width > g.size.height && g.size.height >= 520, side = regular && g.size.width >= 1000
-            // iPhone Duo, opened: tabs and buttons keep the place they have when it is closed, along the right edge, so both pages live inside each tab
-            let pages = halves || side, book = halves && Self.phone, half = (g.size.width + g.safeAreaInsets.leading + g.safeAreaInsets.trailing) / 2
+            // chosen by the room there is, never by the model
+            let full = g.size.width + g.safeAreaInsets.leading + g.safeAreaInsets.trailing
+            let pages = hSize == .regular && g.size.width >= 820 && g.size.width > g.size.height && g.size.height >= 520, book = pages && Self.phone
+            // half folded, both parts get a half of their own; otherwise the pages may be a narrow column
+            let half = router.split == .half || g.crease.map { $0.height > $0.width } == true, left = half ? full / 2 - g.safeAreaInsets.leading : Self.phone ? 316 : 380
             HStack(spacing: 0) {
                 TabView(selection: $router.pane) {
-                    Tab(L("library"), systemImage: "books.vertical", value: Pane.library) { Book(on: book, tab: .library, left: half - g.safeAreaInsets.leading) { Shell(path: $router.library) { LibraryHome() } } }
-                    Tab(L("sources"), systemImage: "externaldrive.connected.to.line.below", value: Pane.sources) { Book(on: book, tab: .sources, left: half - g.safeAreaInsets.leading) { Shell(path: $router.sources) { SourcesView() } } }
-                    Tab(L("sound"), systemImage: "slider.vertical.3", value: Pane.sound) { Book(on: book, tab: .sound, left: half - g.safeAreaInsets.leading) { Shell(path: .constant(NavigationPath())) { SoundView() } } }
-                    Tab(value: Pane.search, role: .search) { Book(on: book, tab: .search, left: half - g.safeAreaInsets.leading) { Shell(path: $router.search) { SearchView() } } }
+                    Tab(L("library"), systemImage: "books.vertical", value: Pane.library) { Book(on: book, tab: .library, left: left) { Shell(path: $router.library) { LibraryHome() } } }
+                    Tab(L("sources"), systemImage: "externaldrive.connected.to.line.below", value: Pane.sources) { Book(on: book, tab: .sources, left: left) { Shell(path: $router.sources) { SourcesView() } } }
+                    Tab(L("sound"), systemImage: "slider.vertical.3", value: Pane.sound) { Book(on: book, tab: .sound, left: left) { Shell(path: .constant(NavigationPath())) { SoundView() } } }
+                    Tab(value: Pane.search, role: .search) { Book(on: book, tab: .search, left: left) { Shell(path: $router.search) { SearchView() } } }
                 }
                 .modifier(TabLook()).tabBarMinimizeBehavior(.onScrollDown)
                 .modifier(Accessory(on: !pages && player.current != nil, zoom: zoom, scheme: scheme))
-                .environment(\.horizontalSizeClass, halves && !Self.phone ? .compact : hSize)
-                // two pages like an open book: exactly half each, so the seam of iPhone Duo falls between them
+                .environment(\.horizontalSizeClass, pages && !Self.phone && left < 600 ? .compact : hSize)
+                .frame(width: pages && !book ? left : nil)
                 // never an inspector: iOS turns that into a sheet of its own when the window gets narrow, over whatever is there
-                if pages && !book { NowPlayingView(pane: true).frame(width: halves ? half - g.safeAreaInsets.trailing : 372) }
+                if pages && !book { if router.playing { Color.ground.ignoresSafeArea() } else { NowPlayingView(pane: true) } }
             }
-            .onChange(of: pages, initial: true) { _, w in router.wide = w; if w { var still = Transaction(); still.disablesAnimations = true; withTransaction(still) { router.playing = false } } }
+            .simultaneousGesture(TouchWatch { p in if pages, !router.playing { router.touched = p.x > g.frame(in: .global).minX + left } })
+            .onChange(of: pages, initial: true) { _, w in router.resize(wide: w, music: player.current != nil) }
             // Both displays of iPhone Duo are much squarer than any other iPhone's
             .onChange(of: [g.size.width, g.size.height, g.safeAreaInsets.leading, g.safeAreaInsets.trailing, g.safeAreaInsets.top, g.safeAreaInsets.bottom], initial: true) { _, v in
                 let w = v[0] + v[2] + v[3], h = v[1] + v[4] + v[5]; if w > 0, h > 0, max(w, h) < min(w, h) * 1.6 { router.square = true }
@@ -52,15 +54,15 @@ struct RootView: View {
 /// A phone has tabs and nothing else; an iPad may turn them into a sidebar.
 private struct TabLook: ViewModifier { func body(content: Content) -> some View { if RootView.phone { content.tabViewStyle(.tabBarOnly) } else { content.tabViewStyle(.sidebarAdaptable) } } }
 
-/// The opened book: the right page is exactly what the closed iPhone Duo shows, tabs and buttons included, and the player joins it on the left.
+/// The opened book: pages on the left, the player on the right, and the tabs keep the edge they have when iPhone Duo is closed.
 private struct Book<Content: View>: View {
     let on: Bool, tab: Pane, left: CGFloat; @ViewBuilder var content: () -> Content
     @Environment(Router.self) private var router; @Environment(\.horizontalSizeClass) private var hSize
     var body: some View {
         HStack(spacing: 0) {
-            if on { Group { if router.pane == tab { NowPlayingView(pane: true, page: true) } else { Tone.plain.color.ignoresSafeArea() } }.frame(width: left) }
-            content().environment(\.horizontalSizeClass, on ? .compact : hSize)
-        }
+            content().environment(\.horizontalSizeClass, on ? .compact : hSize).frame(width: on ? left : nil)
+            if on { if router.pane == tab, !router.playing { NowPlayingView(pane: true, page: true) } else { Color.ground.ignoresSafeArea() } }
+        }.background { if on { Color.ground.ignoresSafeArea() } }
     }
 }
 

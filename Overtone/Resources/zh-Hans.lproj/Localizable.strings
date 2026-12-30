@@ -57,6 +57,8 @@
 "converted_n" = "已转换 %ld 首";
 "converting_n" = "正在转换第 %ld 首，共 %ld 首";
 "copy_open" = "复制授权码并打开网页";
+"cover_immersive" = "沉浸式封面";
+"cover_whole" = "完整封面";
 "create" = "创建";
 "crossfade" = "交叉淡化";
 "crossfeed" = "交叉馈送";
@@ -190,6 +192,10 @@
 "keep" = "保持原样";
 "keep_awake" = "播放时屏幕常亮";
 "language" = "语言";
+"layout" = "布局";
+"layout_full" = "全屏播放";
+"layout_half" = "一半一半";
+"layout_side" = "侧栏";
 "left" = "左";
 "library" = "资料库";
 "licences" = "开源许可";

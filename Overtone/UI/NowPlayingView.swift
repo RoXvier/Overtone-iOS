@@ -1,18 +1,20 @@
 import SwiftUI
 import AVKit
+import CoreImage
 import Accelerate
 
 struct NowPlayingView: View {
     enum Mode: String { case art, lyrics, spectrum }
-    let pane: Bool; var page = false   // `page`: the left page of an opened iPhone Duo, with buttons of its own, because the system would lay them across the fold
+    let pane: Bool; var page = false   // `page`: beside the pages of an opened iPhone Duo, with buttons of its own, because the edge belongs to the tabs there
     @Environment(Player.self) private var player; @Environment(Library.self) private var library; @Environment(Router.self) private var router
     @AppStorage("playerMode") private var mode = Mode.art
+    @AppStorage("coverStyle") private var style = CoverStyle.immersive
     @State private var tone = Tone.plain
     @State private var cover: Cover? = nil
 
     var body: some View {
         Group {
-            if page { if let t = player.current { leftPage(t) } else { idle } }
+            if page { Group { if let t = player.current { content(t) } else { idle } }.clipped().ignoresSafeArea(.container, edges: .vertical) }
             else {
                 NavigationStack {
                     Group { if let t = player.current { content(t) } else { idle } }.toolbar { bars }.toolbarTitleDisplayMode(.inline)
@@ -33,37 +35,25 @@ struct NowPlayingView: View {
 
     private func content(_ t: Track) -> some View {
         GeometryReader { g in
-            let i = g.safeAreaInsets, w = g.size.width + i.leading + i.trailing, wide = Self.across(CGSize(width: w, height: g.size.height + i.top + i.bottom))
-            ZStack {
-                Backdrop(track: t, cover: cover, tone: tone, hidden: mode != .art, wide: wide).ignoresSafeArea()
-                if max(i.leading, i.trailing) >= 80 { column(i.leading > i.trailing, max(i.leading, i.trailing)) }
-                Halves(first: wide ? w / 2 - i.leading : nil, fold: !pane) { upper(t) } lower: { Controls(track: t, tone: tone) }
-            }
+            let i = g.safeAreaInsets, row: CGFloat = page ? 46 + Self.edge + 4 : 0
+            let e = page ? EdgeInsets(top: Self.edge, leading: 0, bottom: row, trailing: 0) : i
+            let s = Stage(size: page ? g.size : CGSize(width: g.size.width + i.leading + i.trailing, height: g.size.height + i.top + i.bottom), insets: e, crease: g.crease.map { page ? $0 : $0.offsetBy(dx: i.leading, dy: i.top) }, style: style)
+            let o = page ? .zero : CGPoint(x: i.leading, y: i.top)
+            ZStack(alignment: .topLeading) {
+                Backdrop(cover: cover, tone: tone, hidden: mode != .art, frame: s.cover, size: s.size, style: style).offset(x: -o.x, y: -o.y)
+                upper(t).frame(width: s.first.width, height: s.first.height).offset(x: s.first.minX - o.x, y: s.first.minY - o.y)
+                Controls(track: t, tone: tone).frame(width: s.second.width, height: s.second.height).offset(x: s.second.minX - o.x, y: s.second.minY - o.y)
+                if page {
+                    HStack(spacing: 0) { modes; styleButton; LayoutMenu(); Menu(L("more"), systemImage: "ellipsis") { more(t) } }.labelStyle(.iconOnly).buttonStyle(PageButton(width: min(50, (s.second.width - 24) / 7))).dynamicTypeSize(...DynamicTypeSize.xLarge).glassEffect(.regular, in: .capsule)
+                        .frame(width: s.second.width, height: row, alignment: .top).offset(x: s.second.minX, y: s.size.height - row)
+                }
+            }.frame(width: g.size.width, height: g.size.height, alignment: .topLeading)
         }
         .foregroundStyle(tone.ink).tint(tone.ink)
     }
-    /// iPhone Duo stacks the clock and all buttons along one edge. The picture fades into its ground there, so they stay readable over any cover.
-    private func column(_ leading: Bool, _ w: CGFloat) -> some View {
-        let ease: [(CGFloat, Double)] = [(0, 0), (0.15, 0.08), (0.3, 0.32), (0.45, 0.66), (0.6, 0.86), (1, 1)]
-        return LinearGradient(stops: ease.map { Gradient.Stop(color: tone.color.opacity($0.1), location: $0.0) }, startPoint: leading ? .trailing : .leading, endPoint: leading ? .leading : .trailing)
-            .frame(width: w * 2).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: leading ? .leading : .trailing).ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
-    }
-    /// Side by side in anything wider than tall, as long as both parts get the width the controls need.
-    static func across(_ s: CGSize) -> Bool { s.width > s.height && s.width >= 640 }
-
-    private static let edge: CGFloat = 25   // the same distance from top and bottom as the bars on the right page
-    private func leftPage(_ t: Track) -> some View {
-        ZStack {
-            Backdrop(track: t, cover: cover, tone: tone, hidden: mode != .art, wide: false).ignoresSafeArea()
-            VStack(spacing: 0) {
-                Color.clear.frame(height: Self.edge); Halves { upper(t).padding(.top, mode == .art ? 0 : 46) } lower: { Controls(track: t, tone: tone) }
-                HStack(spacing: 2) { modes }.labelStyle(.iconOnly).buttonStyle(PageButton()).dynamicTypeSize(...DynamicTypeSize.xLarge).glassEffect(.regular, in: .capsule).padding(.bottom, Self.edge).padding(.top, 6)
-            }.ignoresSafeArea(.container, edges: .vertical)
-        }
-        .overlay(alignment: .topTrailing) { Menu(L("more"), systemImage: "ellipsis") { more(t) }.labelStyle(.iconOnly).buttonStyle(PageButton(width: 46)).dynamicTypeSize(...DynamicTypeSize.xLarge).glassEffect(.regular.interactive(), in: .circle).padding(.top, Self.edge).padding(.trailing, 20).ignoresSafeArea(.container, edges: .vertical) }
-        .foregroundStyle(tone.ink).tint(tone.ink)
-    }
-    private struct PageButton: ButtonStyle { var width: CGFloat = 52; func makeBody(configuration c: Configuration) -> some View { c.label.font(.body.weight(.medium)).frame(width: width, height: 46).contentShape(Rectangle()).opacity(c.isPressed ? 0.5 : 1) } }
+    private static let edge: CGFloat = 25   // the same distance from top and bottom as the bars of the system
+    private struct PageButton: ButtonStyle { var width: CGFloat = 50; func makeBody(configuration c: Configuration) -> some View { c.label.font(.body.weight(.medium)).frame(width: width, height: 46).contentShape(Rectangle()).opacity(c.isPressed ? 0.5 : 1) } }
+    private var styleButton: some View { Button(style == .immersive ? L("cover_whole") : L("cover_immersive"), systemImage: style == .immersive ? "photo.artframe" : "photo.fill") { withAnimation(.smooth(duration: 0.4)) { style = style == .immersive ? .whole : .immersive; mode = .art } } }
 
     @ViewBuilder private func upper(_ t: Track) -> some View {
         switch mode {
@@ -76,6 +66,8 @@ struct NowPlayingView: View {
     @ToolbarContentBuilder private var bars: some ToolbarContent {
         if !pane { ToolbarItem(placement: .topBarLeading) { Button(L("close"), systemImage: "chevron.down") { router.hidePlayer() } } }
         if let t = player.current {
+            ToolbarItem(placement: .topBarTrailing) { styleButton }
+            if router.wide { ToolbarItem(placement: .topBarTrailing) { LayoutMenu() } }
             extras(t)
             ToolbarItemGroup(placement: .bottomBar) { modes }
         }
@@ -100,60 +92,90 @@ struct NowPlayingView: View {
     @ViewBuilder private var modes: some View {
         Button(L("lyrics"), systemImage: mode == .lyrics ? "quote.bubble.fill" : "quote.bubble") { flip(.lyrics) }
         Button(L("spectrum"), systemImage: mode == .spectrum ? "waveform.circle.fill" : "waveform") { flip(.spectrum) }
-        Button(L("equalizer"), systemImage: "slider.vertical.3") { router.sheet = .eq }
+        if !page { Button(L("equalizer"), systemImage: "slider.vertical.3") { router.sheet = .eq } }   // beside the pages it is in the tabs
         Button(L("output"), systemImage: "airplay.audio") { router.sheet = .output }
         Button(L("queue"), systemImage: "list.bullet") { router.sheet = .queue }
     }
     private func flip(_ m: Mode) { withAnimation(.smooth(duration: 0.3)) { mode = mode == m ? .art : m } }
 }
 
-/// Two parts: one above the other in equal halves, or side by side with `first` as the width of the first one.
-/// On an opened iPhone Duo held upright the system keeps the seam on the fold. It drops the second part where both do not fit, so it is only asked where they do.
-struct Halves<A: View, B: View>: View {
-    var first: CGFloat? = nil, fold = false; @ViewBuilder var upper: () -> A; @ViewBuilder var lower: () -> B
+enum CoverStyle: String { case immersive, whole }
+
+/// Pages and player, half and half or with a narrow column of pages, or the player alone.
+struct LayoutMenu: View {
+    @Environment(Router.self) private var router
     var body: some View {
-        #if OLD_SDK
-        plain
-        #else
-        if #available(iOS 27.1, *), fold, first == nil { GeometryReader { g in if g.size.height >= 560 { ArrangementView { upper().frame(maxWidth: .infinity, maxHeight: .infinity) } secondary: { lower().frame(maxWidth: .infinity, maxHeight: .infinity) }.arrangementViewStyle(.split) } else { plain } } }
-        else { plain }
-        #endif
-    }
-    private var plain: some View {
-        let l = first != nil ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
-        return l { upper().frame(width: first).frame(maxWidth: first ?? .infinity, maxHeight: .infinity); lower().frame(maxWidth: .infinity, maxHeight: .infinity) }
+        let now = router.playing ? 2 : router.split == .half ? 0 : 1
+        Menu(L("layout"), systemImage: ["rectangle.split.2x1", "sidebar.left", "rectangle.fill"][now]) {
+            Picker(L("layout"), selection: Binding(get: { now }, set: { router.arrange($0 == 0 ? .half : $0 == 1 ? .side : nil) })) {
+                Label(L("layout_half"), systemImage: "rectangle.split.2x1").tag(0); Label(L("layout_side"), systemImage: "sidebar.left").tag(1); Label(L("layout_full"), systemImage: "rectangle.fill").tag(2)
+            }.pickerStyle(.inline)
+        }
     }
 }
 
-/// The cover runs edge to edge and dissolves into its own ground colour, so text never sits on the picture.
-struct Backdrop: View {
-    let track: Track; let cover: Cover?; let tone: Tone; let hidden: Bool, wide: Bool
-    @State private var tall: UIImage? = nil; @State private var tallFor = ""
-    var body: some View {
-        GeometryReader { g in
-            ZStack(alignment: .topLeading) {
-                tone.color
-                if let c = cover {
-                    Group {
-                        if wide { Image(uiImage: c.image).resizable().scaledToFill().frame(width: g.size.width / 2, height: g.size.height).clipped() }
-                        else if c.generated { if let t = tall, tallFor == key(g.size) { Image(uiImage: t).resizable().frame(width: g.size.width, height: g.size.height) } }
-                        else {
-                            let side = max(g.size.width, min(g.size.height * 0.56, g.size.width * 1.1))
-                            Image(uiImage: c.image).resizable().scaledToFill().frame(width: g.size.width, height: side).clipped()
-                                .mask { LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.62), .init(color: .clear, location: 0.98)], startPoint: .top, endPoint: .bottom) }
-                        }
-                    }.opacity(hidden ? 0 : 1)
-                }
-            }
-            .task(id: key(g.size) + (cover?.generated == true ? "g" : "")) {
-                guard let c = cover, c.generated, !wide, g.size.width > 50 else { return }
-                let k = key(g.size), seed = track.album.isEmpty ? track.displayTitle : track.album, w = Int(g.size.width * 1.6), h = Int(g.size.height * 1.6)
-                let i = await Task.detached(priority: .userInitiated) { Chladni.render(seed, width: w, height: h, flow: true).image }.value
-                if !Task.isCancelled { tall = i; tallFor = k }
-            }
-        }.animation(.smooth(duration: 0.35), value: hidden).accessibilityHidden(true)
+/// Where the cover, what may take its place, and the controls go. The cover is always there as a whole, whatever the shape of the screen, and nothing lies on the crease.
+struct Stage {
+    let size: CGSize; var cover = CGRect.zero, first = CGRect.zero, second = CGRect.zero
+    init(size z: CGSize, insets: EdgeInsets, crease: CGRect?, style: CoverStyle) {
+        size = z; var l = insets.leading, r = insets.trailing; let t = insets.top, b = insets.bottom, whole = style == .whole
+        var fold: CGRect? = nil
+        if let c = crease {
+            let upright = c.height > c.width, at = upright ? c.midX / max(1, z.width) : c.midY / max(1, z.height)
+            if at > 0.25, at < 0.75 { fold = c } else if upright { if at <= 0.25 { l = max(l, c.maxX) } else { r = max(r, z.width - c.minX) } }   // along an edge it only takes some room
+        }
+        let across = fold.map { $0.height > $0.width } ?? (z.width > z.height && z.width >= 640)
+        if across {
+            let room = z.width - l - r, need: CGFloat = room > 760 ? 350 : 296, high = whole ? z.height - max(t, 20) - max(b, 20) : z.height
+            var s = min(high, room - need - (whole ? 24 : 0)); if let f = fold { s = min(high, f.minX - l - (whole ? 40 : 0)) }
+            s = max(80, s); let edge = fold?.minX ?? l + s + (whole ? 24 : 0)
+            cover = CGRect(x: whole || fold != nil ? l + (edge - l - s) / 2 + (whole && fold == nil ? 12 : 0) : l, y: (z.height - s) / 2, width: s, height: s)
+            first = CGRect(x: l, y: t, width: edge - l, height: z.height - t - b); let x = fold?.maxX ?? edge
+            second = CGRect(x: x, y: t, width: z.width - r - x, height: z.height - t - b)
+        } else {
+            let room = z.width - l - r, top = whole ? max(t, 16) + 6 : 0, need: CGFloat = z.height < 720 ? 232 : 300
+            var s = min(room - (whole ? 48 : 0), z.height - b - need - top - (whole ? 6 : 0)); if let f = fold { s = min(room - (whole ? 48 : 0), f.minY - top - (whole ? 6 : 0)) }
+            s = max(80, s); let edge = fold?.minY ?? top + s + (whole ? 6 : 0)
+            cover = CGRect(x: l + (room - s) / 2, y: fold != nil ? top + (edge - top - s) / 2 : top, width: s, height: s)
+            first = CGRect(x: l, y: t, width: room, height: max(40, edge - t)); let y = fold?.maxY ?? edge
+            second = CGRect(x: l, y: y, width: room, height: max(100, z.height - b - y))
+        }
     }
-    private func key(_ s: CGSize) -> String { "\(track.albumKey)|\(track.album.isEmpty ? track.displayTitle : "")|\(Int(s.width))x\(Int(s.height))" }
+}
+
+/// The whole cover, either melting into the colours it throws on everything around it, or as a clean square on its ground.
+struct Backdrop: View {
+    let cover: Cover?; let tone: Tone; let hidden: Bool; let frame: CGRect, size: CGSize, style: CoverStyle
+    @State private var glow: UIImage? = nil; @State private var glowOf: ObjectIdentifier? = nil
+    var body: some View {
+        let clear = style == .whole
+        ZStack(alignment: .topLeading) {
+            tone.color
+            if let c = cover {
+                if !clear, let glow, glowOf == ObjectIdentifier(c.image) { Image(uiImage: glow).resizable().interpolation(.high).frame(width: frame.width * 2, height: frame.height * 2).offset(x: frame.minX - frame.width / 2, y: frame.minY - frame.height / 2).opacity(hidden ? 0 : 1) }
+                Image(uiImage: c.image).resizable().interpolation(.high).aspectRatio(contentMode: .fit).frame(width: frame.width, height: frame.height)
+                    .clipShape(RoundedRectangle(cornerRadius: clear ? 14 : 0, style: .continuous)).mask { edges(clear) }.offset(x: frame.minX, y: frame.minY).opacity(hidden ? 0 : 1)
+            }
+        }
+        .frame(width: size.width, height: size.height, alignment: .topLeading).clipped().animation(.smooth(duration: 0.35), value: hidden).accessibilityHidden(true).allowsHitTesting(false)
+        .task(id: cover.map { ObjectIdentifier($0.image) }) {
+            guard let i = cover?.image else { return }; let ground = UIColor(tone.color)
+            let g = await Task.detached(priority: .userInitiated) { Self.glow(i, ground) }.value; if !Task.isCancelled { glow = g; glowOf = ObjectIdentifier(i) }
+        }
+    }
+    /// Only the outermost rim gives way, and only where the picture does not end with the screen.
+    private func edges(_ clear: Bool) -> some View {
+        let k = clear ? 0 : 0.035, a = frame.minX > 1 ? k : 0, b = frame.maxX < size.width - 1 ? k : 0, c = frame.minY > 1 ? k : 0, d = frame.maxY < size.height - 1 ? k : 0
+        return LinearGradient(stops: [.init(color: a > 0 ? .clear : .black, location: 0), .init(color: .black, location: a), .init(color: .black, location: 1 - b), .init(color: b > 0 ? .clear : .black, location: 1)], startPoint: .leading, endPoint: .trailing)
+            .mask { LinearGradient(stops: [.init(color: c > 0 ? .clear : .black, location: 0), .init(color: .black, location: c), .init(color: .black, location: 1 - d), .init(color: d > 0 ? .clear : .black, location: 1)], startPoint: .top, endPoint: .bottom) }
+    }
+    /// The cover, small and far out of focus, in the middle of twice its size of ground. Large on screen this is a soft light around it.
+    nonisolated private static func glow(_ i: UIImage, _ ground: UIColor) -> UIImage? {
+        let n: CGFloat = 128, f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true
+        let small = UIGraphicsImageRenderer(size: CGSize(width: n, height: n), format: f).image { c in ground.setFill(); c.fill(CGRect(x: 0, y: 0, width: n, height: n)); i.draw(in: CGRect(x: n / 4, y: n / 4, width: n / 2, height: n / 2)) }
+        guard let x = CIImage(image: small) else { return nil }
+        guard let o = CIContext().createCGImage(x.clampedToExtent().applyingGaussianBlur(sigma: 7).cropped(to: x.extent), from: x.extent) else { return nil }; return UIImage(cgImage: o)
+    }
 }
 
 struct Controls: View {
@@ -161,34 +183,34 @@ struct Controls: View {
     @Environment(Player.self) private var player; @Environment(Library.self) private var library; @Environment(Router.self) private var router; @Environment(Settings.self) private var settings; @Environment(\.dynamicTypeSize) private var type
     var body: some View {
         GeometryReader { g in
-            let narrow = g.size.width < 360, tight = g.size.height < 330 || narrow
+            let narrow = g.size.width < 360, slim = g.size.width < 320, tight = g.size.height < 330 || narrow
             VStack(spacing: tight ? 10 : 16) {
                 Spacer(minLength: 0)
                 HStack(alignment: .bottom, spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(track.displayTitle).font(.wide(tight ? 26 : 31, relativeTo: .title)).lineLimit(2).minimumScaleFactor(0.75)
+                        Text(track.displayTitle).font(.wide(tight ? 26 : 31, relativeTo: .title)).lineLimit(g.size.height < 250 ? 1 : 2).minimumScaleFactor(0.75)
                         Text(settings.subtitleFormat.isEmpty ? [track.displayArtist, track.album].filter { !$0.isEmpty }.joined(separator: " · ") : TitleFormat(source: settings.subtitleFormat).render(track)).font(.callout.weight(.medium)).lineLimit(1)
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     let fav = library.stat(track.id).fav
                     Button { library.toggleFav(track) } label: { Image(systemName: fav ? "star.fill" : "star").font(.title3.weight(.semibold)).frame(width: 44, height: 44) }.accessibilityLabel(fav ? L("unfavourite") : L("favourite"))
                 }
                 Scrubber(ink: tone.ink, height: tight ? 40 : 54)
-                transport(tight)
+                transport(tight, slim)
                 if g.size.height > (type > .large ? 310 : 278) { signal }
                 Spacer(minLength: 0).frame(maxHeight: tight ? 4 : 14)
             }
-            .buttonStyle(.plain).dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(.horizontal, narrow ? 16 : 24).frame(maxWidth: 560).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .buttonStyle(.plain).dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(.horizontal, slim ? 12 : narrow ? 16 : 24).frame(maxWidth: 560).frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
-    private func transport(_ tight: Bool) -> some View {
+    private func transport(_ tight: Bool, _ slim: Bool) -> some View {
         HStack {
             Button { player.toggleShuffle() } label: { Image(systemName: "shuffle").font(.body.weight(.semibold)).opacity(player.shuffle ? 1 : 0.62).frame(width: 44, height: 44).overlay(alignment: .bottom) { if player.shuffle { Circle().frame(width: 4, height: 4) } } }.accessibilityLabel(L("shuffle")).accessibilityValue(player.shuffle ? L("on") : L("off"))
             Spacer(minLength: 4)
             GlassEffectContainer(spacing: 10) {
-                HStack(spacing: 12) {
-                    glass("backward.fill", tight ? 54 : 62, 0.36, L("previous")) { player.previous() }
+                HStack(spacing: slim ? 6 : 12) {
+                    glass("backward.fill", slim ? 50 : tight ? 54 : 62, 0.36, L("previous")) { player.previous() }
                     glass(player.isPlaying ? "pause.fill" : "play.fill", tight ? 68 : 80, 0.4, player.isPlaying ? L("pause") : L("play")) { player.toggle() }
-                    glass("forward.fill", tight ? 54 : 62, 0.36, L("next")) { player.next() }
+                    glass("forward.fill", slim ? 50 : tight ? 54 : 62, 0.36, L("next")) { player.next() }
                 }
             }
             Spacer(minLength: 4)

@@ -1,4 +1,15 @@
-iPhone_18_Pro 18p-output output zh-Hant dark
-iPhone_18_Pro 18p-output-en output en light
-iPhone_18_Pro 18p-sound sound zh-Hans dark
-iPhone_18_Pro 18p-player player zh-Hant light
+iPhone_Duo+closed duo-c-imm player zh-Hans dark -coverStyle immersive
+iPhone_Duo+closed duo-c-whole player zh-Hans dark -coverStyle whole
+iPhone_Duo+land duo-l-imm player zh-Hans dark -coverStyle immersive
+iPhone_Duo+land duo-l-whole player zh-Hans dark -coverStyle whole
+iPhone_Duo+open duo-o-half player zh-Hans dark -coverStyle immersive
+iPhone_Duo+open duo-o-half-whole player zh-Hans light -coverStyle whole
+iPhone_Duo+open duo-o-side player zh-Hans dark -coverStyle immersive -layoutSplit side
+iPhone_Duo+open duo-o-full player zh-Hans dark -coverStyle immersive -layoutFull YES
+iPhone_Duo+open duo-o-full-whole player zh-Hans dark -coverStyle whole -layoutFull YES
+iPhone_Duo+half duo-h-side player zh-Hans dark -coverStyle immersive -layoutSplit side
+iPhone_Duo+half duo-h-full player zh-Hans dark -coverStyle immersive -layoutFull YES
+iPhone_Duo+tall duo-p-imm player zh-Hans dark -coverStyle immersive
+iPhone_Duo+tall duo-p-whole player zh-Hans dark -coverStyle whole
+iPhone_Duo+halftall duo-hp-imm player zh-Hans dark -coverStyle immersive
+iPhone_Duo+halftall duo-hp-lyrics lyrics zh-Hans dark -coverStyle immersive

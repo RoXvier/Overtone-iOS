@@ -57,6 +57,8 @@
 "converted_n" = "已轉換 %ld 首";
 "converting_n" = "正在轉換第 %ld 首，共 %ld 首";
 "copy_open" = "複製授權碼並開啟網頁";
+"cover_immersive" = "沉浸式封面";
+"cover_whole" = "完整封面";
 "create" = "建立";
 "crossfade" = "交叉淡化";
 "crossfeed" = "交叉饋送";
@@ -190,6 +192,10 @@
 "keep" = "保持原樣";
 "keep_awake" = "播放時螢幕恆亮";
 "language" = "語言";
+"layout" = "版面";
+"layout_full" = "全螢幕播放";
+"layout_half" = "一半一半";
+"layout_side" = "側欄";
 "left" = "左";
 "library" = "資料庫";
 "licences" = "開源授權";
