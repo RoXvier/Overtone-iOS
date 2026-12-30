@@ -28,7 +28,7 @@ struct RootView: View {
                 // never an inspector: iOS turns that into a sheet of its own when the window gets narrow, over whatever is there
                 if pages && !book { if router.playing { Color.ground.ignoresSafeArea() } else { NowPlayingView(pane: true) } }
             }
-            .simultaneousGesture(TouchWatch { p in if pages, !router.playing { router.touched = p.x > g.frame(in: .global).minX + left } })
+            .gesture(TouchWatch { p in if pages, !router.playing { router.touched = p.x > g.frame(in: .global).minX + left } })
             .onChange(of: pages, initial: true) { _, w in router.resize(wide: w, music: player.current != nil) }
             // Both displays of iPhone Duo are much squarer than any other iPhone's
             .onChange(of: [g.size.width, g.size.height, g.safeAreaInsets.leading, g.safeAreaInsets.trailing, g.safeAreaInsets.top, g.safeAreaInsets.bottom], initial: true) { _, v in
