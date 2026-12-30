@@ -42,7 +42,7 @@ struct NowPlayingView: View {
             ZStack(alignment: .topLeading) {
                 Backdrop(cover: cover, tone: tone, hidden: mode != .art, frame: s.cover, size: s.size, style: style).offset(x: -o.x, y: -o.y)
                 upper(t).frame(width: s.first.width, height: s.first.height).offset(x: s.first.minX - o.x, y: s.first.minY - o.y)
-                Controls(track: t, tone: tone).frame(width: s.second.width, height: s.second.height).offset(x: s.second.minX - o.x, y: s.second.minY - o.y)
+                Controls(track: t, tone: tone, centred: s.across).frame(width: s.second.width, height: s.second.height).offset(x: s.second.minX - o.x, y: s.second.minY - o.y)
                 if page {
                     HStack(spacing: 0) { modes; styleButton; LayoutMenu(); Menu(L("more"), systemImage: "ellipsis") { more(t) } }.labelStyle(.iconOnly).buttonStyle(PageButton(width: min(50, (s.second.width - 24) / 7))).dynamicTypeSize(...DynamicTypeSize.xLarge).glassEffect(.regular, in: .capsule)
                         .frame(width: s.second.width, height: row, alignment: .top).offset(x: s.second.minX, y: s.size.height - row)
@@ -116,7 +116,7 @@ struct LayoutMenu: View {
 
 /// Where the cover, what may take its place, and the controls go. The cover is always there as a whole, whatever the shape of the screen, and nothing lies on the crease.
 struct Stage {
-    let size: CGSize; var cover = CGRect.zero, first = CGRect.zero, second = CGRect.zero
+    let size: CGSize, across: Bool; var cover = CGRect.zero, first = CGRect.zero, second = CGRect.zero
     init(size z: CGSize, insets: EdgeInsets, crease: CGRect?, style: CoverStyle) {
         size = z; var l = insets.leading, r = insets.trailing; let t = insets.top, b = insets.bottom, whole = style == .whole
         var fold: CGRect? = nil
@@ -124,7 +124,7 @@ struct Stage {
             let upright = c.height > c.width, at = upright ? c.midX / max(1, z.width) : c.midY / max(1, z.height)
             if at > 0.25, at < 0.75 { fold = c } else if upright { if at <= 0.25 { l = max(l, c.maxX) } else { r = max(r, z.width - c.minX) } }   // along an edge it only takes some room
         }
-        let across = fold.map { $0.height > $0.width } ?? (z.width > z.height && z.width >= 640)
+        across = fold.map { $0.height > $0.width } ?? (z.width > z.height && z.width >= 640)
         if across {
             let room = z.width - l - r, need: CGFloat = room > 760 ? 350 : 296, high = whole ? z.height - max(t, 20) - max(b, 20) : z.height
             var s = min(high, room - need - (whole ? 24 : 0)); if let f = fold { s = min(high, f.minX - l - (whole ? 40 : 0)) }
@@ -154,7 +154,7 @@ struct Backdrop: View {
             if let c = cover {
                 if !clear, let glow, glowOf == ObjectIdentifier(c.image) { Image(uiImage: glow).resizable().interpolation(.high).frame(width: frame.width * 2, height: frame.height * 2).offset(x: frame.minX - frame.width / 2, y: frame.minY - frame.height / 2).opacity(hidden ? 0 : 1) }
                 Image(uiImage: c.image).resizable().interpolation(.high).aspectRatio(contentMode: .fit).frame(width: frame.width, height: frame.height)
-                    .clipShape(RoundedRectangle(cornerRadius: clear ? 14 : 0, style: .continuous)).mask { edges(clear) }.offset(x: frame.minX, y: frame.minY).opacity(hidden ? 0 : 1)
+                    .clipShape(RoundedRectangle(cornerRadius: clear ? 14 : 0, style: .continuous)).overlay { if clear { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(tone.ink.opacity(0.16), lineWidth: 1) } }.mask { edges(clear) }.offset(x: frame.minX, y: frame.minY).opacity(hidden ? 0 : 1)
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading).clipped().animation(.smooth(duration: 0.35), value: hidden).accessibilityHidden(true).allowsHitTesting(false)
@@ -184,7 +184,7 @@ struct Backdrop: View {
 }
 
 struct Controls: View {
-    let track: Track; let tone: Tone
+    let track: Track; let tone: Tone; var centred = false
     @Environment(Player.self) private var player; @Environment(Library.self) private var library; @Environment(Router.self) private var router; @Environment(Settings.self) private var settings; @Environment(\.dynamicTypeSize) private var type
     var body: some View {
         GeometryReader { g in
@@ -202,7 +202,7 @@ struct Controls: View {
                 Scrubber(ink: tone.ink, height: tight ? 40 : 54)
                 transport(tight, slim)
                 if g.size.height > (type > .large ? 310 : 278) { signal }
-                Spacer(minLength: 0).frame(maxHeight: tight ? 4 : 14)
+                Spacer(minLength: 0).frame(maxHeight: centred ? .infinity : tight ? 4 : 14)
             }
             .buttonStyle(.plain).dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(.horizontal, slim ? 12 : narrow ? 16 : 24).frame(maxWidth: 560).frame(maxWidth: .infinity, maxHeight: .infinity)
         }
