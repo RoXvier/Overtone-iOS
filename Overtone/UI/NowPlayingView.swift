@@ -27,7 +27,7 @@ struct NowPlayingView: View {
             guard let r = player.current?.art(1200) else { cover = nil; tone = .plain; return }
             var c = await ArtworkStore.shared.cover(r); guard !Task.isCancelled else { return }
             #if DEBUG
-            if let p = Demo.printed { c = p }
+            if let p = Demo.front { c = p }
             #endif
             withAnimation(.smooth(duration: 0.45)) { cover = c; tone = c.tone }
         }
@@ -44,7 +44,7 @@ struct NowPlayingView: View {
             let s = Stage(size: page ? g.size : CGSize(width: g.size.width + i.leading + i.trailing, height: g.size.height + i.top + i.bottom), insets: e, crease: g.crease.map { page ? $0 : $0.offsetBy(dx: i.leading, dy: i.top) }, style: style)
             let o = page ? .zero : CGPoint(x: i.leading, y: i.top)
             ZStack(alignment: .topLeading) {
-                Backdrop(cover: cover, tone: tone, hidden: mode != .art, frame: s.cover, size: s.size, style: style, across: s.across).offset(x: -o.x, y: -o.y)
+                Backdrop(cover: cover, tone: tone, hidden: mode != .art, frame: s.cover, size: s.size, style: style, across: s.across, near: s.near).offset(x: -o.x, y: -o.y)
                 upper(t).frame(width: s.first.width, height: s.first.height).offset(x: s.first.minX - o.x, y: s.first.minY - o.y)
                 Controls(track: t, tone: tone, centred: s.across).frame(width: s.second.width, height: s.second.height).offset(x: s.second.minX - o.x, y: s.second.minY - o.y)
                 if page {
@@ -120,7 +120,7 @@ struct LayoutMenu: View {
 
 /// Where the cover, what may take its place, and the controls go. The cover is always there as a whole, whatever the shape of the screen, and nothing lies on the crease.
 struct Stage {
-    let size: CGSize, across: Bool; var cover = CGRect.zero, first = CGRect.zero, second = CGRect.zero
+    let size: CGSize, across: Bool; var near: CGFloat = 90; var cover = CGRect.zero, first = CGRect.zero, second = CGRect.zero
     init(size z: CGSize, insets: EdgeInsets, crease: CGRect?, style: CoverStyle) {
         size = z; var l = insets.leading, r = insets.trailing; let t = insets.top, b = insets.bottom, whole = style == .whole
         var fold: CGRect? = nil
@@ -130,14 +130,14 @@ struct Stage {
         }
         across = fold.map { $0.height > $0.width } ?? (z.width > z.height && z.width >= 640)
         if across {
-            let room = z.width - l - r, need: CGFloat = room > 760 ? 324 : 262, high = whole ? z.height - max(t, 20) - max(b, 20) : z.height
-            var s = min(high, room - need - (whole ? 24 : 0)); if let f = fold { s = min(high, f.minX - l - (whole ? 40 : 0)) }
-            s = max(80, s); let edge = fold?.minX ?? l + s + (whole ? 24 : 0)
+            let room = z.width - l - r, gap: CGFloat = whole ? 24 : room > 760 ? 20 : 16, need: CGFloat = room > 760 ? 324 : 262, high = whole ? z.height - max(t, 20) - max(b, 20) : z.height
+            var s = min(high, room - need - gap); if let f = fold { s = min(high, f.minX - l - (whole ? 40 : 0)) }
+            s = max(80, s); let edge = fold?.minX ?? l + s + gap; near = room > 760 ? 84 : 52   // the colours are ready where the text begins
             cover = CGRect(x: whole || fold != nil ? l + (edge - l - s) / 2 + (whole && fold == nil ? 12 : 0) : l, y: (z.height - s) / 2, width: s, height: s)
             first = CGRect(x: l, y: t, width: edge - l, height: z.height - t - b); let x = fold?.maxX ?? edge
             second = CGRect(x: x, y: t, width: z.width - r - x, height: z.height - t - b)
         } else {
-            let room = z.width - l - r, top = whole ? max(t, 16) + 6 : 0, need: CGFloat = z.height < 720 ? 206 : 280
+            let room = z.width - l - r, top = whole ? max(t, 16) + 6 : 0, need: CGFloat = z.height < 720 ? 206 : 280; near = z.height < 720 ? 64 : 90
             var s = min(room - (whole ? 48 : 0), z.height - b - need - top - (whole ? 6 : 0)); if let f = fold { s = min(room - (whole ? 48 : 0), f.minY - top - (whole ? 6 : 0)) }
             s = max(80, s); let edge = fold?.minY ?? top + s + (whole ? 6 : 0)
             cover = CGRect(x: l + (room - s) / 2, y: fold != nil ? top + (edge - top - s) / 2 : top, width: s, height: s)
@@ -147,24 +147,30 @@ struct Stage {
     }
 }
 
-/// The whole cover, either melting into the colours it throws on everything around it, or as a clean square on its ground.
+/// The whole cover, either out of focus all over the screen around itself and behind the controls, or as a clean square on its ground.
 struct Backdrop: View {
-    let cover: Cover?; let tone: Tone; let hidden: Bool; let frame: CGRect, size: CGSize, style: CoverStyle, across: Bool
-    @State private var glow: UIImage? = nil; @State private var glowOf: ObjectIdentifier? = nil
+    let cover: Cover?; let tone: Tone; let hidden: Bool; let frame: CGRect, size: CGSize, style: CoverStyle, across: Bool, near: CGFloat
+    private struct Key: Equatable { var cover: ObjectIdentifier?, alone: Bool, light: Bool, size: CGSize, frame: CGRect, across: Bool }
+    private struct Shot { var image: UIImage, key: Key, n: Int }
+    @State private var shot: Shot? = nil
     var body: some View {
-        let clear = style == .whole
+        let clear = style == .whole, key = Key(cover: clear ? nil : cover.map { ObjectIdentifier($0.image) }, alone: hidden, light: tone.light, size: size, frame: frame, across: across)
         ZStack(alignment: .topLeading) {
             tone.color
+            if !clear, let shot { Image(uiImage: shot.image).resizable().interpolation(.high).frame(width: size.width, height: size.height).id(shot.n).transition(.opacity) }
             if let c = cover {
-                if !clear, let glow, glowOf == ObjectIdentifier(c.image) { Image(uiImage: glow).resizable().interpolation(.high).frame(width: frame.width * 2, height: frame.height * 2).mask { around }.offset(x: frame.minX - frame.width / 2, y: frame.minY - frame.height / 2).opacity(hidden ? 0 : 1) }
                 Image(uiImage: c.image).resizable().interpolation(.high).aspectRatio(contentMode: .fit).frame(width: frame.width, height: frame.height)
                     .clipShape(RoundedRectangle(cornerRadius: clear ? 14 : 0, style: .continuous)).overlay { if clear { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(tone.ink.opacity(0.16), lineWidth: 1) } }.mask { edges(clear) }.offset(x: frame.minX, y: frame.minY).opacity(hidden ? 0 : 1)
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading).clipped().animation(.smooth(duration: 0.35), value: hidden).accessibilityHidden(true).allowsHitTesting(false)
-        .task(id: cover.map { ObjectIdentifier($0.image) }) {
-            guard let i = cover?.image else { return }
-            let g = await Task.detached(priority: .userInitiated) { Self.glow(i) }.value; if !Task.isCancelled { glow = g; glowOf = ObjectIdentifier(i) }
+        .task(id: key) {
+            guard let i = cover?.image, key.cover != nil else { shot = nil; return }
+            let old = shot, same = old.map { $0.key.cover == key.cover && $0.key.alone == key.alone } ?? false
+            if same { if old?.key == key { return }; try? await Task.sleep(for: .milliseconds(25)); if Task.isCancelled { return } }   // while a window is being dragged, only its last size counts
+            let near = near
+            guard let g = await Task.detached(priority: .userInitiated, operation: { Self.blur(i, key, near) }).value, !Task.isCancelled else { return }
+            if same { shot = Shot(image: g, key: key, n: old!.n) } else { withAnimation(.smooth(duration: 0.35)) { shot = Shot(image: g, key: key, n: (old?.n ?? 0) + 1) } }
         }
     }
     /// Only the outermost rim gives way, and only where the picture does not end with the screen.
@@ -173,27 +179,20 @@ struct Backdrop: View {
         return LinearGradient(stops: [.init(color: a > 0 ? .clear : .black, location: 0), .init(color: .black, location: a), .init(color: .black, location: 1 - b), .init(color: b > 0 ? .clear : .black, location: 1)], startPoint: .leading, endPoint: .trailing)
             .mask { LinearGradient(stops: [.init(color: c > 0 ? .clear : .black, location: 0), .init(color: .black, location: c), .init(color: .black, location: 1 - d), .init(color: d > 0 ? .clear : .black, location: 1)], startPoint: .top, endPoint: .bottom) }
     }
-    /// On the sides without controls the colours run on and fade, at first so slowly that the edge does not show. Towards the controls they are gone after a few points, before any text.
-    private var around: some View {
-        func out(_ far: CGFloat, _ near: CGFloat) -> [Gradient.Stop] { [(1, 0), (0.9, 0.024), (0.8, 0.095), (0.65, 0.27), (0.5, 0.5), (0.35, 0.73), (0.2, 0.905), (0.1, 0.976), (0, 1)].map { Gradient.Stop(color: .black.opacity($0.1), location: near + (far - near) * $0.0) } }
-        let short = 14 / max(1, 2 * (across ? frame.width : frame.height)), cut = [(0, 1), (0.25, 0.8), (0.5, 0.42), (0.75, 0.12), (1, 0)].map { Gradient.Stop(color: .black.opacity($0.1), location: 0.75 + short * $0.0) }
-        return LinearGradient(stops: out(0, 0.25) + (across ? cut : out(1, 0.75).reversed()), startPoint: .leading, endPoint: .trailing)
-            .mask { LinearGradient(stops: out(0, 0.25) + (across ? out(1, 0.75).reversed() : cut), startPoint: .top, endPoint: .bottom) }
-    }
-    /// The cover in the middle of twice its size, its edges carried on all around.
-    nonisolated private static func glow(_ i: UIImage) -> UIImage? {
-        let n = 512, h = n / 2; guard let g = i.cgImage, g.width > 0, g.height > 0, let space = CGColorSpace(name: CGColorSpace.displayP3) else { return nil }
-        let k = CGFloat(h) / CGFloat(max(g.width, g.height)), w = max(2, Int((CGFloat(g.width) * k).rounded())), t = max(2, Int((CGFloat(g.height) * k).rounded())), x = (n - w) / 2, y = (n - t) / 2
-        var px = [UInt8](repeating: 0, count: n * n * 4)
-        let info = CGImageAlphaInfo.noneSkipLast.rawValue
+    nonisolated private static func blur(_ i: UIImage, _ key: Key, _ near: CGFloat) -> UIImage? {
+        guard let g = i.cgImage, g.width > 0, g.height > 0, key.size.width > 1, key.size.height > 1, key.frame.width > 1, let space = CGColorSpace(name: CGColorSpace.displayP3) else { return nil }
+        let info = CGImageAlphaInfo.noneSkipLast.rawValue, most = CGFloat(max(g.width, g.height)), pw = CGFloat(g.width) / most, ph = CGFloat(g.height) / most, cw = max(2, Int((256 * pw).rounded())), ch = max(2, Int((256 * ph).rounded()))
+        var px = [UInt8](repeating: 0, count: cw * ch * 4)
         let drawn = px.withUnsafeMutableBytes { b -> Bool in
-            guard let c = CGContext(data: b.baseAddress, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4, space: space, bitmapInfo: info) else { return false }
-            c.interpolationQuality = .high; c.setShouldAntialias(false); c.draw(g, in: CGRect(x: x, y: n - y - t, width: w, height: t)); return true
+            guard let c = CGContext(data: b.baseAddress, width: cw, height: ch, bitsPerComponent: 8, bytesPerRow: cw * 4, space: space, bitmapInfo: info) else { return false }
+            c.interpolationQuality = .high; c.setShouldAntialias(false); c.draw(g, in: CGRect(x: 0, y: 0, width: cw, height: ch)); return true
         }
         guard drawn else { return nil }
-        Halo.spread(&px, n: n, x0: x, y0: y, x1: x + w, y1: y + t)
-        guard let d = CGDataProvider(data: Data(px) as CFData), let o = CGImage(width: n, height: n, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: n * 4, space: space, bitmapInfo: CGBitmapInfo(rawValue: info), provider: d, decode: nil, shouldInterpolate: true, intent: .defaultIntent) else { return nil }
-        return UIImage(cgImage: o)
+        let k = min(256 / key.frame.width, (400_000 / (key.size.width * key.size.height)).squareRoot()), w = max(1, Int((key.size.width * k).rounded())), h = max(1, Int((key.size.height * k).rounded()))
+        let sx = CGFloat(w) / key.size.width, sy = CGFloat(h) / key.size.height, f = key.frame, fw = f.width * pw, fh = f.height * ph
+        let o = Halo(cover: px, cw: cw, ch: ch, width: w, height: h, x: Float((f.midX - fw / 2) * sx), y: Float((f.midY - fh / 2) * sy), w: Float(fw * sx), h: Float(fh * sy), near: Float(near * k), wide: Float(100 * k), across: key.across, light: key.light, alone: key.alone).render()
+        guard !o.isEmpty, let d = CGDataProvider(data: Data(o) as CFData), let m = CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4, space: space, bitmapInfo: CGBitmapInfo(rawValue: info), provider: d, decode: nil, shouldInterpolate: true, intent: .defaultIntent) else { return nil }
+        return UIImage(cgImage: m)
     }
 }
 

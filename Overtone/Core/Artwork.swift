@@ -108,6 +108,9 @@ actor ArtworkStore {
             if let d = data, let i = shrink(d, r.size) { try? i.jpegData(compressionQuality: 0.88)?.write(to: file); return Cover(image: i, tone: dominant(i), generated: false) }
             if r.remote == nil { FileManager.default.createFile(atPath: none.path, contents: nil) }
         }
+        #if DEBUG
+        if let c = Demo.cover(r.seed, r.size) { return c }
+        #endif
         return Chladni.render(r.seed, width: r.size, height: r.size, flow: false)
     }
     private static func embedded(_ path: String, _ r: Request) -> Data? {
