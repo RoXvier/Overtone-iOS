@@ -1,0 +1,10 @@
+smbd version 4.25.3 started.
+Copyright Andrew Tridgell and the Samba Team 1992-2026
+Sat Jan  2 12:51:49 UTC 2027
+0
+Sat Jan  2 12:51:50 UTC 2027
+0
+Sat Jan  2 12:51:56 UTC 2027
+0
+Sat Jan  2 12:51:57 UTC 2027
+0

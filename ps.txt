@@ -1,0 +1,648 @@
+== 12:43:41 load { 58.09 24.67 9.80 } free 98199 MB 78%
+1213  53.5 19M+   4/1   running  simdiskimaged   
+1304  38.4 20M    4     sleeping diskimagesiod   
+1011  7.3  15M+   9     sleeping provjobd35826251
+1361  3.9  3217K+ 1/1   running  top             
+0     3.8  48K    191/3 running  kernel_task     
+95    2.8  7761K+ 8/1   running  accessoryupdater
+468   2.0  8594K  6     stuck    duetexpertd     
+== 12:43:55 load { 49.78 23.98 9.73 } free 98200 MB 77%
+1213  80.0 20M    3/1   running  simdiskimaged   
+1374  55.2 9122K+ 4/2   running  BackgroundShortc
+366   22.5 14M    6     sleeping siriactionsd    
+1428  14.8 21M    5     sleeping diskimagesiod   
+0     5.2  80K+   192/3 running  kernel_task     
+1530  3.5  3233K+ 1/1   running  top             
+1023  1.3  92M    19    sleeping Runner.Worker   
+== 12:44:08 load { 39.36 22.94 9.61 } free 98197 MB 76%
+2100  98.2 44M+   10/1  running  ibtoold         
+2088  15.2 36M+   10    sleeping SWBBuildService 
+0     5.6  128K+  193/3 running  kernel_task     
+1613  4.8  78M+   11    sleeping xcodebuild      
+2118  4.1  3265K+ 1/1   running  top             
+454   1.6  22M+   6     stuck    mds_stores      
+1023  0.6  92M    19    sleeping Runner.Worker   
+== 12:44:21 load { 31.24 21.95 9.49 } free 98052 MB 72%
+1294  68.0 43M-   5     stuck    diskimagesiod   
+2343  24.6 100M+  4/1   running  AssetCatalogSimu
+0     13.8 608K+  193/3 running  kernel_task     
+2463  5.8  3329K+ 1/1   running  top             
+1016  4.3  74M+   18/1  running  Runner.Listener 
+2088  3.9  161M+  12    sleeping SWBBuildService 
+135   2.6  8673K- 4     sleeping dasd            
+== 12:44:35 load { 27.22 21.39 9.44 } free 98022 MB 70%
+2477  88.5 316M+  1/1   running  swift-frontend  
+2587  84.7 223M+  1/1   running  swift-frontend  
+2088  7.8  164M+  11    sleeping SWBBuildService 
+2642  4.5  3313K+ 1/1   running  top             
+1613  4.5  79M+   8     sleeping xcodebuild      
+2591  2.7  8177K+ 1     sleeping swift-plugin-ser
+0     1.3  624K   193/3 running  kernel_task     
+== 12:44:48 load { 23.35 20.80 9.43 } free 98009 MB 71%
+2587  96.0 286M+  1/1 running  swift-frontend 
+2724  5.6  2945K  5   sleeping mdworker_shared
+114   5.2  35M+   9   stuck    mds            
+2723  5.1  2977K  5   sleeping mdworker_shared
+2732  4.8  2897K  5   sleeping mdworker_shared
+2727  4.7  2945K  5   sleeping mdworker_shared
+2864  4.6  2849K+ 5   sleeping mdworker_shared
+== 12:45:01 load { 19.22 20.01 9.35 } free 97890 MB 72%
+135   6.2  8817K+ 6     stuck    dasd           
+3179  4.9  3281K+ 1/1   running  top            
+114   2.7  36M+   14/1  running  mds            
+0     2.5  160K-  193/3 running  kernel_task    
+2722  2.3  2961K  4     stuck    mdworker_shared
+102   2.2  3298K- 3     sleeping amfid          
+2723  2.2  2961K  4     stuck    mdworker_shared
+== 12:45:15 load { 16.96 19.50 9.29 } free 97794 MB 72%
+3956  18.4 30M+   2/1  running  ruby            
+239   18.0 5857K- 10/1 running  storagekitd     
+441   9.7  76M-   48   sleeping Spotlight       
+373   9.0  35M+   6    sleeping iconservicesagen
+117   7.3  3441K  2    sleeping diskarbitrationd
+1     6.8  20M    5    sleeping launchd         
+3998  4.6  3345K+ 1/1  running  top             
+== 12:45:28 load { 18.52 19.78 9.58 } free 97729 MB 72%
+454   10.0 22M+   11/1 running  mds_stores      
+4670  3.9  3377K+ 1/1  running  top             
+114   3.5  31M+   10   sleeping mds             
+1     2.6  20M+   5    sleeping launchd         
+4421  2.0  2785K  4/3  running  mdworker_shared 
+4422  1.8  2689K- 4/2  running  mdworker_shared 
+4411  1.5  2721K+ 4/2  running  mdworker_shared 
+== 12:45:42 load { 19.51 19.88 9.78 } free 97720 MB 70%
+0     14.5 208K- 193/3 running  kernel_task     
+5061  13.7 20M+  9/1   running  lsd             
+1228  6.8  47M+  8     stuck    diskimagesiod   
+5034  5.8  11M+  5/1   running  passd           
+5050  5.6  31M+  14    sleeping diagnosticd     
+5064  4.3  12M+  3/2   running  containermanager
+5058  4.0  1873K 2     sleeping diagnosticd     
+== 12:46:20 load { 104.63 40.49 17.66 } free 97519 MB 60%
+5142  253.6 24M+   15  sleeping assetsd         
+5343  211.1 9490K+ 5   sleeping SafariBookmarksS
+5061  161.1 21M+   8   sleeping lsd             
+5054  116.1 6263K- 2   stuck    logd_helper     
+5050  110.0 35M+   6   sleeping diagnosticd     
+5058  68.5  1889K- 2   sleeping diagnosticd     
+5064  45.8  12M+   3   sleeping containermanager
+== 12:46:54 load { 154.16 57.80 24.76 } free 97285 MB 55%
+0     15.3 400K-  193/3 running  kernel_task     
+1228  11.0 48M+   8     stuck    diskimagesiod   
+239   2.2  5905K- 7     sleeping storagekitd     
+4998  1.4  25M+   6     sleeping launchd_sim     
+441   1.4  73M+   6     sleeping Spotlight       
+90    1.2  4897K+ 8     sleeping fseventsd       
+1011  1.2  17M+   12    sleeping provjobd35826251
+== 12:47:39 load { 250.94 97.84 41.27 } free 96799 MB 52%
+5876  158058647 8182K  1     unknown  xpcproxy_sim    
+5050  34.6      36M-   12/2  running  diagnosticd     
+5058  20.6      1953K  3     sleeping diagnosticd     
+5069  18.9      16M-   35    sleeping apsd            
+0     13.3      384K+  193/5 running  kernel_task     
+6582  6.6       4113K+ 1/1   running  top             
+5814  5.1       8086K+ 6     sleeping SetStoreUpdateSe
+== 12:47:54 load { 239.05 102.40 43.86 } free 96708 MB 50%
+5050  14.0 36M+   11    sleeping diagnosticd     
+0     11.6 336K   193/3 running  kernel_task     
+5058  9.7  1937K  3     sleeping diagnosticd     
+4998  7.7  26M+   7     sleeping launchd_sim     
+1011  7.1  16M    11/1  running  provjobd35826251
+5134  6.3  23M    10    stuck    mobileassetd    
+6920  5.5  4161K+ 1/1   running  top             
+== 12:48:08 load { 228.59 106.52 46.34 } free 96682 MB 45%
+5050  30.6 36M-   14    sleeping diagnosticd     
+5058  20.1 1969K+ 3     sleeping diagnosticd     
+5069  17.1 17M+   40    sleeping apsd            
+0     13.7 1296K+ 193/4 running  kernel_task     
+7100  7.3  39M+   6/3   running  NewsToday2      
+4998  7.0  28M+   11/1  running  launchd_sim     
+5070  6.3  28M+   18/6  running  chronod         
+== 12:48:43 load { 316.57 141.66 61.55 } free 96644 MB 40%
+8204  38.4 35M+  10/5 running  NewsToday2      
+5050  32.3 36M-  11   sleeping diagnosticd     
+6597  23.1 27M+  5/3  running  FitnessWidget   
+5058  22.1 1937K 3    sleeping diagnosticd     
+5979  18.3 21M+  5/1  running  STExtractionServ
+5069  17.4 19M+  40   sleeping apsd            
+6810  13.9 24M+  5/2  running  CalendarWidgetEx
+== 12:48:57 load { 328.64 152.96 66.98 } free 96617 MB 40%
+5134  88.1 26M-   9/1   running  mobileassetd    
+5050  40.7 35M+   11    sleeping diagnosticd     
+5069  25.7 17M-   41    sleeping apsd            
+5058  25.4 1937K- 3     sleeping diagnosticd     
+0     12.7 304K   193/3 running  kernel_task     
+5814  5.7  8022K  5     sleeping SetStoreUpdateSe
+9048  5.4  4289K+ 1/1   running  top             
+== 12:49:11 load { 296.08 151.65 67.52 } free 96577 MB 38%
+9722  608136561 4934K  1     unknown  xpcproxy_sim
+5050  37.0      35M    10    sleeping diagnosticd 
+135   35.7      9105K- 8     sleeping dasd        
+5069  24.8      16M+   41    sleeping apsd        
+5058  20.3      1937K  3     sleeping diagnosticd 
+0     15.3      400K+  193/3 running  kernel_task 
+9740  9.6       4305K+ 1/1   running  top         
+== 12:49:25 load { 237.11 145.68 66.86 } free 96556 MB 36%
+6119   68.6 71M+  5/1   running  BackgroundShortc
+5050   21.7 35M-  9     sleeping diagnosticd     
+5069   15.7 16M-  31    sleeping apsd            
+5058   15.5 1937K 3     sleeping diagnosticd     
+5086   12.5 15M-  6     sleeping iconservicesagen
+1228   8.1  48M   8     stuck    diskimagesiod   
+0      6.8  304K  193/3 running  kernel_task     
+== 12:49:39 load { 203.25 142.62 67.14 } free 96539 MB 36%
+389    37.7 13M+   6     sleeping accountsd       
+0      24.5 1104K+ 193/3 running  kernel_task     
+239    12.5 5921K  10    sleeping storagekitd     
+5050   7.2  35M    10    sleeping diagnosticd     
+11262  6.9  4897K+ 5/1   running  AddressBookSourc
+11408  6.1  4305K+ 1/1   running  top             
+486    5.8  16M+   6     stuck    homed           
+== 12:49:53 load { 159.10 135.83 66.04 } free 96536 MB 38%
+1228   47.0 48M    8/1   running  diskimagesiod
+5050   14.2 35M    11    sleeping diagnosticd  
+5710   11.9 12M+   4     stuck    installd     
+0      10.0 528K+  193/3 running  kernel_task  
+5058   7.8  1969K+ 3     sleeping diagnosticd  
+5069   7.5  16M+   41    sleeping apsd         
+5826   6.4  25M+   12    stuck    calaccessd   
+== 12:50:08 load { 171.90 139.41 68.51 } free 96513 MB 37%
+5050   24.5 35M-   10    sleeping diagnosticd     
+5069   17.6 16M+   42/1  running  apsd            
+0      14.6 672K+  193/4 running  kernel_task     
+5058   14.2 1905K  2     sleeping diagnosticd     
+1011   8.6  16M+   11/3  running  provjobd35826251
+12461  5.6  4305K+ 1/1   running  top             
+5035   3.4  14M-   6     sleeping CoreSimulatorBri
+== 12:50:25 load { 196.52 146.52 72.29 } free 96483 MB 37%
+0      18.8 544K- 193/3 running  kernel_task     
+12902  14.8 123M+ 18/2  running  Overtone        
+5050   12.3 36M-  20/3  running  diagnosticd     
+1228   8.4  48M-  8     stuck    diskimagesiod   
+5058   7.2  1889K 2     sleeping diagnosticd     
+5057   4.9  12M+  21/1  running  cfprefsd        
+5069   4.8  16M+  41    sleeping apsd            
+== 12:50:48 load { 287.07 171.52 83.43 } free 96463 MB 36%
+13208  50.3 23M+   4/2   running  OvertoneWidgets
+5050   30.7 36M+   14    sleeping diagnosticd    
+12902  24.0 163M+  17/1  running  Overtone       
+5058   21.5 1921K+ 2     sleeping diagnosticd    
+5069   19.8 17M+   40    sleeping apsd           
+5795   19.2 24M+   13/1  running  amsengagementd 
+0      8.1  1424K+ 193/3 running  kernel_task    
+== 12:51:04 load { 316.45 183.87 89.39 } free 96427 MB 35%
+5050   55.4 36M+   15    sleeping diagnosticd     
+5795   37.9 40M-   15    sleeping amsengagementd  
+5058   32.3 1889K  2     sleeping diagnosticd     
+5069   25.3 16M-   41    sleeping apsd            
+0      10.2 2208K  193/3 running  kernel_task     
+14457  4.8  4209K+ 1/1   running  top             
+1228   3.9  48M    8/4   running  diskimagesiod   
+== 12:51:18 load { 297.00 186.00 91.80 } free 96416 MB 36%
+5795   48.5 50M+   10/1  running  amsengagementd  
+5050   32.2 36M    13    sleeping diagnosticd     
+5058   21.0 1905K+ 2     sleeping diagnosticd     
+0      20.7 832K+  193/3 running  kernel_task     
+5069   20.5 16M    40    sleeping apsd            
+1011   11.7 16M+   11    sleeping provjobd35826251
+15035  5.9  3857K- 1/1   running  top             
+== 12:51:33 load { 274.58 186.29 93.54 } free 96401 MB 36%
+5795   56.1 25M+  18    sleeping amsengagementd  
+5050   19.2 36M-  12    sleeping diagnosticd     
+1011   15.8 16M   11/1  running  provjobd35826251
+5058   12.5 1889K 3     sleeping diagnosticd     
+0      9.4  784K  193/3 running  kernel_task     
+5116   7.9  16M+  1     stuck    webbookmarksd   
+5069   6.6  16M-  26    sleeping apsd            
+== 12:51:46 load { 214.69 177.37 91.97 } free 96392 MB 35%
+357    35.8 5025K  2   sleeping fileproviderd   
+5050   32.8 35M-   11  sleeping diagnosticd     
+5058   22.3 1921K+ 3   sleeping diagnosticd     
+12953  18.4 8966K  3/1 running  LocalStorageFile
+5332   17.3 14M    8/2 running  fileproviderd   
+5007   15.2 10M    7   sleeping runningboardd   
+12902  13.5 169M+  15  sleeping Overtone        
+== 12:52:01 load { 213.68 178.36 93.32 } free 96388 MB 35%
+5050   26.0 36M+   14    sleeping diagnosticd     
+5069   19.6 16M-   41    sleeping apsd            
+5058   17.0 1905K+ 2     sleeping diagnosticd     
+0      13.9 768K+  193/3 running  kernel_task     
+239    13.1 5953K- 10    sleeping storagekitd     
+16947  5.1  4257K+ 1/1   running  top             
+117    4.5  3569K- 2     sleeping diskarbitrationd
+== 12:52:15 load { 183.77 173.49 93.07 } free 96386 MB 34%
+5050   29.8 36M    12    sleeping diagnosticd
+17563  23.4 68M+   13/1  running  xcodebuild 
+5069   21.8 16M+   29    sleeping apsd       
+5058   18.4 1905K- 2     sleeping diagnosticd
+0      8.7  1504K- 193/3 running  kernel_task
+18146  5.7  4241K+ 1/1   running  top        
+6589   3.2  9063K  6     stuck    trustd     
+== 12:52:30 load { 151.98 166.96 92.14 } free 96368 MB 33%
+5004   30.6 130M+ 15/3  running  SpringBoard     
+5050   24.4 35M+  11    sleeping diagnosticd     
+0      20.8 640K- 193/5 running  kernel_task     
+5069   17.7 15M-  26    sleeping apsd            
+441    16.8 81M+  16    sleeping Spotlight       
+5058   15.7 1889K 2     sleeping diagnosticd     
+1011   8.6  17M   11    sleeping provjobd35826251
+== 12:52:50 load { 144.78 164.25 92.91 } free 95299 MB 27%
+18984  32.8 10M-  4     stuck    Overtone        
+5050   20.5 36M-  18    sleeping diagnosticd     
+1011   15.6 16M-  11    sleeping provjobd35826251
+5069   15.5 16M-  42    sleeping apsd            
+0      12.9 672K  193/3 running  kernel_task     
+5058   12.9 1921K 2     sleeping diagnosticd     
+441    6.0  74M-  12    sleeping Spotlight       
+== 12:53:07 load { 154.64 165.75 95.13 } free 95284 MB 31%
+18984  50.1 101M+  21/1  running  Overtone        
+0      35.8 640K   193/3 running  kernel_task     
+18979  30.7 22M+   5     sleeping OvertoneWidgets 
+4996   27.9 109M+  8     sleeping SimMetalHost    
+5026   26.0 74M+   11    sleeping backboardd      
+5090   19.2 5782K- 2     sleeping MTLCompilerServi
+4931   14.0 295M+  40    sleeping SimRenderServer 
+== 12:53:22 load { 140.45 162.07 95.05 } free 95267 MB 29%
+0      15.8 464K-  193/3 running  kernel_task     
+239    11.9 5905K- 9     sleeping storagekitd     
+18984  11.4 137M-  13    sleeping Overtone        
+6986   8.1  21M+   6     stuck    GradientPosterEx
+117    5.2  3585K  2     sleeping diskarbitrationd
+4996   4.5  146M-  7     sleeping SimMetalHost    
+1      4.1  20M-   4     sleeping launchd         
+== 12:53:38 load { 110.52 154.39 93.48 } free 95256 MB 30%
+21756  85.2 4370K+ 1/1   running  CacheDeleteExten
+21771  4.8  4273K+ 1/1   running  top             
+0      4.2  400K   193/3 running  kernel_task     
+399    2.6  4993K  10    stuck    deleted         
+4931   1.6  192M   10    sleeping SimRenderServer 
+5026   1.3  75M-   9     sleeping backboardd      
+18984  1.2  144M-  13    stuck    Overtone        
+== 12:53:52 load { 108.84 151.82 93.63 } free 95278 MB 29%
+0      38.6 368K- 193/3 running  kernel_task     
+5026   25.5 71M+  13    sleeping backboardd      
+4931   21.3 408M+ 33    sleeping SimRenderServer 
+5004   21.2 166M+ 22    stuck    SpringBoard     
+4996   13.6 92M+  6     sleeping SimMetalHost    
+507    8.5  18M+  12    stuck    WeatherWidget   
+13110  6.9  49M-  7     sleeping WidgetRenderer_A
+== 12:54:08 load { 107.74 149.48 93.81 } free 95266 MB 30%
+22347  69.1 102M+  19    sleeping Overtone        
+1011   19.0 17M    11/2  running  provjobd35826251
+1228   13.8 48M-   8     stuck    diskimagesiod   
+4996   11.3 252M+  6     stuck    SimMetalHost    
+22781  9.5  4257K+ 1/1   running  top             
+5026   8.3  77M+   10    sleeping backboardd      
+0      5.0  416K+  193/4 running  kernel_task     
+== 12:54:23 load { 84.86 142.37 92.24 } free 95269 MB 29%
+0      17.7 464K+  193/3 running  kernel_task     
+1011   16.3 17M-   11    sleeping provjobd35826251
+18188  7.1  15M    4     sleeping testmanagerd    
+4931   6.9  268M-  45    sleeping SimRenderServer 
+5026   6.1  77M-   12    sleeping backboardd      
+23466  5.4  4257K+ 1/1   running  top             
+23397  5.3  3121K  6/1   running  mdworker_shared 
+== 12:54:37 load { 84.76 139.30 92.01 } free 95261 MB 32%
+22347  36.9 141M+  16    sleeping Overtone       
+0      25.6 352K-  193/5 running  kernel_task    
+5026   16.7 79M+   12    sleeping backboardd     
+4996   13.9 142M+  7     sleeping SimMetalHost   
+5050   9.6  35M-   9     sleeping diagnosticd    
+4931   9.3  205M+  12/1  running  SimRenderServer
+24655  8.1  4289K+ 1/1   running  top            
+== 12:54:50 load { 90.20 138.55 92.29 } free 95226 MB 28%
+0      27.5 448K+ 193/3 running  kernel_task     
+1011   11.2 18M+  12/1  running  provjobd35826251
+4996   7.6  182M+ 6     sleeping SimMetalHost    
+5026   7.0  77M+  10    sleeping backboardd      
+25499  6.9  43M+  15    sleeping SafariViewServic
+18188  5.8  17M+  6     sleeping testmanagerd    
+1228   4.6  48M   8     stuck    diskimagesiod   
+== 12:55:07 load { 86.98 134.34 91.83 } free 95230 MB 29%
+25867  64.5 88M+   21/1  running  Overtone       
+5026   24.6 77M+   10    sleeping backboardd     
+4996   24.0 157M+  6/1   running  SimMetalHost   
+0      16.9 432K   193/3 running  kernel_task    
+26324  9.3  4289K+ 1/1   running  top            
+4931   8.4  209M-  14    sleeping SimRenderServer
+5050   8.1  35M+   10    sleeping diagnosticd    
+== 12:55:23 load { 86.30 131.64 91.60 } free 95194 MB 26%
+5026   17.7 61M   14    sleeping backboardd      
+4931   17.7 350M- 31    sleeping SimRenderServer 
+0      13.5 368K+ 193/3 running  kernel_task     
+13110  10.2 51M+  9     sleeping WidgetRenderer_A
+4996   7.9  83M+  7     sleeping SimMetalHost    
+4995   7.4  195M- 8     sleeping SimMetalHost    
+1011   6.8  18M   11/3  running  provjobd35826251
+== 12:55:43 load { 154.11 143.76 96.85 } free 95111 MB 23%
+0      35.3 496K+  193/4 running  kernel_task     
+5026   19.0 62M+   13/1  running  backboardd      
+4931   12.8 1382M+ 72    sleeping SimRenderServer 
+4996   12.2 99M+   8/1   running  SimMetalHost    
+13110  10.8 51M+   7     sleeping WidgetRenderer_A
+18979  10.8 23M-   3     sleeping OvertoneWidgets 
+239    6.5  5953K+ 10    sleeping storagekitd     
+== 12:56:16 load { 269.30 173.17 109.43 } free 93920 MB 18%
+0      36.6 592K+  193/4 running  kernel_task     
+5026   20.4 50M-   13    sleeping backboardd      
+4931   12.0 1961M- 9     sleeping SimRenderServer 
+239    8.2  5873K- 10    sleeping storagekitd     
+4996   5.8  49M-   8     sleeping SimMetalHost    
+1228   5.6  48M+   6/3   running  diskimagesiod   
+1011   4.0  17M-   11/2  running  provjobd35826251
+== 12:56:40 load { 283.04 183.01 114.47 } free 94111 MB 46%
+4996   29.0 117M+ 8     stuck    SimMetalHost   
+0      21.9 352K- 193/4 running  kernel_task    
+5026   20.7 51M+  16    sleeping backboardd     
+5004   18.3 174M- 22    stuck    SpringBoard    
+4931   9.9  209M+ 51    sleeping SimRenderServer
+6570   6.7  26M-  4     sleeping spindump       
+5149   6.1  18M+  5     stuck    siriinferenced 
+== 12:56:55 load { 245.53 179.59 114.44 } free 94026 MB 44%
+5026   41.0 52M-   17/1  running  backboardd      
+4931   29.7 579M+  53    sleeping SimRenderServer 
+4996   19.0 70M-   7     sleeping SimMetalHost    
+0      15.0 336K-  193/4 running  kernel_task     
+18953  6.9  9650K+ 7     sleeping VTEncoderXPCServ
+18188  6.7  17M    5/1   running  testmanagerd    
+1228   5.0  48M-   8     sleeping diskimagesiod   
+== 12:57:12 load { 255.30 185.01 117.51 } free 93977 MB 43%
+5026   44.5 54M+  14    sleeping backboardd      
+4931   35.3 387M- 45    sleeping SimRenderServer 
+5004   23.8 180M+ 23/7  running  SpringBoard     
+4996   15.9 91M+  7/1   running  SimMetalHost    
+0      14.8 336K- 193/3 running  kernel_task     
+4995   8.7  204M+ 9     sleeping SimMetalHost    
+13110  5.4  52M-  7     sleeping WidgetRenderer_A
+== 12:57:28 load { 257.54 190.05 120.89 } free 93916 MB 45%
+5026   51.7 56M+  16/2  running  backboardd      
+5004   40.2 180M+ 18/5  running  SpringBoard     
+4931   34.5 384M+ 55    sleeping SimRenderServer 
+4996   23.3 84M-  7     sleeping SimMetalHost    
+0      15.7 336K  193/3 running  kernel_task     
+13110  13.9 52M-  8     sleeping WidgetRenderer_A
+5050   13.2 37M-  9     sleeping diagnosticd     
+== 12:57:43 load { 257.74 193.24 123.23 } free 93831 MB 45%
+5026   57.6 55M+  15/1  running  backboardd      
+4931   37.9 518M+ 13    sleeping SimRenderServer 
+4996   33.1 170M+ 7     stuck    SimMetalHost    
+5004   25.6 181M+ 21/7  running  SpringBoard     
+0      22.6 496K+ 193/4 running  kernel_task     
+5869   17.1 51M   8     sleeping WidgetRenderer_D
+4995   16.7 205M- 9     sleeping SimMetalHost    
+== 12:58:17 load { 285.09 207.09 131.09 } free 93744 MB 40%
+5026   31.0 56M+  17/1  running  backboardd      
+0      18.5 480K+ 193/3 running  kernel_task     
+4931   17.1 257M- 72    sleeping SimRenderServer 
+4996   16.6 91M+  7     sleeping SimMetalHost    
+30026  15.9 58M   1/1   running  git             
+5004   14.3 182M+ 25/4  running  SpringBoard     
+13110  9.4  52M+  8     sleeping WidgetRenderer_A
+== 12:58:33 load { 281.57 210.19 133.53 } free 93689 MB 46%
+4931   23.3 388M- 73    stuck    SimRenderServer 
+5026   21.6 55M-  16    sleeping backboardd      
+0      15.9 480K+ 193/3 running  kernel_task     
+4995   11.3 211M+ 9     sleeping SimMetalHost    
+4996   10.7 97M+  7     sleeping SimMetalHost    
+5869   9.8  51M   7     sleeping WidgetRenderer_D
+13110  5.7  52M-  8     sleeping WidgetRenderer_A
+== 12:58:50 load { 259.77 208.83 134.38 } free 93616 MB 47%
+0      6.3  416K+ 193/3 running  kernel_task     
+1011   6.1  17M-  11    sleeping provjobd35826251
+31169  4.3  95M+  20    sleeping Overtone        
+1228   3.5  48M+  8     stuck    diskimagesiod   
+194    3.2  11M+  17    sleeping coreaudiod      
+5050   2.1  36M   8     sleeping diagnosticd     
+5004   1.9  181M+ 17    stuck    SpringBoard     
+== 12:59:07 load { 241.16 208.05 135.84 } free 93585 MB 47%
+5026   40.1 68M+  15    sleeping backboardd      
+5004   39.5 183M- 16/3  running  SpringBoard     
+4931   33.7 347M- 68    sleeping SimRenderServer 
+18979  27.6 23M   3     sleeping OvertoneWidgets 
+13110  19.4 52M+  9     sleeping WidgetRenderer_A
+4996   15.7 113M+ 6     sleeping SimMetalHost    
+0      14.2 384K- 193/3 running  kernel_task     
+== 12:59:36 load { 283.12 222.75 144.91 } free 93500 MB 35%
+4931   40.6 578M-  45    stuck    SimRenderServer 
+5026   30.9 68M-   13    sleeping backboardd      
+5869   20.0 53M-   8     sleeping WidgetRenderer_D
+0      16.8 464K+  193/4 running  kernel_task     
+4995   12.0 227M+  8     sleeping SimMetalHost    
+5004   11.9 182M   16/2  running  SpringBoard     
+239    9.5  5873K- 10/1  running  storagekitd     
+== 13:00:12 load { 263.40 221.42 145.80 } free 93774 MB 50%
+5876   64.1 30M+   7/2  running  Spotlight       
+5004   25.4 182M+  18/3 running  SpringBoard     
+4995   21.9 212M+  7    sleeping SimMetalHost    
+5142   21.6 24M+   16/5 running  assetsd         
+454    14.8 74M+   9/2  running  mds_stores      
+1011   14.6 17M+   11/2 running  provjobd35826251
+24471  14.3 7314K+ 5/2  running  com.apple.Safari
+== 13:00:27 load { 225.00 214.74 144.72 } free 93755 MB 49%
+33297  71.5 80M+   15/2  running  Overtone        
+1228   29.0 48M+   8/2   running  diskimagesiod   
+0      21.5 464K   193/3 running  kernel_task     
+18979  18.5 24M+   3/1   running  OvertoneWidgets 
+4996   15.1 299M+  8     sleeping SimMetalHost    
+5026   10.6 95M+   10    sleeping backboardd      
+33821  7.4  4257K+ 1/1   running  top             
+== 13:00:41 load { 199.38 209.34 144.00 } free 93741 MB 49%
+1011   20.2 18M+   11/1  running  provjobd35826251
+6570   18.4 26M-   4     stuck    spindump        
+5050   10.4 37M-   9     sleeping diagnosticd     
+34193  9.7  4305K+ 1/1   running  top             
+454    6.4  59M-   10    stuck    mds_stores      
+0      6.4  544K+  193/3 running  kernel_task     
+5058   5.7  1889K  3     sleeping diagnosticd     
+== 13:00:56 load { 172.39 202.86 142.83 } free 93634 MB 49%
+357    20.0 5137K 4/2   running  fileproviderd  
+34735  17.9 62M+  20/1  running  Overtone       
+0      9.6  512K- 193/4 running  kernel_task    
+18979  8.2  24M+  3/1   running  OvertoneWidgets
+5050   8.0  37M-  9     sleeping diagnosticd    
+5058   5.0  1889K 3     sleeping diagnosticd    
+5007   4.4  11M-  8     sleeping runningboardd  
+== 13:01:16 load { 170.70 200.74 143.48 } free 93630 MB 47%
+5004   16.1 200M+  22/1  running  SpringBoard     
+5026   15.6 101M+  12/1  running  backboardd      
+0      9.4  512K-  193/4 running  kernel_task     
+4996   8.8  122M+  7     stuck    SimMetalHost    
+239    6.7  5921K- 10    sleeping storagekitd     
+4931   6.7  217M+  7     sleeping SimRenderServer 
+35796  4.7  4305K+ 1/1   running  top             
+== 13:01:34 load { 169.41 198.83 144.14 } free 93587 MB 50%
+0      17.9 432K+  193/3 running  kernel_task     
+454    14.3 49M-   8     sleeping mds_stores      
+35014  7.7  3026K+ 4     stuck    MessagesBlastDoo
+36815  7.0  4305K+ 1/1   running  top             
+114    6.5  36M+   12    stuck    mds             
+1228   5.5  48M+   8     stuck    diskimagesiod   
+1      3.5  21M+   6     sleeping launchd         
+== 13:01:48 load { 149.14 192.74 142.91 } free 93520 MB 71%
+37046  7.2  16M+  9/1   running  lsd             
+37039  5.9  29M-  16    sleeping diagnosticd     
+1228   5.8  48M+  8     stuck    diskimagesiod   
+5058   5.3  1873K 2     sleeping diagnosticd     
+0      4.8  512K- 193/3 running  kernel_task     
+37019  3.3  14M+  7/3   running  remindd         
+37051  2.7  12M+  3/1   running  containermanager
+== 13:02:26 load { 181.53 195.74 146.00 } free 93339 MB 70%
+37046  52.0 15M+   8/1 running  lsd             
+37140  38.0 21M+   9/1 running  assetsd         
+37039  20.8 29M+   8   sleeping diagnosticd     
+37051  14.9 12M+   4   sleeping containermanager
+5058   13.8 1889K  3   sleeping diagnosticd     
+1228   12.8 48M    6   stuck    diskimagesiod   
+37427  7.4  3569K+ 1/1 running  top             
+== 13:02:41 load { 176.32 193.90 146.21 } free 93252 MB 68%
+37059  102.1 66M+   54/13 running  SpringBoard     
+37719  62.0  41M+   8/2   running  BackgroundShortc
+1228   57.1  48M+   7     sleeping diskimagesiod   
+37039  31.9  50M+   17/2  running  diagnosticd     
+0      18.2  848K+  193/3 running  kernel_task     
+5058   14.0  1953K+ 2     sleeping diagnosticd     
+36954  9.8   23M+   8/3   running  launchd_sim     
+== 13:03:34 load { 343.58 236.27 164.86 } free 93068 MB 59%
+0      25.0 368K   193/3 running  kernel_task     
+5058   9.3  1969K  2     sleeping diagnosticd     
+37039  8.2  35M+   13    sleeping diagnosticd     
+1228   4.3  48M+   6     sleeping diskimagesiod   
+36954  3.2  27M+   9     sleeping launchd_sim     
+90     2.6  4705K- 11    sleeping fseventsd       
+37044  2.5  15M-   36    sleeping apsd            
+== 13:04:22 load { 479.54 287.37 187.37 } free 92849 MB 51%
+37039  27.1 36M+   16    sleeping diagnosticd     
+38214  23.3 26M+   5/2   running  CalendarWidgetEx
+5058   17.8 1969K- 2     sleeping diagnosticd     
+0      16.4 336K   193/3 running  kernel_task     
+37044  10.3 15M+   40    sleeping apsd            
+37059  9.9  96M+   24/8  running  SpringBoard     
+38025  9.3  2305K+ 1     stuck    git             
+== 13:04:39 load { 505.51 305.74 196.28 } free 92769 MB 48%
+0      23.3 320K-  193/3 running  kernel_task     
+37039  22.3 36M+   11    sleeping diagnosticd     
+37105  19.7 24M-   9/2   running  mobileassetd    
+5058   13.6 1985K  2     sleeping diagnosticd     
+507    12.8 18M+   9     stuck    WeatherWidget   
+37868  11.9 5558K- 2     sleeping MTLCompilerServi
+37059  11.0 96M+   24/5  running  SpringBoard     
+== 13:04:56 load { 522.62 319.31 203.03 } free 92664 MB 46%
+38344  41.7 23M+  7/1   running  com.apple.MapKit
+38214  37.7 27M+  6/2   running  CalendarWidgetEx
+37039  31.4 36M+  12    sleeping diagnosticd     
+5058   19.2 1985K 2     sleeping diagnosticd     
+37105  17.9 25M+  9/2   running  mobileassetd    
+0      17.4 464K- 193/3 running  kernel_task     
+39520  15.5 22M+  6/4   running  GeneralMapsWidge
+== 13:05:14 load { 539.82 336.44 211.88 } free 92645 MB 46%
+39694  39.7 73M    1/1   running  git            
+37039  33.4 36M    11    sleeping diagnosticd    
+0      26.0 1584K+ 193/3 running  kernel_task    
+5058   19.3 1969K  2     sleeping diagnosticd    
+37044  14.8 16M    32    sleeping apsd           
+39632  10.9 5425K  2     sleeping git-remote-http
+40587  8.6  4177K+ 1/1   running  top            
+== 13:05:28 load { 450.04 326.31 210.43 } free 92607 MB 44%
+1011   11.5 17M+   11    sleeping provjobd35826251
+454    11.2 77M+   10/3  running  mds_stores      
+41236  8.1  4193K+ 1/1   running  top             
+0      7.5  336K   193/3 running  kernel_task     
+37007  7.5  12M+   1/1   running  askpermissiond  
+114    5.6  38M+   11    sleeping mds             
+171    4.8  10M    7/1   running  mobileassetd    
+== 13:05:42 load { 382.87 316.00 208.12 } free 92515 MB 43%
+1011   22.0 17M    11    sleeping provjobd35826251
+0      13.9 384K+  193/3 running  kernel_task     
+454    10.5 87M+   11    stuck    mds_stores      
+1228   7.4  48M-   8     stuck    diskimagesiod   
+41739  7.2  4193K+ 1/1   running  top             
+37184  5.5  17M+   16    stuck    suggestd        
+37043  4.2  12M+   13    sleeping cfprefsd        
+== 13:05:56 load { 322.73 306.12 206.49 } free 92507 MB 42%
+37151  21.7 32M+   14    stuck    fitcored        
+37071  20.8 24M+   6     sleeping iconservicesagen
+37039  14.2 36M-   8     sleeping diagnosticd     
+1011   14.1 17M+   11/3  running  provjobd35826251
+1228   11.6 48M    8     stuck    diskimagesiod   
+0      10.0 400K+  193/4 running  kernel_task     
+5058   9.9  1985K- 2     sleeping diagnosticd     
+== 13:06:10 load { 253.33 291.60 203.05 } free 92484 MB 43%
+37719  76.9 65M+   7/2  running  BackgroundShortc
+42270  25.7 14M    5/1  running  FitnessIntellige
+37039  18.9 36M    8    sleeping diagnosticd     
+36996  15.6 21M    10/1 running  healthd         
+239    13.8 5985K+ 11/3 running  storagekitd     
+5058   10.3 1985K  2    sleeping diagnosticd     
+43098  8.6  4193K+ 1/1  running  top             
+== 13:06:24 load { 218.08 282.13 201.23 } free 92401 MB 44%
+37719  94.4 73M+   8/1 running  BackgroundShortc
+43958  41.7 71M+   1/1 running  git             
+37039  16.2 36M    7   sleeping diagnosticd     
+5058   9.7  1985K  2   sleeping diagnosticd     
+454    7.8  32M    8/2 running  mds_stores      
+44171  7.8  4193K+ 1/1 running  top             
+43847  6.8  5473K+ 2   sleeping git-remote-http 
+== 13:06:38 load { 202.02 276.51 200.18 } free 92381 MB 43%
+454    36.8 32M-   12    stuck    mds_stores      
+1011   12.3 17M+   11    sleeping provjobd35826251
+44719  7.5  2817K+ 5     stuck    mdworker_shared 
+0      7.2  560K+  193/3 running  kernel_task     
+114    6.4  33M+   13    stuck    mds             
+44585  6.2  2817K  5     stuck    mdworker_shared 
+44793  5.5  4177K+ 1/1   running  top             
+== 13:06:51 load { 178.43 267.79 198.41 } free 92278 MB 43%
+1228   69.8 48M+   8/1   running  diskimagesiod   
+45252  48.6 4306K+ 1     stuck    CacheDeleteExten
+37571  15.9 11M+   4     stuck    installd        
+1011   12.6 17M+   11/1  running  provjobd35826251
+0      12.4 464K   193/3 running  kernel_task     
+45338  7.9  4209K+ 1/1   running  top             
+37039  5.8  36M    7     sleeping diagnosticd     
+== 13:07:07 load { 155.56 258.14 196.17 } free 92211 MB 42%
+45779  49.8 2305K  1/1   running  git             
+1011   18.0 17M    11/4  running  provjobd35826251
+0      14.5 400K   193/3 running  kernel_task     
+45825  7.5  4225K+ 1/1   running  top             
+37039  5.0  36M-   12    sleeping diagnosticd     
+37059  4.1  100M-  18/3  running  SpringBoard     
+37017  3.8  14M-   4     sleeping CoreSimulatorBri
+== 13:07:22 load { 151.32 252.44 195.23 } free 92052 MB 36%
+37059  54.7 131M+  16    stuck    SpringBoard     
+1228   29.5 48M-   8     stuck    diskimagesiod   
+0      29.2 944K+  193/4 running  kernel_task     
+37008  24.9 69M+   13    sleeping backboardd      
+36943  20.8 103M+  7     sleeping SimMetalHost    
+37064  10.7 5766K- 2     sleeping MTLCompilerServi
+37039  10.0 36M    7     sleeping diagnosticd     
+== 13:07:37 load { 164.02 250.02 195.35 } free 92052 MB 39%
+37039  19.0 37M+   18    sleeping diagnosticd     
+5058   13.7 1969K  2     sleeping diagnosticd     
+0      13.6 560K+  193/3 running  kernel_task     
+37044  9.8  17M+   45    sleeping apsd            
+239    5.9  5905K- 9/2   running  storagekitd     
+1228   5.4  48M-   7     sleeping diskimagesiod   
+37043  4.8  12M+   22    sleeping cfprefsd        
+== 13:08:05 load { 262.37 265.36 202.78 } free 91920 MB 40%
+38296  69.4 22M+  5/1   running  STExtractionServ
+37039  21.4 37M-  13    sleeping diagnosticd     
+37044  13.6 18M+  44    sleeping apsd            
+5058   13.5 1969K 2     sleeping diagnosticd     
+38585  13.1 42M+  14/2  running  amsengagementd  
+0      12.5 304K- 193/3 running  kernel_task     
+46964  9.9  23M+  6/1   running  WidgetRenderer_A
+== 13:08:26 load { 331.17 280.74 209.75 } free 91635 MB 39%
+38296  33.2 21M+   5/1   running  STExtractionServ
+0      25.1 368K+  193/3 running  kernel_task     
+47964  18.1 85M+   16/2  running  Overtone        
+37039  13.1 36M-   11    sleeping diagnosticd     
+37044  9.3  19M+   44    sleeping apsd            
+5058   8.1  1985K- 3     sleeping diagnosticd     
+47960  6.7  68M+   2/1   running  git             
+== 13:08:51 load { 367.62 294.01 216.63 } free 91551 MB 36%
+357    13.2 5201K- 2     sleeping fileproviderd
+0      13.0 608K+  193/3 running  kernel_task  
+48732  6.4  79M+   18/2  running  Overtone     
+239    5.3  5873K- 11    sleeping storagekitd  
+47960  3.8  74M+   1/1   running  git          
+37039  3.1  36M    11    sleeping diagnosticd  
+1      2.6  21M-   5     sleeping launchd      

@@ -1,0 +1,263 @@
+ok    detects gb18030: 雾港三重奏 → gb18030
+ok    detects gb18030 read as Latin-1
+ok    detects gb18030: 海拔一千二 → gb18030
+ok    detects gb18030 read as Latin-1
+ok    detects big5: 霧港三重奏 → big5
+ok    detects big5 read as Latin-1
+ok    detects big5: 周杰倫 → big5
+ok    detects big5 read as Latin-1
+ok    detects shift_jis: ひらがなの歌 → shift_jis
+ok    detects shift_jis read as Latin-1
+ok    detects shift_jis: カタカナ → shift_jis
+ok    detects shift_jis read as Latin-1
+ok    detects euc-kr: 안녕하세요 → euc-kr
+ok    detects euc-kr read as Latin-1
+ok    detects windows-1251: Привет мир → windows-1251
+ok    detects windows-1251 read as Latin-1
+ok    leaves Café del Mar alone
+ok    leaves Motörhead alone
+ok    leaves Sigur Rós – Ágætis byrjun alone
+ok    leaves Beyoncé alone
+ok    leaves UTF-8 Chinese alone
+ok    format %artist% - %title% → Ann - Song
+ok    format %tracknumber%. %title%[ (%composer%)] → 03. Song
+ok    format $if(%composer%,yes,no) → no
+ok    format $if(%suffix%,'['%suffix%']',) → [CD]
+ok    format $upper(%artist%)|$num(%track number%,3) → ANN|003
+ok    format %spec% → FLAC 24/96
+ok    format $ifgreater(%bitspersample%,16,Hi-Res,CD) → Hi-Res
+ok    format $if2(%composer%,%artist%) → Ann
+ok    format $left(%title%,2)$right(%title%,1) → Sog
+ok    format $if($strcmp(%codec%,FLAC),a,b) → a
+ok    format %directoryname% → B
+ok    format $replace(%album%,e,3) → R3c
+ok    cue parser
+ok    lyrics parser: 4
+ok    AutoEq import
+ok    playlist paths
+ok    only the damaged files are unreadable: ["坏文件/broken.mp3: 文件里没有声音数据", "坏文件/broken.flac: 文件里没有声音数据", "坏文件/broken.dsf: 文件损坏，或格式不受支持", "格式/t.it: 文件里没有声音数据", "格式/t.adx: 文件损坏，或格式不受支持"]
+ok    cue sheet split: ["第一段@0.0", "第二段@4.0", "第三段@8.0"]
+ok    m3u8 playlist picked up: ["清单 3"]
+ok    legacy text repaired: 海拔一千二 / 雾港三重奏 [gb18030]
+ok    search by hanzi, pinyin and initials
+ok    traditional query finds simplified text
+ok    plays t.ac3 [AC-3 192k] level 0.280 无处理 44.1 kHz 
+ok    plays t.aiff [AIFF 16/44.1] level 0.287 无处理 44.1 kHz 
+ok    plays t.alac.m4a [ALAC 16/44.1] level 0.285 无处理 44.1 kHz 
+ok    plays t.ape [APE 16/44.1] level 0.501 无处理 44.1 kHz 
+ok    plays t.aptx [APTX 384k] level 0.282 无处理 48 kHz 
+ok    plays t.au [PCM 16/44.1] level 0.285 无处理 44.1 kHz 
+ok    plays t.caf [PCM 24/44.1] level 0.279 无处理 44.1 kHz 
+ok    plays t.dff [DSD64] level 0.284 PCM 176.4 kHz 
+ok    plays t.dsf [DSD64] level 0.287 PCM 176.4 kHz 
+ok    plays t.dts [DTS 768k] level 0.287 无处理 48 kHz 
+ok    plays t.eac3 [E-AC-3 192k] level 0.278 无处理 44.1 kHz 
+ok    plays t.flac [FLAC 16/44.1] level 0.279 无处理 44.1 kHz 
+ok    plays t.gsm [GSM 13k] level 0.193 无处理 8 kHz 
+ok    plays t.iso [DSD64] level 0.280 PCM 176.4 kHz 
+ok    plays t.iso [DSD64] level 0.281 PCM 176.4 kHz 
+ok    plays t.m4a [AAC 190k] level 0.285 无处理 44.1 kHz 
+ok    plays t.mid [MIDI] level 0.079 无处理 48 kHz 
+ok    plays t.mka [FLAC 16/44.1] level 0.284 无处理 44.1 kHz 
+ok    plays t.mlp [MLP 16/48] level 0.283 无处理 48 kHz 
+ok    plays t.mod [MOD] level 0.282 无处理 48 kHz 
+ok    plays t.mod [MOD] level 0.136 无处理 48 kHz 
+ok    plays t.mp2 [MP2 384k] level 0.279 无处理 44.1 kHz 
+ok    plays t.mp3 [MP3 74k] level 0.279 无处理 44.1 kHz 
+ok    plays t.mptm [MPTM] level 0.000 无处理 48 kHz 
+ok    plays t.mptm [MPTM] level 0.000 无处理 48 kHz 
+ok    plays t.nsf [Nintendo NES] level 0.175 无处理 48 kHz 
+ok    plays t.ogg [Vorbis 112k] level 0.283 无处理 44.1 kHz 
+ok    plays t.opus [Opus 135k] level 0.287 无处理 48 kHz 
+ok    plays t.s3m [S3M] level 0.021 无处理 48 kHz 
+ok    plays t.s3m [S3M] level 0.031 无处理 48 kHz 
+ok    plays t.sbc [SBC 130k] level 0.283 无处理 44.1 kHz 
+ok    plays t.shn [Shorten 16/44.1] level 0.000 无处理 44.1 kHz 
+ok    plays t.spx [Speex 30k] level 0.204 无处理 32 kHz 
+ok    plays t.thd [TrueHD 24/48] level 0.280 无处理 48 kHz 
+ok    plays t.tta [TTA 16/44.1] level 0.284 无处理 44.1 kHz 
+ok    plays t.vgz [Sega Mega Drive / Genesis] level 0.096 无处理 48 kHz 
+ok    plays t.voc [PCM 8/44.11] level 0.285 无处理 44.11 kHz 
+ok    plays t.w64 [PCM 24/44.1] level 0.285 无处理 44.1 kHz 
+ok    plays t.wma [WMA 128k] level 0.287 无处理 44.1 kHz 
+ok    plays t.wv [WavPack 16/44.1] level 0.279 无处理 44.1 kHz 
+ok    plays t.xm [XM] level 0.000 无处理 48 kHz 
+ok    test album present: 7
+ok    album starts
+ok    pause holds the position
+ok    resume continues
+ok    seek forward: 5.245328798185941
+ok    seek back: 1.2026757369614514
+ok    next
+ok    previous restarts first
+ok    previous goes back
+ok    runs on
+ok    moves to the next track by itself: 七分之一处 0.25333333333333335
+ok    no dropouts across the change: 0
+ok    repeat one: 1.8533333333333333
+ok    shuffle keeps every track
+ok    unshuffle restores the order
+ok    play next
+ok    remove from queue
+ok    speed 1.5: ran at 1.51
+ok    speed 0.75: ran at 0.73
+ok    speed 1.0: ran at 1.00
+ok    path shows processing: 音效处理
+ok    path lists every step: 音效处理 · 1.5× · 交叉淡化 | 音效处理 · 1.5× +1
+ok    bypass passes over all of it: 无处理
+ok    bypass plays at normal speed
+ok    effects come back: 音效处理 · 1.5× · 交叉淡化
+ok    a flat equalizer is no effect: 无处理
+ok    loudness is off by default
+ok    playing again
+ok    sleep after track
+ok    sleep resets
+ok    waits at the start of the next track: 节线 0.0
+ok    waveform computed: 180
+ok    lyrics found: 6
+ok    PCM to DSD64: PCM 转 DSD64 | 176.4 kHz level 0.044 
+ok    stays DSD across tracks, dropouts 0
+ok    equalizer brings PCM back: 音效处理
+ok    PCM to DSD128: PCM 转 DSD128 | 352.8 kHz
+ok    off again: 无处理
+ok    smart: hi-res 11
+ok    smart: format 16
+ok    smart: all and any
+ok    smart: traditional text finds simplified
+ok    smart: dates
+ok    smart: an empty rule counts for nothing
+ok    smart: length with a decimal comma
+ok    smart: random order holds for a day
+ok    smart: sorted
+ok    smart: saved and read back
+ok    copy is in the library
+ok    duplicate found, identical, original first: ["海拔一千二 ×2", "七分之一处 ×3", "七分之一处 ×2", "沙与铜 ×2"]
+ok    the copy that stays inherits playlists, plays and star
+ok    only the copy is deleted
+ok    widgets know the song: 沙与铜 FLAC 16/44.1
+ok    tags written: 新标题 '测试' / 群星 / 雾港三重奏
+ok    rescan finishes
+ok    unpacks 压缩包.zip: 3 files
+ok    unpacks seven.7z: 1 files
+ok    damaged archive is refused
+ok    archive can't write outside its folder
+ok    gdrive sign-in page: com.googleusercontent.apps.123-abc:/oauth2redirect
+ok    gdrive code traded for keys
+ok    gdrive forged answer refused
+ok    gdrive top level: 15 entries
+ok    gdrive folders first
+ok    gdrive album in order: 7 songs
+ok    gdrive keeps the lyrics file in sight
+ok    gdrive song named 02 七分之一处
+ok    gdrive streams exactly the same bytes and tags
+ok    gdrive folder downloaded without a difference: 8 files, 0 failed
+ok    gdrive missing folder is reported
+ok    dropbox sign-in page: db-appkey://2/token
+ok    dropbox code traded for keys
+ok    dropbox forged answer refused
+ok    dropbox top level: 14 entries
+ok    dropbox folders first
+ok    dropbox album in order: 7 songs
+ok    dropbox keeps the lyrics file in sight
+ok    dropbox song named 02 七分之一处
+ok    dropbox streams exactly the same bytes and tags
+ok    dropbox folder downloaded without a difference: 8 files, 0 failed
+ok    dropbox missing folder is reported: 文件已经不在了
+ok    onedrive sign-in page: overtone-auth://signin
+ok    onedrive code traded for keys
+ok    onedrive forged answer refused
+ok    onedrive top level: 14 entries
+ok    onedrive folders first
+ok    onedrive album in order: 7 songs
+ok    onedrive keeps the lyrics file in sight
+ok    onedrive song named 02 七分之一处
+ok    onedrive streams exactly the same bytes and tags
+ok    onedrive folder downloaded without a difference: 8 files, 0 failed
+ok    onedrive missing folder is reported
+ok    baidu code abcd1234
+ok    baidu top level: 14 entries
+ok    baidu folders first
+ok    baidu album in order: 7 songs
+ok    baidu keeps the lyrics file in sight
+ok    baidu song named 02 七分之一处
+ok    baidu streams exactly the same bytes and tags
+ok    baidu folder downloaded without a difference: 8 files, 0 failed
+ok    baidu missing folder is reported: 文件已经不在了
+ok    mega refuses a wrong password: 用户名或密码不对
+ok    mega asks for the code: 请输入验证器 App 里的两步验证码
+ok    mega wrong code: 两步验证码不对
+ok    mega top level: 15 entries
+ok    mega folders first
+ok    mega album in order: 7 songs
+ok    mega keeps the lyrics file in sight
+ok    mega song named 02 七分之一处
+ok    mega streams exactly the same bytes and tags
+ok    mega folder downloaded without a difference: 8 files, 0 failed
+ok    mega missing folder is reported
+ok    mega folder shared by a friend: ["朋友的歌"]
+ok    mega link read
+ok    mega link top level: 14 entries
+ok    mega link folders first
+ok    mega link album in order: 7 songs
+ok    mega link keeps the lyrics file in sight
+ok    mega link song named 02 七分之一处
+ok    mega link streams exactly the same bytes and tags
+ok    mega link folder downloaded without a difference: 8 files, 0 failed
+ok    mega link missing folder is reported
+ok    nextcloud refuses a wrong password
+ok    nextcloud top level: 14 entries
+ok    nextcloud folders first
+ok    nextcloud album in order: 7 songs
+ok    nextcloud keeps the lyrics file in sight
+ok    nextcloud song named 02 七分之一处
+ok    nextcloud streams exactly the same bytes and tags
+ok    nextcloud folder downloaded without a difference: 8 files, 0 failed
+ok    nextcloud missing folder is reported: 文件已经不在了
+ok    openlist refuses a wrong password
+ok    openlist top level: 14 entries
+ok    openlist folders first
+ok    openlist album in order: 7 songs
+ok    openlist keeps the lyrics file in sight
+ok    openlist song named 02 七分之一处
+ok    openlist streams exactly the same bytes and tags
+ok    openlist folder downloaded without a difference: 8 files, 0 failed
+ok    openlist missing folder is reported: 文件已经不在了
+ok    subsonic albums 7, songs 7, by artist 1
+ok    subsonic song 七分之一处 FLAC 16/44.1
+ok    subsonic stream 765634
+ok    jellyfin refuses a wrong password
+ok    jellyfin albums 7, songs 7, by artist 1, playlist 7
+ok    jellyfin signs in again when the key runs out
+ok    jellyfin song 七分之一处 FLAC 16/44.1
+ok    jellyfin stream 765634
+ok    jellyfin album downloaded: 7, 0 failed
+ok    smb refuses a wrong password: 用户名或密码不对
+ok    smb top level: 14 entries
+ok    smb folders first
+ok    smb album in order: 7 songs
+ok    smb keeps the lyrics file in sight
+ok    smb song named 02 七分之一处
+ok    smb streams exactly the same bytes and tags
+ok    smb folder downloaded without a difference: 8 files, 0 failed
+ok    smb missing folder is reported: 文件已经不在了
+ok    smb lists again after the connection was cut
+ok    smb reads on after the connection was cut
+ok    smb lists the shares: ["Music"]
+ok    sftp refuses a wrong password: 用户名或密码不对
+ok    sftp stops at another host key: 服务器的主机密钥和以前不同（e/osh8g10+cVZNv35CrIgt/68VY/cfiOP4JArOU0gHE）。如果你重装过它，请编辑这个服务器并重新连接来接受新密钥；否则可能有人在窃听。
+ok    sftp host key e/osh8g10+cVZNv35CrIgt/68VY/cfiOP4JArOU0gHE
+ok    sftp top level: 14 entries
+ok    sftp folders first
+ok    sftp album in order: 7 songs
+ok    sftp keeps the lyrics file in sight
+ok    sftp song named 02 七分之一处
+ok    sftp streams exactly the same bytes and tags
+ok    sftp folder downloaded without a difference: 8 files, 0 failed
+ok    sftp missing folder is reported: 文件已经不在了
+ok    sftp lists again after the connection was cut
+ok    sftp reads on after the connection was cut
+ok    nobody there: 那个地址没有回应：Connection refused
+ok    one renewal for twelve requests: 1, 1 keys
+ok    keys never follow a redirect to another host: 0
+ok    finished, 0 problems
+DONE

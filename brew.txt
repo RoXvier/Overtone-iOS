@@ -1,0 +1,42 @@
+[32m==>[0m [1mDownloading bottle manifests[0m
+✔︎ Bottle Manifest samba (4.25.3)
+[34m==>[0m [1mWould install 1 formula:[0m
+samba 4.25.3 (9.5MB)
+[34m==>[0m [1mWould install 5 dependencies for samba:[0m
+lmdb    1.0.4
+popt    1.19
+talloc  2.5.0
+tdb     1.4.16
+tevent  0.17.4
+[32m==>[0m [1mFetching downloads for: [32msamba[39m[0m
+✔︎ Bottle Manifest popt (1.19)
+✔︎ Bottle Manifest lmdb (1.0.4)
+✔︎ Bottle Manifest talloc (2.5.0)
+✔︎ Bottle Manifest tdb (1.4.16)
+✔︎ Bottle Manifest tevent (0.17.4)
+✔︎ Bottle popt (1.19)
+✔︎ Bottle talloc (2.5.0)
+✔︎ Bottle lmdb (1.0.4)
+✔︎ Bottle tdb (1.4.16)
+✔︎ Bottle tevent (0.17.4)
+✔︎ Bottle samba (4.25.3)
+[32m==>[0m [1mInstalling dependencies for samba:[0m [32mlmdb[39m, [32mpopt[39m, [32mtalloc[39m, [32mtdb[39m and [32mtevent[39m[0m
+[32m==>[0m [1mInstalling samba dependency: [32mlmdb[39m (1.0.4)[0m
+[34m==>[0m [1mPouring lmdb--1.0.4.arm64_tahoe.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/lmdb/1.0.4: 20 files, 929.6KB
+[32m==>[0m [1mInstalling samba dependency: [32mpopt[39m (1.19)[0m
+[34m==>[0m [1mPouring popt--1.19.arm64_tahoe.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/popt/1.19: 11 files, 179.4KB
+[32m==>[0m [1mInstalling samba dependency: [32mtalloc[39m (2.5.0)[0m
+[34m==>[0m [1mPouring talloc--2.5.0.arm64_tahoe.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/talloc/2.5.0: 10 files, 158.1KB
+[32m==>[0m [1mInstalling samba dependency: [32mtdb[39m (1.4.16)[0m
+[34m==>[0m [1mPouring tdb--1.4.16.arm64_tahoe.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/tdb/1.4.16: 13 files, 303.6KB
+[32m==>[0m [1mInstalling samba dependency: [32mtevent[39m (0.17.4)[0m
+[34m==>[0m [1mPouring tevent--0.17.4.arm64_tahoe.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/tevent/0.17.4: 9 files, 217.3KB
+[32m==>[0m [1mInstalling [32msamba[39m[0m
+[34m==>[0m [1mPouring samba--4.25.3.arm64_tahoe.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/samba/4.25.3: 401 files, 39.1MB
+Added user runner.

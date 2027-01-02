@@ -1,0 +1,11 @@
+** TEST BUILD SUCCEEDED **
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone.xcodeproj: Overtone: ld: warning: ignoring duplicate libraries: '-lc++'
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone/Core/Player.swift:237:83: warning: capture of 'voice' with non-Sendable type 'OpaquePointer' in a '@Sendable' closure; this is an error in the Swift 6 language mode
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone/Core/Player.swift:238:82: warning: capture of 'pl' with non-Sendable type 'OpaquePointer' in a '@Sendable' closure; this is an error in the Swift 6 language mode
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone/Core/Player.swift:252:169: warning: capture of 'v' with non-Sendable type 'OpaquePointer' in a '@Sendable' closure
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone/Core/Player.swift:267:122: warning: capture of 'p' with non-Sendable type 'OpaquePointer' in a '@Sendable' closure
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone/Core/Player.swift:280:48: warning: capture of 'v' with non-Sendable type 'OpaquePointer' in a '@Sendable' closure
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone/Core/Player.swift:280:83: warning: capture of 'pl' with non-Sendable type 'OpaquePointer' in a '@Sendable' closure
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone/Core/Player.swift:332:57: warning: capture of 'p' with non-Sendable type 'OpaquePointer' in a '@Sendable' closure
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone/UI/Theme.swift:113:114: warning: left side of nil coalescing operator '??' has non-optional type 'String?', so the right side is never used
+/Users/runner/work/Overtone-iOS/Overtone-iOS/Overtone/UI/Theme.swift:181:94: warning: 'main' was deprecated in iOS 26.0: Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context.

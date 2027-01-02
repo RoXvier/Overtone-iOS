@@ -1,0 +1,20 @@
+Server listening on 127.0.0.1 port 2222.
+Connection closed by 127.0.0.1 port 49186 [preauth]
+Received disconnect from 127.0.0.1 port 53051:11: bye [preauth]
+Disconnected from authenticating user runner 127.0.0.1 port 53051 [preauth]
+Accepted publickey for runner from 127.0.0.1 port 53055 ssh2: ED25519 SHA256:N6LRdRq75dD1K3peVCXnPhr2y3v8fYdTUUhsz0fVHdg
+BSM audit: bsm_audit_session_setup: setaudit_addr failed: Operation not permitted
+Received disconnect from 127.0.0.1 port 53055:11: bye
+Disconnected from user runner 127.0.0.1 port 53055
+Received disconnect from 127.0.0.1 port 53059:11: bye [preauth]
+Disconnected from 127.0.0.1 port 53059 [preauth]
+Accepted publickey for runner from 127.0.0.1 port 53061 ssh2: ED25519 SHA256:N6LRdRq75dD1K3peVCXnPhr2y3v8fYdTUUhsz0fVHdg
+BSM audit: bsm_audit_session_setup: setaudit_addr failed: Operation not permitted
+mm_reap: child terminated by signal 15
+Accepted publickey for runner from 127.0.0.1 port 53077 ssh2: ED25519 SHA256:N6LRdRq75dD1K3peVCXnPhr2y3v8fYdTUUhsz0fVHdg
+BSM audit: bsm_audit_session_setup: setaudit_addr failed: Operation not permitted
+mm_reap: child terminated by signal 15
+Accepted publickey for runner from 127.0.0.1 port 53089 ssh2: ED25519 SHA256:N6LRdRq75dD1K3peVCXnPhr2y3v8fYdTUUhsz0fVHdg
+BSM audit: bsm_audit_session_setup: setaudit_addr failed: Operation not permitted
+Received disconnect from 127.0.0.1 port 53089:11: bye
+Disconnected from user runner 127.0.0.1 port 53089

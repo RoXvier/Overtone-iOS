@@ -1,0 +1,71 @@
+Test Case '-[OvertoneChecks.Checks test1Smart]' passed (75.946 seconds).
+Test Case '-[OvertoneChecks.Checks test1Smart]' started.
+Test Case '-[OvertoneChecks.Checks test2Share]' passed (63.122 seconds).
+Test Case '-[OvertoneChecks.Checks test2Share]' started.
+Test Case '-[OvertoneChecks.Checks test3Live]' passed (92.233 seconds).
+Test Case '-[OvertoneChecks.Checks test3Live]' started.
+Test Case '-[OvertoneChecks.Checks test4Widget]' passed (213.424 seconds).
+Test Case '-[OvertoneChecks.Checks test4Widget]' started.
+g existence of `Button (First Match)`
+    t =   177.34s Tap Button (First Match)
+    t =   177.34s     Wait for com.apple.springboard to idle
+    t =   177.40s     Find the Button (First Match)
+    t =   177.95s     Check for interrupting elements affecting "Next" Button
+    t =   178.32s     Synthesize event
+    t =   178.70s     Wait for com.apple.springboard to idle
+    t =   178.72s Checking existence of `"沙与铜" StaticText`
+    t =   179.77s Checking existence of `"七分之一处" StaticText`
+    t =   180.66s Checking existence of `"沙与铜" StaticText`
+    t =   181.33s Checking existence of `"七分之一处" StaticText`
+    t =   182.25s Checking existence of `"沙与铜" StaticText`
+    t =   182.84s Checking existence of `"七分之一处" StaticText`
+    t =   183.70s Checking existence of `"沙与铜" StaticText`
+    t =   184.26s Checking existence of `"七分之一处" StaticText`
+    t =   185.10s Checking existence of `"沙与铜" StaticText`
+    t =   185.67s Checking existence of `"七分之一处" StaticText`
+    t =   186.63s Checking existence of `"沙与铜" StaticText`
+    t =   187.02s Checking existence of `"七分之一处" StaticText`
+    t =   187.81s Checking existence of `"沙与铜" StaticText`
+    t =   188.04s Checking existence of `"七分之一处" StaticText`
+    t =   188.53s Checking existence of `"沙与铜" StaticText`
+    t =   188.74s Checking existence of `"七分之一处" StaticText`
+    t =   189.18s Checking existence of `"沙与铜" StaticText`
+    t =   189.38s Checking existence of `"七分之一处" StaticText`
+    t =   189.87s Checking existence of `"沙与铜" StaticText`
+    t =   190.00s Checking existence of `"七分之一处" StaticText`
+    t =   190.82s Checking existence of `"沙与铜" StaticText`
+    t =   191.27s Checking existence of `"七分之一处" StaticText`
+    t =   191.92s Checking existence of `"节线" StaticText`
+    t =   192.44s Checking existence of `"沙与铜" StaticText`
+    t =   193.43s Checking existence of `"七分之一处" StaticText`
+    t =   194.48s Checking existence of `"节线" StaticText`
+    t =   196.42s Checking existence of `"沙与铜" StaticText`
+    t =   197.16s Checking existence of `"七分之一处" StaticText`
+    t =   197.86s Checking existence of `"节线" StaticText`
+    t =   198.55s Checking existence of `Button (First Match)`
+    t =   199.21s Tap Button (First Match)
+    t =   199.22s     Wait for com.apple.springboard to idle
+    t =   199.23s     Find the Button (First Match)
+    t =   199.79s     Check for interrupting elements affecting "Play or Pause" Button
+    t =   200.58s     Synthesize event
+    t =   201.10s     Wait for com.apple.springboard to idle
+    t =   209.53s Requesting snapshot of accessibility hierarchy for app with pid 5004
+    t =   211.11s Requesting snapshot of accessibility hierarchy for app with pid 5004
+    t =   211.25s Tear Down
+Test Case '-[OvertoneChecks.Checks test4Widget]' passed (213.424 seconds).
+Test Suite 'Checks' passed at 2027-01-02 13:00:00.593.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 444.725 (444.732) seconds
+Test Suite 'OvertoneChecks.xctest' passed at 2027-01-02 13:00:00.594.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 444.725 (444.733) seconds
+Test Suite 'All tests' passed at 2027-01-02 13:00:00.594.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 444.725 (444.735) seconds
+2027-01-02 13:00:01.980 xcodebuild[17563:52133] [MT] IDETestOperationsObserverDebug: 462.624 elapsed -- Testing started completed.
+2027-01-02 13:00:01.980 xcodebuild[17563:52133] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 13:00:01.980 xcodebuild[17563:52133] [MT] IDETestOperationsObserverDebug: 462.624 sec, +462.624 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Overtone-iOS/Overtone-iOS/DD/Logs/Test/Test-Overtone-2027.01.02_12-52-15-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

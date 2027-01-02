@@ -1,0 +1,56 @@
+2027-01-02 12:50:25.078 E  Overtone[12902:9ca5] [com.apple.activitykit:api] Updating content for activity A55F720D-FF5F-4D8A-B9C3-91005C226A8B
+2027-01-02 12:50:25.206 E  Overtone[12902:9cb6] [com.apple.CFBundle:plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x60000022ff00> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2027-01-02 12:51:47.825 E  Overtone[12902:9cb5] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C100.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:47.861 E  Overtone[12902:9cb5] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C102.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:47.877 E  Overtone[12902:a2a1] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C104.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:47.896 E  Overtone[12902:9cb5] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C106.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:24.840 E  Overtone[12902:b52d] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C23.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:24.957 E  Overtone[12902:ad97] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C25.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:24.981 E  Overtone[12902:ad97] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C27.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:25.050 E  Overtone[12902:ad98] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C29.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:25.162 E  Overtone[12902:a2a1] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C31.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:25.181 E  Overtone[12902:ad97] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C33.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:25.220 E  Overtone[12902:a2a1] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C35.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:25.244 E  Overtone[12902:ad97] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C37.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:25.708 E  Overtone[12902:9cb6] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C40.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:42.121 E  Overtone[12902:ad97] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C42.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:42.230 E  Overtone[12902:a2a1] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C44.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:42.323 E  Overtone[12902:9cb5] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C46.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:42.334 E  Overtone[12902:ad97] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C48.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:42.655 E  Overtone[12902:a2a1] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C50.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:42.669 E  Overtone[12902:9cb9] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C52.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:42.692 E  Overtone[12902:ad97] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C54.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:42.706 E  Overtone[12902:a2a1] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C56.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:43.026 E  Overtone[12902:a2a1] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C59.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:47.592 E  Overtone[12902:ad97] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C90.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:47.703 E  Overtone[12902:ad97] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C92.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:47.740 E  Overtone[12902:a2a1] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C94.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:47.783 E  Overtone[12902:9cb5] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C96.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:47.809 E  Overtone[12902:bf4e] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C98.1.1 IPv6#ee54e58a.9100 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2027-01-02 12:51:47.825 E  Overtone[12902:9cb5] [com.apple.network:connection] nw_socket_handle_socket_event [C100.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:47.861 E  Overtone[12902:9cb5] [com.apple.network:connection] nw_socket_handle_socket_event [C102.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:47.877 E  Overtone[12902:a2a1] [com.apple.network:connection] nw_socket_handle_socket_event [C104.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:47.896 E  Overtone[12902:9cb5] [com.apple.network:connection] nw_socket_handle_socket_event [C106.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:24.840 E  Overtone[12902:b52d] [com.apple.network:connection] nw_socket_handle_socket_event [C23.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:24.957 E  Overtone[12902:ad97] [com.apple.network:connection] nw_socket_handle_socket_event [C25.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:24.981 E  Overtone[12902:ad97] [com.apple.network:connection] nw_socket_handle_socket_event [C27.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:25.049 E  Overtone[12902:ad98] [com.apple.network:connection] nw_socket_handle_socket_event [C29.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:25.162 E  Overtone[12902:a2a1] [com.apple.network:connection] nw_socket_handle_socket_event [C31.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:25.181 E  Overtone[12902:ad97] [com.apple.network:connection] nw_socket_handle_socket_event [C33.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:25.219 E  Overtone[12902:a2a1] [com.apple.network:connection] nw_socket_handle_socket_event [C35.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:25.244 E  Overtone[12902:ad97] [com.apple.network:connection] nw_socket_handle_socket_event [C37.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:25.708 E  Overtone[12902:9cb6] [com.apple.network:connection] nw_socket_handle_socket_event [C40.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:42.121 E  Overtone[12902:ad97] [com.apple.network:connection] nw_socket_handle_socket_event [C42.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:42.229 E  Overtone[12902:a2a1] [com.apple.network:connection] nw_socket_handle_socket_event [C44.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:42.323 E  Overtone[12902:9cb5] [com.apple.network:connection] nw_socket_handle_socket_event [C46.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:42.334 E  Overtone[12902:ad97] [com.apple.network:connection] nw_socket_handle_socket_event [C48.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:42.655 E  Overtone[12902:a2a1] [com.apple.network:connection] nw_socket_handle_socket_event [C50.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:42.669 E  Overtone[12902:9cb9] [com.apple.network:connection] nw_socket_handle_socket_event [C52.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:42.692 E  Overtone[12902:ad97] [com.apple.network:connection] nw_socket_handle_socket_event [C54.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:42.706 E  Overtone[12902:a2a1] [com.apple.network:connection] nw_socket_handle_socket_event [C56.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:43.026 E  Overtone[12902:a2a1] [com.apple.network:connection] nw_socket_handle_socket_event [C59.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:47.592 E  Overtone[12902:ad97] [com.apple.network:connection] nw_socket_handle_socket_event [C90.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:47.703 E  Overtone[12902:ad97] [com.apple.network:connection] nw_socket_handle_socket_event [C92.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:47.740 E  Overtone[12902:a2a1] [com.apple.network:connection] nw_socket_handle_socket_event [C94.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:47.783 E  Overtone[12902:9cb5] [com.apple.network:connection] nw_socket_handle_socket_event [C96.1.1:2] Socket SO_ERROR [61: Connection refused]
+2027-01-02 12:51:47.809 E  Overtone[12902:bf4e] [com.apple.network:connection] nw_socket_handle_socket_event [C98.1.1:2] Socket SO_ERROR [61: Connection refused]

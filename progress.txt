@@ -1,0 +1,21 @@
+12:43:29 start Xcode 26.6 Build version 17F113  macOS 26.7.3
+12:44:57 sim build fail=0
+12:45:31 servers: smb yes sftp yes
+12:45:38 boot iPhone 17 Pro
+12:46:53 booted
+12:49:44 installing, load { 187.29 140.32 66.77 }
+12:50:12 ready iPhone 17 Pro E532DC3C-15C7-4959-93EC-4FB8FC0D4585
+12:50:16 self-test launched
+12:52:05 self-test over
+12:52:08 ui checks
+13:00:05 ui checks over
+13:00:31 shot 18p-island
+13:00:51 shot 18p-window
+13:01:12 shot 18p-whole
+13:01:37 shot 18p-home
+13:01:37 boot iPad Pro 13-inch (M5)
+13:03:17 booted
+13:06:39 installing, load { 196.81 274.19 199.81 }
+13:07:09 ready iPad Pro 13-inch (M5) B7280DEA-8D5A-496C-B84F-F991F229C2BA
+13:08:05 shot pad-full
+13:08:47 shot pad-half
