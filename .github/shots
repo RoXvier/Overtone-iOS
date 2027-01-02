@@ -1,6 +1,7 @@
-iPhone_Duo+land duo-l-imm player zh-Hans dark -covers @covers/library -cover @covers/birds.jpg -playerMode art -coverStyle immersive
-iPhone_Duo+closed duo-c-imm player zh-Hans dark -covers @covers/library -cover @covers/island.jpg -playerMode art -coverStyle immersive
-iPhone_Duo+closed duo-c-imm2 player zh-Hans dark -covers @covers/library -cover @covers/caps.jpg -playerMode art -coverStyle immersive
-iPhone_Duo+half duo-h-full player zh-Hans dark -covers @covers/library -cover @covers/light.jpg -playerMode art -coverStyle immersive -layoutFull YES
-iPhone_Duo+tall duo-p-imm player zh-Hans dark -covers @covers/library -cover @covers/door.jpg -playerMode art -coverStyle immersive
-iPhone_Duo+halftall duo-hp-imm player zh-Hans dark -covers @covers/library -cover @covers/birds.jpg -playerMode art -coverStyle immersive
+iPhone_18_Pro 18p-island player zh-Hans dark -covers @covers/library -cover @covers/island.jpg -playerMode art -coverStyle immersive
+iPhone_18_Pro 18p-window player zh-Hans dark -covers @covers/library -cover @covers/window.jpg -playerMode art -coverStyle immersive
+iPhone_18_Pro 18p-whole player zh-Hans dark -covers @covers/library -cover @covers/caps.jpg -playerMode art -coverStyle whole
+iPhone_18_Pro 18p-home home zh-Hans light -covers @covers/library
+iPad_Pro_13-inch_(M5) pad-full player zh-Hans dark -covers @covers/library -cover @covers/birds.jpg -playerMode art -coverStyle immersive -layoutFull YES
+iPad_Pro_13-inch_(M5) pad-half player zh-Hans dark -covers @covers/library -cover @covers/light.jpg -playerMode art -coverStyle immersive
+iPad_Pro_13-inch_(M5) pad-land-full player zh-Hans dark -covers @covers/library -cover @covers/light.jpg -playerMode art -coverStyle immersive -frame 1000x720 -layoutFull YES
