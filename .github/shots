@@ -1,5 +1,11 @@
-iPad_Pro_13-inch_(M5) pad-half player zh-Hans dark -coverStyle immersive
-iPad_Pro_13-inch_(M5) pad-side player zh-Hans light -layoutSplit side -coverStyle immersive
-iPad_Pro_13-inch_(M5) pad-land-half album zh-Hans light -frame 1000x720 -coverStyle immersive
-iPad_Pro_13-inch_(M5) pad-land-side player zh-Hans dark -frame 1000x720 -layoutSplit side -coverStyle whole
-iPad_Pro_13-inch_(M5) pad-land-full player zh-Hans dark -frame 1000x720 -layoutFull YES -coverStyle immersive
+iPhone_Duo+closed duo-c-imm player zh-Hans dark -printed -coverStyle immersive
+iPhone_Duo+closed duo-c-whole player zh-Hans dark -printed -coverStyle whole
+iPhone_Duo+land duo-l-imm player zh-Hans dark -printed -coverStyle immersive
+iPhone_Duo+land duo-l-whole player zh-Hans dark -printed -coverStyle whole
+iPhone_Duo+open duo-o-half player zh-Hans dark -printed -coverStyle immersive
+iPhone_Duo+open duo-o-half-whole player zh-Hans light -printed -coverStyle whole
+iPhone_Duo+open duo-o-side player zh-Hans dark -printed -coverStyle immersive -layoutSplit side
+iPhone_Duo+open duo-o-full player zh-Hans dark -printed -coverStyle immersive -layoutFull YES
+iPhone_Duo+half duo-h-full player zh-Hans dark -printed -coverStyle immersive -layoutFull YES
+iPhone_Duo+tall duo-p-imm player zh-Hans dark -printed -coverStyle immersive
+iPhone_Duo+halftall duo-hp-imm player zh-Hans dark -printed -coverStyle immersive

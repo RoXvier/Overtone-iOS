@@ -25,7 +25,10 @@ struct NowPlayingView: View {
         .onChange(of: tone, initial: true) { _, t in if page { router.tone = t } }
         .task(id: player.current?.art(1200)) {
             guard let r = player.current?.art(1200) else { cover = nil; tone = .plain; return }
-            let c = await ArtworkStore.shared.cover(r); guard !Task.isCancelled else { return }
+            var c = await ArtworkStore.shared.cover(r); guard !Task.isCancelled else { return }
+            #if DEBUG
+            if let p = Demo.printed { c = p }
+            #endif
             withAnimation(.smooth(duration: 0.45)) { cover = c; tone = c.tone }
         }
     }
@@ -127,14 +130,14 @@ struct Stage {
         }
         across = fold.map { $0.height > $0.width } ?? (z.width > z.height && z.width >= 640)
         if across {
-            let room = z.width - l - r, need: CGFloat = room > 760 ? 350 : 296, high = whole ? z.height - max(t, 20) - max(b, 20) : z.height
+            let room = z.width - l - r, need: CGFloat = room > 760 ? 324 : 262, high = whole ? z.height - max(t, 20) - max(b, 20) : z.height
             var s = min(high, room - need - (whole ? 24 : 0)); if let f = fold { s = min(high, f.minX - l - (whole ? 40 : 0)) }
             s = max(80, s); let edge = fold?.minX ?? l + s + (whole ? 24 : 0)
             cover = CGRect(x: whole || fold != nil ? l + (edge - l - s) / 2 + (whole && fold == nil ? 12 : 0) : l, y: (z.height - s) / 2, width: s, height: s)
             first = CGRect(x: l, y: t, width: edge - l, height: z.height - t - b); let x = fold?.maxX ?? edge
             second = CGRect(x: x, y: t, width: z.width - r - x, height: z.height - t - b)
         } else {
-            let room = z.width - l - r, top = whole ? max(t, 16) + 6 : 0, need: CGFloat = z.height < 720 ? 232 : 300
+            let room = z.width - l - r, top = whole ? max(t, 16) + 6 : 0, need: CGFloat = z.height < 720 ? 206 : 280
             var s = min(room - (whole ? 48 : 0), z.height - b - need - top - (whole ? 6 : 0)); if let f = fold { s = min(room - (whole ? 48 : 0), f.minY - top - (whole ? 6 : 0)) }
             s = max(80, s); let edge = fold?.minY ?? top + s + (whole ? 6 : 0)
             cover = CGRect(x: l + (room - s) / 2, y: fold != nil ? top + (edge - top - s) / 2 : top, width: s, height: s)
@@ -177,14 +180,14 @@ struct Backdrop: View {
         return LinearGradient(stops: out(0, 0.25) + (across ? cut : out(1, 0.75).reversed()), startPoint: .leading, endPoint: .trailing)
             .mask { LinearGradient(stops: out(0, 0.25) + (across ? out(1, 0.75).reversed() : cut), startPoint: .top, endPoint: .bottom) }
     }
-    /// The cover with its mirror images around it, a little soft. At its edges both are the same, so there is no seam.
+    /// The cover with its mirror images around it, so soft that only colours are left: no letters or borders of the cover show up a second time.
     nonisolated private static func glow(_ i: UIImage) -> UIImage? {
         let n: CGFloat = 512, h = n / 2, f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true
         let tiles = UIGraphicsImageRenderer(size: CGSize(width: n, height: n), format: f).image { c in
             for x in -1...1 { for y in -1...1 { c.cgContext.saveGState(); c.cgContext.translateBy(x: h + CGFloat(x) * h, y: h + CGFloat(y) * h); c.cgContext.scaleBy(x: x == 0 ? 1 : -1, y: y == 0 ? 1 : -1); i.draw(in: CGRect(x: -h / 2, y: -h / 2, width: h, height: h)); c.cgContext.restoreGState() } }
         }
         guard let t = CIImage(image: tiles) else { return nil }
-        return CIContext().createCGImage(t.clampedToExtent().applyingGaussianBlur(sigma: 2.5), from: t.extent).map { UIImage(cgImage: $0) }
+        return CIContext().createCGImage(t.clampedToExtent().applyingGaussianBlur(sigma: 34), from: t.extent).map { UIImage(cgImage: $0) }
     }
 }
 
@@ -193,8 +196,8 @@ struct Controls: View {
     @Environment(Player.self) private var player; @Environment(Library.self) private var library; @Environment(Router.self) private var router; @Environment(Settings.self) private var settings; @Environment(\.dynamicTypeSize) private var type
     var body: some View {
         GeometryReader { g in
-            let narrow = g.size.width < 360, slim = g.size.width < 320, tight = g.size.height < 330 || narrow
-            VStack(spacing: tight ? 10 : 16) {
+            let narrow = g.size.width < 360, slim = g.size.width < 320, tight = g.size.height < 330 || narrow, low = g.size.height < 236
+            VStack(spacing: low ? 7 : tight ? 10 : 16) {
                 Spacer(minLength: 0)
                 HStack(alignment: .bottom, spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
@@ -204,27 +207,27 @@ struct Controls: View {
                     let fav = library.stat(track.id).fav
                     Button { library.toggleFav(track) } label: { Image(systemName: fav ? "star.fill" : "star").font(.title3.weight(.semibold)).frame(width: 44, height: 44) }.accessibilityLabel(fav ? L("unfavourite") : L("favourite"))
                 }
-                Scrubber(ink: tone.ink, height: tight ? 40 : 54)
-                transport(tight, slim)
+                Scrubber(ink: tone.ink, height: low ? 32 : tight ? 40 : 54)
+                transport(tight, slim, low ? 60 : g.size.width < 285 ? 58 : tight ? 68 : 80, g.size.width < 285 ? 34 : 44)
                 if g.size.height > (type > .large ? 310 : 278) { signal }
                 if centred { Spacer(minLength: 0) } else { Spacer(minLength: 0).frame(maxHeight: tight ? 4 : 14) }
             }
-            .buttonStyle(.plain).dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(.horizontal, slim ? 12 : narrow ? 16 : 24).frame(maxWidth: 560).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .buttonStyle(.plain).dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(.horizontal, g.size.width < 285 ? 8 : slim ? 12 : narrow ? 16 : 24).frame(maxWidth: 560).frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
-    private func transport(_ tight: Bool, _ slim: Bool) -> some View {
+    private func transport(_ tight: Bool, _ slim: Bool, _ play: CGFloat, _ side: CGFloat) -> some View {
         HStack {
-            Button { player.toggleShuffle() } label: { Image(systemName: "shuffle").font(.body.weight(.semibold)).opacity(player.shuffle ? 1 : 0.62).frame(width: 44, height: 44).overlay(alignment: .bottom) { if player.shuffle { Circle().frame(width: 4, height: 4) } } }.accessibilityLabel(L("shuffle")).accessibilityValue(player.shuffle ? L("on") : L("off"))
+            Button { player.toggleShuffle() } label: { Image(systemName: "shuffle").font(.body.weight(.semibold)).opacity(player.shuffle ? 1 : 0.62).frame(width: side, height: 44).overlay(alignment: .bottom) { if player.shuffle { Circle().frame(width: 4, height: 4) } } }.accessibilityLabel(L("shuffle")).accessibilityValue(player.shuffle ? L("on") : L("off"))
             Spacer(minLength: 4)
             GlassEffectContainer(spacing: 10) {
                 HStack(spacing: slim ? 6 : 12) {
-                    glass("backward.fill", slim ? 50 : tight ? 54 : 62, 0.36, L("previous")) { player.previous() }
-                    glass(player.isPlaying ? "pause.fill" : "play.fill", tight ? 68 : 80, 0.4, player.isPlaying ? L("pause") : L("play")) { player.toggle() }
-                    glass("forward.fill", slim ? 50 : tight ? 54 : 62, 0.36, L("next")) { player.next() }
+                    glass("backward.fill", slim ? 48 : tight ? 54 : 62, 0.36, L("previous")) { player.previous() }
+                    glass(player.isPlaying ? "pause.fill" : "play.fill", play, 0.4, player.isPlaying ? L("pause") : L("play")) { player.toggle() }
+                    glass("forward.fill", slim ? 48 : tight ? 54 : 62, 0.36, L("next")) { player.next() }
                 }
             }
             Spacer(minLength: 4)
-            Button { player.repeatMode = RepeatMode(rawValue: (player.repeatMode.rawValue + 1) % 3)! } label: { Image(systemName: player.repeatMode == .one ? "repeat.1" : "repeat").font(.body.weight(.semibold)).opacity(player.repeatMode == .off ? 0.62 : 1).frame(width: 44, height: 44).overlay(alignment: .bottom) { if player.repeatMode != .off { Circle().frame(width: 4, height: 4) } } }.accessibilityLabel(L("repeat")).accessibilityValue(L(["off", "repeat_all", "repeat_one"][player.repeatMode.rawValue]))
+            Button { player.repeatMode = RepeatMode(rawValue: (player.repeatMode.rawValue + 1) % 3)! } label: { Image(systemName: player.repeatMode == .one ? "repeat.1" : "repeat").font(.body.weight(.semibold)).opacity(player.repeatMode == .off ? 0.62 : 1).frame(width: side, height: 44).overlay(alignment: .bottom) { if player.repeatMode != .off { Circle().frame(width: 4, height: 4) } } }.accessibilityLabel(L("repeat")).accessibilityValue(L(["off", "repeat_all", "repeat_one"][player.repeatMode.rawValue]))
         }.sensoryFeedback(.impact(weight: .light), trigger: player.isPlaying) { _, _ in settings.haptics }
     }
     private func glass(_ icon: String, _ d: CGFloat, _ k: CGFloat, _ name: String, _ f: @escaping () -> Void) -> some View {

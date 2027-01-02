@@ -40,6 +40,23 @@ struct OvertoneShortcuts: AppShortcutsProvider {
     static let crease: Bool? = { let a = ProcessInfo.processInfo.arguments; guard let i = a.firstIndex(of: "-crease"), i + 1 < a.count else { return nil }; return a[i + 1] == "v" }()
     /// The self-test checks everything but the screen, and leaves it empty: drawing glass without a graphics chip can bring a build machine to a halt.
     static let bare: Bool = { let a = ProcessInfo.processInfo.arguments; return a.firstIndex(of: "-demo").map { $0 + 1 < a.count && a[$0 + 1] == "selftest" } ?? false }()
+    #if DEBUG
+    /// `-printed`: an ordinary cover with a picture, a border and words on it, to see what becomes of those.
+    @MainActor static let printed: Cover? = {
+        guard ProcessInfo.processInfo.arguments.contains("-printed") else { return nil }
+        let n: CGFloat = 900, f = UIGraphicsImageRendererFormat(); f.scale = 1
+        let i = UIGraphicsImageRenderer(size: CGSize(width: n, height: n), format: f).image { c in
+            let g = CGGradient(colorsSpace: nil, colors: [UIColor(red: 0.98, green: 0.6, blue: 0.36, alpha: 1).cgColor, UIColor(red: 0.42, green: 0.25, blue: 0.55, alpha: 1).cgColor] as CFArray, locations: [0, 1])!
+            c.cgContext.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: n), options: [])
+            UIColor(red: 1, green: 0.88, blue: 0.59, alpha: 1).setFill(); c.cgContext.fillEllipse(in: CGRect(x: 270, y: 230, width: 360, height: 360))
+            UIColor(red: 0.24, green: 0.15, blue: 0.33, alpha: 1).setFill(); let m = UIBezierPath(); m.move(to: CGPoint(x: 0, y: 720)); for p in [(260, 430), (480, 700), (650, 520), (900, 760), (900, 900), (0, 900)] { m.addLine(to: CGPoint(x: p.0, y: p.1)) }; m.close(); m.fill()
+            UIColor.white.setStroke(); c.cgContext.setLineWidth(8); c.cgContext.stroke(CGRect(x: 18, y: 18, width: n - 36, height: n - 36))
+            func say(_ t: String, _ y: CGFloat, _ s: CGFloat) { (t as NSString).draw(at: CGPoint(x: 60, y: y), withAttributes: [.font: UIFont.systemFont(ofSize: s, weight: .bold), .foregroundColor: UIColor.white]) }
+            say("专辑名称", 50, 96); say("底部文字也要看到", 780, 70)
+        }
+        return Cover(image: i, tone: Tone(r: 0.18, g: 0.11, b: 0.24).readable(), generated: false)
+    }()
+    #endif
     static let empty = ProcessInfo.processInfo.arguments.contains("-empty")
     static func run() {
         let a = ProcessInfo.processInfo.arguments; guard let i = a.firstIndex(of: "-demo"), i + 1 < a.count else { return }; let what = a[i + 1]
