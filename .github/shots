@@ -1,11 +1,6 @@
-iPhone_Duo+open duo-o-full player zh-Hans dark -covers @covers/library -cover @covers/light.jpg -coverStyle immersive -layoutFull YES
-iPhone_Duo+open duo-o-full2 player zh-Hans dark -covers @covers/library -cover @covers/door.jpg -coverStyle immersive -layoutFull YES
-iPhone_Duo+open duo-o-full3 player zh-Hans dark -covers @covers/library -cover @covers/window.jpg -coverStyle immersive -layoutFull YES
-iPhone_Duo+open duo-o-half player zh-Hans dark -covers @covers/library -cover @covers/island.jpg -coverStyle immersive
-iPhone_Duo+open duo-o-lyr lyrics zh-Hans dark -covers @covers/library -cover @covers/flower.jpg -coverStyle immersive -layoutFull YES
-iPhone_Duo+land duo-l-imm player zh-Hans dark -covers @covers/library -cover @covers/birds.jpg -coverStyle immersive
-iPhone_Duo+closed duo-c-imm player zh-Hans dark -covers @covers/library -cover @covers/island.jpg -coverStyle immersive
-iPhone_Duo+closed duo-c-imm2 player zh-Hans dark -covers @covers/library -cover @covers/caps.jpg -coverStyle immersive
-iPhone_Duo+half duo-h-full player zh-Hans dark -covers @covers/library -cover @covers/light.jpg -coverStyle immersive -layoutFull YES
-iPhone_Duo+tall duo-p-imm player zh-Hans dark -covers @covers/library -cover @covers/door.jpg -coverStyle immersive
-iPhone_Duo+halftall duo-hp-imm player zh-Hans dark -covers @covers/library -cover @covers/birds.jpg -coverStyle immersive
+iPhone_Duo+land duo-l-imm player zh-Hans dark -covers @covers/library -cover @covers/birds.jpg -playerMode art -coverStyle immersive
+iPhone_Duo+closed duo-c-imm player zh-Hans dark -covers @covers/library -cover @covers/island.jpg -playerMode art -coverStyle immersive
+iPhone_Duo+closed duo-c-imm2 player zh-Hans dark -covers @covers/library -cover @covers/caps.jpg -playerMode art -coverStyle immersive
+iPhone_Duo+half duo-h-full player zh-Hans dark -covers @covers/library -cover @covers/light.jpg -playerMode art -coverStyle immersive -layoutFull YES
+iPhone_Duo+tall duo-p-imm player zh-Hans dark -covers @covers/library -cover @covers/door.jpg -playerMode art -coverStyle immersive
+iPhone_Duo+halftall duo-hp-imm player zh-Hans dark -covers @covers/library -cover @covers/birds.jpg -playerMode art -coverStyle immersive
