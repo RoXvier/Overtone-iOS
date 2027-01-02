@@ -169,25 +169,31 @@ struct Backdrop: View {
     }
     /// Only the outermost rim gives way, and only where the picture does not end with the screen.
     private func edges(_ clear: Bool) -> some View {
-        let k = clear ? 0 : 0.012, a = frame.minX > 1 ? k : 0, b = frame.maxX < size.width - 1 ? k : 0, c = frame.minY > 1 ? k : 0, d = frame.maxY < size.height - 1 ? k : 0
+        let k = clear ? 0 : 0.006, a = frame.minX > 1 ? k : 0, b = frame.maxX < size.width - 1 ? k : 0, c = frame.minY > 1 ? k : 0, d = frame.maxY < size.height - 1 ? k : 0
         return LinearGradient(stops: [.init(color: a > 0 ? .clear : .black, location: 0), .init(color: .black, location: a), .init(color: .black, location: 1 - b), .init(color: b > 0 ? .clear : .black, location: 1)], startPoint: .leading, endPoint: .trailing)
             .mask { LinearGradient(stops: [.init(color: c > 0 ? .clear : .black, location: 0), .init(color: .black, location: c), .init(color: .black, location: 1 - d), .init(color: d > 0 ? .clear : .black, location: 1)], startPoint: .top, endPoint: .bottom) }
     }
-    /// On the sides without controls the picture runs on into its own reflection and fades. Towards the controls it simply ends, so no text ever lies on it.
+    /// On the sides without controls the colours run on and fade, at first so slowly that the edge does not show. Towards the controls they are gone after a few points, before any text.
     private var around: some View {
-        func out(_ far: CGFloat, _ near: CGFloat) -> [Gradient.Stop] { [(1, 0), (0.75, 0.1), (0.5, 0.34), (0.25, 0.68), (0, 1)].map { Gradient.Stop(color: .black.opacity($0.1), location: near + (far - near) * $0.0) } }
-        let cut: [Gradient.Stop] = [.init(color: .black, location: 0.745), .init(color: .clear, location: 0.752)]
+        func out(_ far: CGFloat, _ near: CGFloat) -> [Gradient.Stop] { [(1, 0), (0.9, 0.024), (0.8, 0.095), (0.65, 0.27), (0.5, 0.5), (0.35, 0.73), (0.2, 0.905), (0.1, 0.976), (0, 1)].map { Gradient.Stop(color: .black.opacity($0.1), location: near + (far - near) * $0.0) } }
+        let short = 14 / max(1, 2 * (across ? frame.width : frame.height)), cut = [(0, 1), (0.25, 0.8), (0.5, 0.42), (0.75, 0.12), (1, 0)].map { Gradient.Stop(color: .black.opacity($0.1), location: 0.75 + short * $0.0) }
         return LinearGradient(stops: out(0, 0.25) + (across ? cut : out(1, 0.75).reversed()), startPoint: .leading, endPoint: .trailing)
             .mask { LinearGradient(stops: out(0, 0.25) + (across ? out(1, 0.75).reversed() : cut), startPoint: .top, endPoint: .bottom) }
     }
-    /// The cover with its mirror images around it, so soft that only colours are left: no letters or borders of the cover show up a second time.
+    /// The cover in the middle of twice its size, its edges carried on all around.
     nonisolated private static func glow(_ i: UIImage) -> UIImage? {
-        let n: CGFloat = 512, h = n / 2, f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true
-        let tiles = UIGraphicsImageRenderer(size: CGSize(width: n, height: n), format: f).image { c in
-            for x in -1...1 { for y in -1...1 { c.cgContext.saveGState(); c.cgContext.translateBy(x: h + CGFloat(x) * h, y: h + CGFloat(y) * h); c.cgContext.scaleBy(x: x == 0 ? 1 : -1, y: y == 0 ? 1 : -1); i.draw(in: CGRect(x: -h / 2, y: -h / 2, width: h, height: h)); c.cgContext.restoreGState() } }
+        let n = 512, h = n / 2; guard let g = i.cgImage, g.width > 0, g.height > 0, let space = CGColorSpace(name: CGColorSpace.displayP3) else { return nil }
+        let k = CGFloat(h) / CGFloat(max(g.width, g.height)), w = max(2, Int((CGFloat(g.width) * k).rounded())), t = max(2, Int((CGFloat(g.height) * k).rounded())), x = (n - w) / 2, y = (n - t) / 2
+        var px = [UInt8](repeating: 0, count: n * n * 4)
+        let info = CGImageAlphaInfo.noneSkipLast.rawValue
+        let drawn = px.withUnsafeMutableBytes { b -> Bool in
+            guard let c = CGContext(data: b.baseAddress, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4, space: space, bitmapInfo: info) else { return false }
+            c.interpolationQuality = .high; c.setShouldAntialias(false); c.draw(g, in: CGRect(x: x, y: n - y - t, width: w, height: t)); return true
         }
-        guard let t = CIImage(image: tiles) else { return nil }
-        return CIContext().createCGImage(t.clampedToExtent().applyingGaussianBlur(sigma: 34), from: t.extent).map { UIImage(cgImage: $0) }
+        guard drawn else { return nil }
+        Halo.spread(&px, n: n, x0: x, y0: y, x1: x + w, y1: y + t)
+        guard let d = CGDataProvider(data: Data(px) as CFData), let o = CGImage(width: n, height: n, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: n * 4, space: space, bitmapInfo: CGBitmapInfo(rawValue: info), provider: d, decode: nil, shouldInterpolate: true, intent: .defaultIntent) else { return nil }
+        return UIImage(cgImage: o)
     }
 }
 
